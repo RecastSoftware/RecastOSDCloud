@@ -13,13 +13,13 @@ function step-install-bcdboot {
     Push-Location -Path "C:\Windows\System32"
     if ($global:OSDCloudWorkflowInvoke.OSBuild -lt 26200) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running bcdboot.exe with legacy /v option."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] C:\Windows\System32\bcdboot.exe C:\Windows /c /v"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] bcdboot.exe C:\Windows /c /v"
         $BCDBootOutput = & C:\Windows\System32\bcdboot.exe C:\Windows /c /v
         $BCDBootOutput | Out-File -FilePath "$LogPath\bcdboot.txt" -Force
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running bcdboot.exe with /bootex option for newer OS build."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] C:\Windows\System32\bcdboot.exe C:\Windows /c /bootex"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] bcdboot.exe C:\Windows /c /bootex"
         $BCDBootOutput = & C:\Windows\System32\bcdboot.exe C:\Windows /c /bootex
         $BCDBootOutput | Out-File -FilePath "$LogPath\bcdboot.txt" -Force
     }

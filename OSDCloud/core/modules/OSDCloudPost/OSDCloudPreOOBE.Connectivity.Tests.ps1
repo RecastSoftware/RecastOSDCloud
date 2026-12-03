@@ -316,7 +316,7 @@ InModuleScope OSDCloudPost {
             $probe.Add_Tick({
                 $probe.Stop()
                 $dialog = @([Windows.PresentationSource]::CurrentSources | ForEach-Object RootVisual |
-                    Where-Object Title -eq 'OSDCloud PreOOBE - Connect to Wi-Fi')[0]
+                    Where-Object Title -eq 'OSDCloud Post PreOOBE - Connect to Wi-Fi')[0]
                 try {
                     $dialog.FindName('Networks').SelectedIndex = 0
                     $result.PasswordBox = $dialog.FindName('Password') -is [Windows.Controls.PasswordBox]
@@ -340,7 +340,7 @@ InModuleScope OSDCloudPost {
             $probe.Add_Tick({
                 $probe.Stop()
                 $dialog = @([Windows.PresentationSource]::CurrentSources | ForEach-Object RootVisual |
-                    Where-Object Title -eq 'OSDCloud PreOOBE - Connect to Wi-Fi')[0]
+                    Where-Object Title -eq 'OSDCloud Post PreOOBE - Connect to Wi-Fi')[0]
                 try {
                     $layer = $dialog.FindName('PointerLayer')
                     $result.Layer = "$($layer.Visibility)|$($layer.IsHitTestVisible)"
@@ -370,7 +370,7 @@ InModuleScope OSDCloudPost {
             $result.Phase = 0
             $probe.Add_Tick({
                 $dialog = @([Windows.PresentationSource]::CurrentSources | ForEach-Object RootVisual |
-                    Where-Object Title -eq 'OSDCloud PreOOBE - Connect to Wi-Fi')[0]
+                    Where-Object Title -eq 'OSDCloud Post PreOOBE - Connect to Wi-Fi')[0]
                 try {
                     if ($result.Phase -eq 0) {
                         $ui.Ticks = 3
@@ -398,7 +398,7 @@ InModuleScope OSDCloudPost {
             $result.Phase = 0
             $probe.Add_Tick({
                 $dialog = @([Windows.PresentationSource]::CurrentSources | ForEach-Object RootVisual |
-                    Where-Object Title -eq 'OSDCloud PreOOBE - Connect to Wi-Fi')[0]
+                    Where-Object Title -eq 'OSDCloud Post PreOOBE - Connect to Wi-Fi')[0]
                 try {
                     if ($result.Phase -eq 0) {
                         $dialog.FindName('Networks').SelectedIndex = 0

@@ -1,4 +1,4 @@
-# OSDCloud PreOOBE application manifest examples
+# OSDCloud Post PreOOBE application manifest examples
 
 Each JSON file is a sample manifest. Copy the chosen file into an application
 package folder beside its installer, rename it to `OSDCloudPreOOBE.json`, and

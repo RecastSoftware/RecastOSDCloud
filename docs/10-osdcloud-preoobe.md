@@ -1,4 +1,4 @@
-# Use OSDCloud PreOOBE
+# Use OSDCloud Post PreOOBE
 
 **When:** you want a technician to run a guided, interactive stage on the
 freshly deployed device, after Windows is applied but before the OOBE screens.
@@ -16,7 +16,7 @@ Nothing runs until the technician selects **Start**. It never reboots the
 device and never continues automatically.
 
 This guide is the quick how-to. The full behavior, security notes and
-validation checklist are in [Hand off to Autopilot and OOBE](08-autopilot-oobe.md#osdcloudpreoobe-automated-tasks-recast).
+validation checklist are in [Hand off to Autopilot and OOBE](08-autopilot-oobe.md#osdcloud-post-preoobe-automated-tasks-recast).
 
 ## Prerequisites
 

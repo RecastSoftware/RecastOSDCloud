@@ -49,7 +49,7 @@ InModuleScope OSDCloudPost {
             $engine.Started | Should -BeTrue
             Update-OSDCloudPreOOBEState -State $engine -PreviewOnly
             ($script:types -join ',') | Should -Be 'DriverPack'
-            ($engine.Output -join "`n") | Should -BeLike '*OSDCloud PreOOBE started by technician.*'
+            ($engine.Output -join "`n") | Should -BeLike '*OSDCloud Post PreOOBE started by technician.*'
         }
 
         It 'appends checked applications after drivers, passes their paths, and skips unchecked applications' {
@@ -824,7 +824,7 @@ InModuleScope OSDCloudPost {
             Invoke-OSDCloudPreOOBE -Preview | Should -Be 0 -Because ($script:renderLog -join '; ')
             $result.Error | Should -BeNullOrEmpty
             $result.Visible | Should -BeTrue
-            $result.Status | Should -Be 'Ready. Select Start to begin OSDCloud PreOOBE.'
+            $result.Status | Should -Be 'Ready. Select Start to begin OSDCloud Post PreOOBE.'
             Should -Invoke Enable-OSDCloudPreOOBEPointer -Times 1 -Exactly
             Should -Invoke Restore-OSDCloudPreOOBEPointer -Times 1 -Exactly
         }

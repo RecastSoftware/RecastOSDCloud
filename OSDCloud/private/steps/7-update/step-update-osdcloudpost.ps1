@@ -30,7 +30,7 @@ function step-update-osdcloudpost {
         Write-OSDCloudSetupMenuScript -Path (Join-Path $scriptsPath 'OOBE.cmd') -Phase OOBE
         Write-OSDCloudSetupMenuScript -Path (Join-Path $scriptsPath 'SetupComplete.cmd') -Phase SetupComplete
         Write-OSDCloudSetupCompleteScript -Path (Join-Path $scriptsPath 'SetupComplete.cmd')
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -Format s)] [INFO] Staged the OSDCloudPost module with its PreOOBE launch in OOBE.cmd and its SetupComplete.cmd invocation."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Staged OSDCloudPost for PreOOBE (OOBE.cmd) and SetupComplete.cmd"
     }
     catch {
         Write-Warning "[$(Get-Date -Format s)] OSDCloudPost staging failed: $($_.Exception.Message)"
@@ -201,7 +201,7 @@ set "OSDCloudOOBEPowerShell=%SystemRoot%\System32\WindowsPowerShell\v1.0\powersh
 if exist "%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe" set "OSDCloudOOBEPowerShell=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
 "%OSDCloudOOBEPowerShell%" -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -Command "try { Import-Module -Name (Join-Path $env:SystemRoot 'Setup\Modules\OSDCloudPost\OSDCloudPost.psd1') -ErrorAction Stop; exit (OSDCloudPreOOBE) } catch { Write-Error -ErrorRecord $_ -ErrorAction Continue; exit 1 }"
 set "OSDCloudOOBEExitCode=%ERRORLEVEL%"
-if not "%OSDCloudOOBEExitCode%"=="0" echo OSDCloudPreOOBE failed with exit code %OSDCloudOOBEExitCode%. Continuing Windows Setup.
+if not "%OSDCloudOOBEExitCode%"=="0" echo OSDCloud Post PreOOBE failed with exit code %OSDCloudOOBEExitCode%. Continuing Windows Setup.
 if not "%OSDCloudOOBEExitCode%"=="0" if not exist "%SystemRoot%\Temp\osdcloud-logs" mkdir "%SystemRoot%\Temp\osdcloud-logs"
 if not "%OSDCloudOOBEExitCode%"=="0" echo [%DATE% %TIME%] PreOOBE invocation failed with exit code %OSDCloudOOBEExitCode%.>>"%SystemRoot%\Temp\osdcloud-logs\OSDCloudPreOOBE.log"
 set "OSDCloudOOBEPowerShell="

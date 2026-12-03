@@ -8,7 +8,7 @@ function step-Add-WindowsDriver-Firmware {
     $Step = $global:OSDCloudCurrentStep
     if ($global:OSDCloudWorkflowInvoke.SkipFirmwareUpdate -eq $true) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] SkipFirmwareUpdate is true."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Firmware update steps were disabled by -SkipFirmwareUpdate. Skip."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping firmware updates (-SkipFirmwareUpdate)"
         return
     }
 

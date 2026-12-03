@@ -55,8 +55,8 @@ function step-test-targetwindowsimage {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing selected cache path: $OperatingSystemCachePath"
         if (Test-Path -LiteralPath $OperatingSystemCachePath) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Cached Windows image was found."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $OperatingSystemCachePath"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem is available offline. OK."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is cached:"
+            Write-Host -ForegroundColor DarkGray "  $OperatingSystemCachePath"
             return
         }
     }
@@ -70,18 +70,19 @@ function step-test-targetwindowsimage {
     }
     #=================================================
     # Is it reachable online?
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $OperatingSystemFilePath"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image URL:"
+    Write-Host -ForegroundColor DarkGray "  $OperatingSystemFilePath"
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing OperatingSystem URL with HEAD request."
         $WebRequest = Invoke-WebRequest -Uri $OperatingSystemFilePath -UseBasicParsing -Method Head
         if ($WebRequest.StatusCode -eq 200) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] OperatingSystem URL is reachable online."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem URL returned a 200 status code. OK."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is available online"
             return
         }
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem URL is not reachable online and cannot be downloaded."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not available online"
     }
     #=================================================
     # Does the file exist on a Drive?
@@ -93,12 +94,12 @@ function step-test-targetwindowsimage {
     }
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline OperatingSystem matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($MatchingFiles[0].FullName)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem is available offline. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is cached:"
+        Write-Host -ForegroundColor DarkGray "  $($MatchingFiles[0].FullName)"
         return
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem is not available offline."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not cached"
     }
     #=================================================
     # Can't access the file so need to bail

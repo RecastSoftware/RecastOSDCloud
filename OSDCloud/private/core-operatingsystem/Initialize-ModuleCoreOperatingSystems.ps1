@@ -44,7 +44,7 @@ function Initialize-ModuleCoreOperatingSystems {
     [OutputType([pscustomobject[]])]
     param ()
     #=================================================
-    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$($MyInvocation.MyCommand.Name)]"
+    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)]"
     #=================================================
     $ErrorActionPreference = 'Stop'
     $Error.Clear()
@@ -253,5 +253,5 @@ function Initialize-ModuleCoreOperatingSystems {
         $global:ModuleCoreOperatingSystems = $mctRecords
     }
     $global:ModuleCoreOperatingSystems | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'ModuleCoreOperatingSystems.xml') -Force
-    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ready: ModuleCoreOperatingSystems"
+    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: ModuleCoreOperatingSystems"
 }

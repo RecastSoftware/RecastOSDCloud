@@ -4,7 +4,7 @@ function step-install-expandwindowsimage {
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
     #=================================================
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] C:\"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying Windows image to C:\"
     #=================================================
     #   Create ScratchDirectory
     $Params = @{

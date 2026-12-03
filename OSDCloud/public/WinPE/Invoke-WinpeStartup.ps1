@@ -565,7 +565,8 @@ function Invoke-WinpeStartup {
                 }
 
                 Add-WinpeStartupDefaults -InputObject $profileDefaults -SourceName $selectedProfile.Path -KeyFormat Any
-                Write-Host "OSDCloud BootMenu profile selected: $($selectedProfile.Path)"
+                Write-Host "[$(Get-Date -format s)] WinPE startup profile:"
+                Write-Host "  $($selectedProfile.Path)"
             }
             catch {
                 Write-Warning "Invoke-WinpeStartup: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"

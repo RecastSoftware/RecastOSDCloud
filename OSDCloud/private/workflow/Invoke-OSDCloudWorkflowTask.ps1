@@ -205,7 +205,7 @@ function Invoke-OSDCloudWorkflowTask {
     #=================================================
     # Start Workflow Task Execution
     if ($null -ne $global:OSDCloudDeploy.WorkflowTaskObject) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO]"
+        Write-Host ''
 
         foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
             # Set the current step in the global variable
@@ -213,19 +213,19 @@ function Invoke-OSDCloudWorkflowTask {
             #=================================================
             # Should we skip this step? (support both 'skip' and legacy 'disable')
             if (($step.skip -eq $true) -or ($step.disable -eq $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Skip:True] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip] $($step.name)"
                 continue
             }
             #=================================================
             # Can we test this step in full Windows OS (not WinPE)?
             if (($env:SystemDrive -ne 'X:') -and ($step.testinfullos -ne $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Skip:FullOS] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip:FullOS] $($step.name)"
                 continue
             }
             #=================================================
             # Can we pause before this step?
             if ($step.pause -eq $true) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Pause:True] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Pause] $($step.name)"
                 Pause
             }
             #=================================================
@@ -239,7 +239,7 @@ function Invoke-OSDCloudWorkflowTask {
                     $commandline = $command
                 }
                 elseif (-not (Get-Command $command -ErrorAction Ignore)) {
-                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [Step command does not exist] $($step.command)"
+                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step command does not exist: $($step.command)"
                     continue
                 }
             }
@@ -247,7 +247,7 @@ function Invoke-OSDCloudWorkflowTask {
                 $command = [scriptblock]::Create($step.scriptblock)
             }
             else {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [Step does not contain a command] $($step.name)"
+                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step does not contain a command: $($step.name)"
                 continue
             }
             #=================================================
@@ -343,7 +343,7 @@ function Invoke-OSDCloudWorkflowTask {
             }
         }
         # End of workflow steps
-        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Workflow Task execution done."
+        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Workflow tasks complete"
         #=================================================
         # End the function
         $Message = "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

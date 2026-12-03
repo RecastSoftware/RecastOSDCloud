@@ -88,17 +88,16 @@ function Invoke-WinpeStartupManager {
         'OSK' {
             # OSK should not be launched if a physical keyboard is detected
             if (Get-CimInstance -ClassName Win32_Keyboard -ErrorAction SilentlyContinue) {
-                Write-Host "OSDCloud OSK: Keyboard detected. Not launching On-Screen Keyboard."
+                Write-Host "[$(Get-Date -format s)] OSK: Keyboard detected. On-Screen Keyboard not started."
             }
             else {
                 # osk.exe is not present in all versions of WinPE, so check for it before trying to launch it
                 if (Get-Command -Name 'osk.exe' -ErrorAction Ignore) {
-                    Write-Host "OSDCloud OSK: Keyboard not detected. Launching On-Screen Keyboard."
+                    Write-Host "[$(Get-Date -format s)] OSK: No keyboard detected. Starting On-Screen Keyboard."
                     Start-Process -FilePath 'osk.exe' -WindowStyle Minimized
                 }
                 else {
-                    Write-Host "OSDCloud OSK: Unable to launch On-Screen Keyboard due to osk.exe not found."
-                    Write-Host "OSDCloud OSK: OSDWorkspace should be used to create WinPE to resolve this issue."
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSK: osk.exe not found. Use OSDWorkspace to create WinPE."
                 }
             }
         }
@@ -113,7 +112,7 @@ function Invoke-WinpeStartupManager {
             $missingWifiDlls = @('dmcmnutils.dll', 'mdmpostprocessevaluator.dll', 'mdmregistration.dll', 'raschap.dll', 'raschapext.dll', 'rastls.dll', 'rastlsext.dll') |
                 Where-Object { -not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$_")) }
             if ($missingWifiDlls) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Wi-Fi not started. Wireless components are not in this WinPE: $($missingWifiDlls -join ', ')"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. Wireless components are not in this WinPE: $($missingWifiDlls -join ', ')"
                 return
             }
             $wifiAdapters = @()
@@ -123,7 +122,7 @@ function Invoke-WinpeStartupManager {
             }
             catch { $wifiQueried = $false }  # Hardware could not be queried; do not block Wi-Fi
             if ($wifiQueried -and $wifiAdapters.Count -eq 0) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Wi-Fi not started. No wireless network adapter was found."
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. No wireless network adapter was found."
                 return
             }
 
@@ -141,15 +140,15 @@ function Invoke-WinpeStartupManager {
                 $isConnected = Test-OSDCloudInternetConnection
             }
             if ($isConnected) {
-                Write-Host "OSDCloud Wi-Fi: Network connection detected. Not launching Wi-Fi connection."
+                Write-Host "[$(Get-Date -format s)] Wi-Fi: Network connected. Wi-Fi not started."
             }
             else {
-                Write-Host "OSDCloud Wi-Fi: Network connection not detected. Launching Wi-Fi connection."
+                Write-Host "[$(Get-Date -format s)] Wi-Fi: No network connection. Starting Wi-Fi."
                 Invoke-PEStartupCommand Show-WinpeStartupWifi -Wait
             }
         }
         'IPConfig' {
-            Write-Host "OSDCloud IPConfig: Launching IPConfig in minimized window."
+            Write-Host "[$(Get-Date -format s)] Starting IPConfig (minimized)"
             Invoke-PEStartupCommand Show-WinpeStartupIpconfig -Run Asynchronous -WindowStyle Minimized -NoExit
         }
         'UpdateModule' {
@@ -167,7 +166,7 @@ function Invoke-WinpeStartupManager {
                     $isConnected = Test-OSDCloudInternetConnection
                 }
                 if (-not $isConnected) {
-                    Write-Host "OSDCloud UpdateModule: Unable to reach the internet. Please check your network connection."
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UpdateModule: No internet connection"
                     return
                 }
                 Invoke-PEStartupUpdateModule -Name $Value -Wait

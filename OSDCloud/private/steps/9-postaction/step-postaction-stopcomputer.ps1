@@ -12,24 +12,23 @@ function step-postaction-stopcomputer {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Step: $($CurrentStep.name); WinpeShutdown: $ShutdownRequested"
 
         if (-not $ShutdownRequested) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] No shutdown was requested. The computer will remain running."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No shutdown requested"
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
             return
         }
 
         $DelaySeconds = 30
-        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [PROGRESS] OSDCloud has completed. The computer will shut down in $DelaySeconds seconds."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Press CTRL+C to cancel the shutdown."
+        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] OSDCloud complete. Shutting down in $DelaySeconds seconds."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Press Ctrl+C to cancel"
         $ProgressPhase = "Waiting $DelaySeconds seconds before shutdown"
         Start-Sleep -Seconds $DelaySeconds -ErrorAction Stop
 
         $ProgressPhase = 'Shutting down the computer'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Shutting down the computer now."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Shutting down"
         Stop-Computer -ErrorAction Stop
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Post-action shutdown failed during '$ProgressPhase': $($_.Exception.Message)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] OSDCloud has completed; the shutdown failure will not stop the workflow."
+        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Shutdown failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

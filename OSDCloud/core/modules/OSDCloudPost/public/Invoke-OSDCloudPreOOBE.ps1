@@ -64,7 +64,7 @@ function Invoke-OSDCloudPreOOBE {
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Start"
     if ($script:OSDCloudPreOOBERunning) {
-        Write-Error -Message 'OSDCloudPreOOBE is already running in this module instance.' -ErrorAction Continue
+        Write-Error -Message 'OSDCloud Post PreOOBE is already running in this module instance.' -ErrorAction Continue
         return 1
     }
     $script:OSDCloudPreOOBERunning = $true

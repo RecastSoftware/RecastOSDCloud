@@ -27,7 +27,7 @@ function step-preinstall-partitiontargetdisk {
 
     if ($diskParameters.NoRecoveryPartition) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating GPT disk without recovery partition."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Recovery Partition will not be created. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Recovery partition: None"
         New-OSDCloudDisk @diskParameters
         Write-Host "=========================================================================" -ForegroundColor DarkCyan
         Write-Host "| SYSTEM | MSR |                    WINDOWS                             |" -ForegroundColor DarkCyan
@@ -35,7 +35,7 @@ function step-preinstall-partitiontargetdisk {
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating GPT disk with $($diskParameters.SizeRecovery) byte recovery partition."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($diskParameters.SizeRecovery / 1MB)MB Recovery Partition will be created. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Recovery partition: $($diskParameters.SizeRecovery / 1MB)MB"
         New-OSDCloudDisk @diskParameters
         Write-Host "=========================================================================" -ForegroundColor DarkCyan
         Write-Host "| SYSTEM | MSR |                    WINDOWS                  | RECOVERY |" -ForegroundColor DarkCyan
@@ -47,7 +47,7 @@ function step-preinstall-partitiontargetdisk {
     if (!(Get-PSDrive -Name 'C')) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PSDrive C was not created after partitioning."
         Write-Warning "[$(Get-Date -format s)] Failed to create a PSDrive FileSystem at C:\."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Press Ctrl+C to exit OSDCloud"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Press Ctrl+C to exit OSDCloud"
         Start-Sleep -Seconds 86400
         exit
     }

@@ -1,11 +1,11 @@
 ---
 name: osdcloud-preoobe
-description: "Use when creating, changing, testing, or troubleshooting OSDCloud PreOOBE: its WinPE staging step, first-boot runtime, technician window, driver handoff, Windows Update tasks, PreOOBE custom applications and Invoke-AppDeployToolkit.exe discovery, time sync, connectivity checks, or OOBE diagnostics."
+description: "Use when creating, changing, testing, or troubleshooting OSDCloud Post PreOOBE: its WinPE staging step, first-boot runtime, technician window, driver handoff, Windows Update tasks, PreOOBE custom applications and Invoke-AppDeployToolkit.exe discovery, time sync, connectivity checks, or OOBE diagnostics."
 ---
 
-# OSDCloud PreOOBE
+# OSDCloud Post PreOOBE
 
-Use this skill for the OSDCloud PreOOBE feature, not general Windows OOBE,
+Use this skill for the OSDCloud Post PreOOBE feature, not general Windows OOBE,
 Autopilot enrollment, or legacy WinPE startup profiles. Read the relevant
 runtime and workflow code before changing behavior; use
 [the PreOOBE deployment guide](../../../docs/08-autopilot-oobe.md) for the

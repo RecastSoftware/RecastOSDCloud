@@ -113,7 +113,7 @@ function Start-OSDCloudPreOOBEState {
     if ($State.Done -or $State.CloseRequested) { return }
     if (-not $State.Started) {
         $State.Started = $true
-        $message = 'OSDCloud PreOOBE started by technician.'
+        $message = 'OSDCloud Post PreOOBE started by technician.'
     }
     elseif ($State.StepDelay -and $State.StepTask) {
         $State.StartNow = $true
@@ -399,11 +399,11 @@ function Show-OOBEMenuWindow {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
- Title="OSDCloudPreOOBE" Width="900" Height="480" MinWidth="520" MinHeight="360"
+ Title="OSDCloud Post PreOOBE" Width="900" Height="480" MinWidth="520" MinHeight="360"
  WindowStartupLocation="Manual" Background="#161F5B" Foreground="#F5F5F5"
  FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Topmost="True"
  UseLayoutRounding="True" SnapsToDevicePixels="True" KeyboardNavigation.TabNavigation="Cycle"
- Cursor="Arrow" ForceCursor="True" AutomationProperties.Name="OSDCloudPreOOBE task engine">
+ Cursor="Arrow" ForceCursor="True" AutomationProperties.Name="OSDCloud Post PreOOBE task engine">
  <shell:WindowChrome.WindowChrome>
   <shell:WindowChrome CaptionHeight="48" GlassFrameThickness="0"
    ResizeBorderThickness="8" UseAeroCaptionButtons="False"/>
@@ -609,7 +609,7 @@ function Show-OOBEMenuWindow {
    <ProgressBar x:Name="ProgressBar" Grid.Row="1" Height="4" BorderThickness="0" Margin="0,8,0,12" Foreground="{StaticResource AccentBrush}" Background="{StaticResource ControlBrush}"/>
    <TextBox x:Name="OutputTextBox" KeyboardNavigation.TabIndex="1000001" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="PreOOBE task output"/>
    <DockPanel Grid.Row="3" Margin="0,12,0,0" LastChildFill="True">
-    <Button x:Name="StepButton" KeyboardNavigation.TabIndex="0" IsDefault="True" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Content="Start" Margin="12,0,0,0" AutomationProperties.Name="Start OSDCloud PreOOBE"/>
+    <Button x:Name="StepButton" KeyboardNavigation.TabIndex="0" IsDefault="True" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Content="Start" Margin="12,0,0,0" AutomationProperties.Name="Start OSDCloud Post PreOOBE"/>
     <Button x:Name="ContinueOobeButton" KeyboardNavigation.TabIndex="0" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Content="Continue to OOBE" Visibility="Collapsed" Margin="12,0,0,0" AutomationProperties.Name="Continue to OOBE"/>
     <Button x:Name="ContinueButton" KeyboardNavigation.TabIndex="2" DockPanel.Dock="Right" Content="Continue" Visibility="Collapsed" Margin="12,0,0,0" AutomationProperties.Name="Continue with the remaining tasks"/>
     <Button x:Name="RetryButton" KeyboardNavigation.TabIndex="1" DockPanel.Dock="Right" Content="Retry" Visibility="Collapsed" Margin="12,0,0,0" AutomationProperties.Name="Retry Windows Update - OS"/>
@@ -819,7 +819,7 @@ function Show-OOBEMenuWindow {
             if (-not $engine.Started -or $engine.StepDelay) {
                 $stepButton.Content = 'Start'
                 $stepButton.IsEnabled = -not $engine.CloseRequested
-                $label = if ($engine.Started) { "Start $($engine.StepTask.Name) now" } else { 'Start OSDCloud PreOOBE' }
+                $label = if ($engine.Started) { "Start $($engine.StepTask.Name) now" } else { 'Start OSDCloud Post PreOOBE' }
             }
             else {
                 $stepButton.Content = 'Skip Step'
@@ -843,9 +843,9 @@ function Show-OOBEMenuWindow {
                 [void]$focusTarget.Focus()
             }
             $window.FindName('ProgressBar').IsIndeterminate = $null -ne $engine.Worker
-            if ($engine.Complete) { $window.FindName('StatusText').Text = 'OSDCloud PreOOBE complete. Select Continue to OOBE.' }
+            if ($engine.Complete) { $window.FindName('StatusText').Text = 'OSDCloud Post PreOOBE complete. Select Continue to OOBE.' }
             elseif ($engine.CloseRequested) { $window.FindName('StatusText').Text = 'Closing after the active operation finishes safely.' }
-            elseif (-not $engine.Started) { $window.FindName('StatusText').Text = 'Ready. Select Start to begin OSDCloud PreOOBE.' }
+            elseif (-not $engine.Started) { $window.FindName('StatusText').Text = 'Ready. Select Start to begin OSDCloud Post PreOOBE.' }
             elseif ($engine.Paused) { $window.FindName('StatusText').Text = "$($engine.PausedTask.Name) failed. Verify the system date, time and time zone using Shell, then select Retry or Continue." }
             elseif ($engine.StepDelay) { $window.FindName('StatusText').Text = "$($engine.StepTask.Name) - Starting in $($engine.StepRemaining) seconds." }
             elseif ($engine.Shared) { $window.FindName('StatusText').Text = $engine.Shared.Status }

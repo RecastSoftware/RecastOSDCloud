@@ -13,7 +13,7 @@ function step-preinstall-cleartargetdisk {
 
     if ($global:OSDCloudWorkflowInvoke.Force -eq $true) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Force is enabled; disk-clearing confirmation will be disabled."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Force was specified. Disk-clearing confirmation prompts are disabled"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] -Force: Disk clearing will not prompt for confirmation"
         if (-not $PSBoundParameters.ContainsKey('Confirm')) {
             $ConfirmPreference = 'None'
         }

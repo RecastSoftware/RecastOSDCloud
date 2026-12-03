@@ -37,8 +37,7 @@ function step-initialize-osdcloudworkflowtask {
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WorkflowTaskName: $WorkflowTaskName"
 
     # Display delay message to user
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Starting $WorkflowTaskName in 5 seconds..."
-    Write-Host -ForegroundColor DarkGray "Press Ctrl+C to exit OSDCloud"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting $WorkflowTaskName in 5 seconds. Press Ctrl+C to exit."
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Waiting 5 seconds before workflow continues."
     Start-Sleep -Seconds 5
     #=================================================

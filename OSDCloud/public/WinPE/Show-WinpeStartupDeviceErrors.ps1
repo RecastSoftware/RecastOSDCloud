@@ -30,7 +30,7 @@ function Show-WinpeStartupDeviceErrors {
 
     if ($Results) {
         Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] WinPE Device Hardware Errors"
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] This window will automatically close in 5 seconds"
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] This window will close in 5 seconds"
         Write-Output $Results | Format-Table
 
         <#

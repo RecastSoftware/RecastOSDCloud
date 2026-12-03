@@ -282,7 +282,7 @@ function Show-OSDCloudPreOOBEWireless {
     [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="OSDCloud PreOOBE - Connect to Wi-Fi" Width="560" Height="460" MinWidth="460" MinHeight="400"
+ Title="OSDCloud Post PreOOBE - Connect to Wi-Fi" Width="560" Height="460" MinWidth="460" MinHeight="400"
  WindowStartupLocation="CenterScreen" Background="#161F5B" Foreground="#F5F5F5"
  FontFamily="Segoe UI" FontSize="14" Topmost="True">
  <Grid Margin="24">

@@ -338,7 +338,7 @@ function Deploy-OSDCloud {
         try {
             #=================================================
             $ModuleVersion = $($MyInvocation.MyCommand.Module.Version)
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($MyInvocation.MyCommand.ModuleName) Module: $ModuleVersion"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($MyInvocation.MyCommand.ModuleName) Module: $ModuleVersion"
             <#
         Write-Host -ForegroundColor DarkCyan 'OSDCloud collects analytic data during the deployment process to help improve the product and user experience.'
         Write-Host -ForegroundColor DarkCyan 'No personally identifiable information (PII) is collected, and all data is anonymized to protect user privacy.'
@@ -351,9 +351,8 @@ function Deploy-OSDCloud {
             # Workflow Verification and Warning
             if ($WorkflowName -ne 'default' -and -not $SkipWorkflowVerification.IsPresent) {
                 Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCloud Workflow: $WorkflowName"
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] This version of OSDCloud is designed to run the default workflow."
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Using a custom workflow may result in unexpected behavior or errors."
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Please contact OSDCloud support to report issues with custom workflows and to seek assistance."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Custom workflows are not recommended and may cause errors"
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Contact OSDCloud support for assistance with custom workflows"
                 Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Press any key to continue."
                 if ($Host -and $Host.UI -and $Host.UI.RawUI) {
                     $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
@@ -364,10 +363,10 @@ function Deploy-OSDCloud {
             }
             elseif ($WorkflowName -ne 'default' -and $SkipWorkflowVerification.IsPresent) {
                 Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCloud Workflow: $WorkflowName"
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] SkipWorkflowVerification is set; continuing without verification prompt."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] SkipWorkflowVerification: Continuing without confirmation"
             }
             else {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSDCloud Workflow: default"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud Workflow: default"
             }
             #=================================================
             # Populate variables from environment and profile settings, and apply any parameter overrides.
@@ -387,7 +386,7 @@ function Deploy-OSDCloud {
             $global:OSDCoreLicense | Add-Member -NotePropertyName IsIncognito -NotePropertyValue $Incognito.IsPresent -Force
             if ($Incognito.IsPresent) {
                 $global:OSDCoreLicense.IsRegistered = $false
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [INFO] Incognito: No Recast license is available and IsRegistered is forced to false for unlicensed testing."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] Incognito: No Recast license. Running unregistered."
             }
             Initialize-OSDCoreDevice
             # Device initialization can refresh license state when license details are missing.
@@ -437,7 +436,7 @@ function Deploy-OSDCloud {
 
                 if ($canInferOSLanguage -and $languageKeyboardLayout -and -not [string]::IsNullOrWhiteSpace($languageKeyboardLayout)) {
                     $resolvedOSLanguageCode = Convert-KeyboardLayoutToLanguageCode -KeyboardLayout $languageKeyboardLayout -FallbackLanguageCode 'en-US'
-                    Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] Recast: OSDCloud has set the OSLanguageCode to $resolvedOSLanguageCode based on the KeyboardLayout [$languageKeyboardLayout]."
+                    Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud has set the OSLanguageCode to $resolvedOSLanguageCode based on the KeyboardLayout [$languageKeyboardLayout]."
                 }
                 else {
                     $resolvedOSLanguageCode = 'en-US'
@@ -503,7 +502,7 @@ function Deploy-OSDCloud {
             #=================================================
             # Start Deployment Workflow
             if ($CLI.IsPresent) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Invoke-OSDCloudWorkflowTask"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow"
                 $global:OSDCloudDeploy.TimeStart = Get-Date
                 $global:OSDCloudDeploy | Out-Host
             }
@@ -522,10 +521,10 @@ function Deploy-OSDCloud {
                     if ($global:OSDCloudDeploy.PostAction -in 'Quit', 'Restart', 'Shutdown', 'Exit') {
                         $PostAction = [string]$global:OSDCloudDeploy.PostAction
                     }
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Invoke-OSDCloudWorkflowTask $WorkflowName"
+                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow: $WorkflowName"
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCloud Workflow '$WorkflowName' was not started."
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCloud workflow was not started: $WorkflowName"
                     $global:OSDCloudResults.Status = 'Cancelled'
                 }
             }
@@ -605,7 +604,7 @@ function Deploy-OSDCloud {
                 }
                 else {
                     $wpeutilCommand = if ($PostAction -eq 'Restart') { 'reboot' } else { 'shutdown' }
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] PostAction '$PostAction' will run in 10 seconds."
+                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] PostAction '$PostAction' will run in 10 seconds"
                     Start-Sleep -Seconds 10
                     & wpeutil.exe $wpeutilCommand
                     $wpeutilExitCode = $LASTEXITCODE
@@ -615,7 +614,7 @@ function Deploy-OSDCloud {
                 }
             }
             elseif ($PostAction -eq 'Exit') {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Exiting the PowerShell session in 10 seconds."
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Exiting PowerShell in 10 seconds"
                 Start-Sleep -Seconds 10
                 exit
             }

@@ -77,7 +77,8 @@ function Expand-WinpeStartupBootPack {
             if (Test-Path -LiteralPath $expandPath) { Remove-Item -LiteralPath $expandPath -Recurse -Force -ErrorAction Stop }
             $null = New-Item -ItemType Directory -Path $expandPath -Force -ErrorAction Stop
 
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding Import Pack '$($sidecar.info.name)' to $expandPath"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding Import Pack '$($sidecar.info.name)' to:"
+            Write-Host -ForegroundColor DarkGray "  $expandPath"
             $cabPath = Join-Path $packFolder.FullName 'bootpack.cab'
             $null = & expand.exe "$cabPath" -F:* "$expandPath" 2>&1
             if ($LASTEXITCODE -ne 0) { throw "expand.exe exited with code $LASTEXITCODE." }
@@ -156,7 +157,8 @@ function Invoke-WinpeStartupBootPackScripts {
                 Write-Warning "Invoke-WinpeStartupBootPackScripts: Script not found: $scriptPath"
                 continue
             }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Running Import Pack script '$($manifest.info.name)': $($item.source)"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Running Import Pack script '$($manifest.info.name)':"
+            Write-Host -ForegroundColor DarkGray "  $($item.source)"
             try {
                 $startParameters = @{
                     WorkingDirectory = Split-Path -Path $scriptPath -Parent

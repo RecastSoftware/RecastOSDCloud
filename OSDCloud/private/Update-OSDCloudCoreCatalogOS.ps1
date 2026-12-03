@@ -77,7 +77,7 @@ function Update-OSDCloudCoreCatalogOS {
 		return
 	}
 
-	Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] Recast: OSDCloud is updating the OS catalog."
+	Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the OS catalog."
 
 	$metadataUri = 'https://fe3.delivery.mp.microsoft.com/UpdateMetadataService/updates/search/v1/bydeviceinfo'
 	$products = 'PN=Windows.Products.Cab.amd64&V=0.0.0.0'
@@ -351,7 +351,7 @@ function Update-OSDCloudCoreCatalogOS {
 			[System.IO.File]::Move($stagedModulePath, $moduleCatalogPath)
 			$stagedModulePath = $null
 			$published = $true
-			Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Saving OS Catalog: $moduleCatalogPath"
+			Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving OS Catalog:`n  $moduleCatalogPath"
 		}
 
 		$driveCatalogPaths = @()
@@ -395,7 +395,7 @@ function Update-OSDCloudCoreCatalogOS {
 				Move-Item -LiteralPath $stagedDrivePath -Destination $driveCatalogPath -Force
 				$stagedDrivePaths = @($stagedDrivePaths | Where-Object { $_ -ne $stagedDrivePath })
 				$driveCatalogPaths += $driveCatalogPath
-				Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Saving USB OS Catalog: $driveCatalogPath"
+				Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving USB OS Catalog:`n  $driveCatalogPath"
 			}
 			catch {
 				Write-Warning "[$(Get-Date -format s)] [$functionName] Unable to synchronize the operating system catalog to '$driveCatalogPath': $($_.Exception.Message)"
@@ -413,7 +413,7 @@ function Update-OSDCloudCoreCatalogOS {
 	}
 	catch {
 		# OSDCloud is designed to work offline, so a failed catalog update (for example no network) is informational only.
-		Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$functionName] Catalog update was not successful. $($_.Exception.Message)"
+		Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OS catalog was not updated: $($_.Exception.Message)"
 	}
 	finally {
 		foreach ($cleanupPath in @($stagedModulePath) + @($stagedDrivePaths) + @($writeProbePath)) {

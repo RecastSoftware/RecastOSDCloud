@@ -76,7 +76,7 @@ function step-install-getwindowsimageindex {
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WindowsImageCount: $WindowsImageCount"
 
     if ($WindowsImageCount -eq 1) {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSDCloud only found a single ImageIndex to expand"
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud only found a single ImageIndex to expand"
         $global:OSDCloudWorkflowInvoke.WindowsImageIndex = 1
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Single image found; WindowsImageIndex set to 1."
         return
@@ -101,13 +101,13 @@ function step-install-getwindowsimageindex {
             $global:OSDCloudWorkflowInvoke.WindowsImage = $MatchingWindowsImage
             $global:OSDCloudWorkflowInvoke.WindowsImageIndex = $MatchingWindowsImage.ImageIndex
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] EditionId match set WindowsImageIndex to $($global:OSDCloudWorkflowInvoke.WindowsImageIndex)."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] EditionId $EditionId found at ImageIndex $($global:OSDCloudWorkflowInvoke.WindowsImageIndex)"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] EditionId $EditionId is ImageIndex $($global:OSDCloudWorkflowInvoke.WindowsImageIndex)"
             return
         }
     }
     #=================================================
     # Unable to determine which ImageIndex to apply, so prompt the user to select the ImageIndex
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Select the WindowsImage to expand"
+    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Select the Windows image to expand"
     $SelectWindowsImage = $WindowsImage | Where-Object { $_.ImageSize -gt 3000000000 }
 
     if ($SelectWindowsImage) {

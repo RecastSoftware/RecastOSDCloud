@@ -121,7 +121,7 @@ function Initialize-OSDCoreDevice {
     param ()
     #=================================================
     $Error.Clear()
-    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$($MyInvocation.MyCommand.Name)]"
+    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)]"
     #=================================================
     try {
         Sync-OSDCoreDateTime -ThresholdMinutes 5 -Force -ErrorAction Stop
@@ -331,19 +331,19 @@ function Initialize-OSDCoreDevice {
         $DeviceTpmManufacturerVersion = $null
         $DeviceTpmSpecVersion = $null
 
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM: NOT supported on this device."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: NOT supported on this device."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM: Not supported"
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
     }
 
     if ($DeviceTpmSpecVersion) {
         $majorVersion = $DeviceTpmSpecVersion.Split(',')[0] -as [int]
         if ($majorVersion -lt 2) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM 2.0: NOT supported on this device."
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: NOT supported on this device."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM 2.0: Not supported"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] TPM 2.0: Supported on this device."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Intune Autopilot: Supported on this device."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] TPM 2.0: Supported"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Intune Autopilot: Supported"
             $IsAutopilotSpec = $true
             $IsTpmSpec = $true
         }
@@ -355,11 +355,10 @@ function Initialize-OSDCoreDevice {
         $SecureBootStatus = Confirm-SecureBootUEFI
     }
     catch {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UEFI Secure Boot: Unable to access information."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UEFI Secure Boot: This system may not support UEFI or Secure Boot."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Unable to read status. UEFI or Secure Boot may not be supported."
     }
     if ($SecureBootStatus -eq $true) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Secure Boot: Enabled on this device."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Secure Boot: Enabled"
 
         if (Get-Command -Name Get-SecureBootUEFI -ErrorAction Ignore) {
             try {
@@ -370,7 +369,7 @@ function Initialize-OSDCoreDevice {
                 $kekBytes = $kekVariable.Bytes
 
                 if (-not $dbBytes -or -not $kekBytes) {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot certificates could not be read (missing DB or KEK bytes). Skipping certificate presence checks."
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot certificates could not be read (missing DB or KEK). Skipping certificate checks."
                 }
                 else {
                     $utf8Encoding = [System.Text.Encoding]::GetEncoding(
@@ -385,17 +384,17 @@ function Initialize-OSDCoreDevice {
                     }
                     $WinUEFIca2023 = $dbText -match 'Windows UEFI CA 2023'
                     if ($WinUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Windows UEFI CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows UEFI CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Windows UEFI CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Windows UEFI CA 2023: Not present"
                     }
                     $MsUEFIca2023 = $dbText -match 'Microsoft UEFI CA 2023'
                     if ($MsUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft UEFI CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft UEFI CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft UEFI CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft UEFI CA 2023: Not present"
                     }
 
                     $kekText = $utf8Encoding.GetString($kekBytes)
@@ -404,20 +403,20 @@ function Initialize-OSDCoreDevice {
                     }
                     $MsKEKca2023 = $kekText -match 'Microsoft Corporation KEK 2K CA 2023'
                     if ($MsKEKca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft Corporation KEK 2K CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft Corporation KEK 2K CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft Corporation KEK 2K CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft Corporation KEK 2K CA 2023: Not present"
                     }
                 }
             }
             catch {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Unable to query Secure Boot certificate variables (DB/KEK): $($_.Exception.Message). Skipping certificate presence checks."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping Secure Boot certificate checks: $($_.Exception.Message)"
             }
         }
     }
     elseif ($SecureBootStatus -eq $false) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot is not enabled."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Not enabled"
     }
     #=================================================
     # Identify Serial Number with multiple fallback methods due to variability in how different manufacturers populate WMI classes
@@ -759,7 +758,7 @@ function Initialize-OSDCoreDevice {
     #   OSLanguage
     #=================================================
     if ($global:OSDCoreLicense.IsRegistered) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSDCloud is registered"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud is registered"
         if (Get-Command -Name 'Convert-KeyboardLayoutToLanguageCode' -ErrorAction Ignore) {
             $AutoOSLanguageCode = Convert-KeyboardLayoutToLanguageCode -KeyboardLayout $KeyboardLayout -FallbackLanguageCode 'en-US' -LowerCase
         }

@@ -117,7 +117,7 @@ function Initialize-DeployOSDCloud {
     #=================================================
     # Get module details
     # $ModuleVersion = $($MyInvocation.MyCommand.Module.Version)
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$($MyInvocation.MyCommand.Name)]"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Initialize OSDCloud deployment"
     #=================================================
     # OSDCloud Env override layer
     # Assemble $global:OSDCloudEnv early so initial property resolution can consume
@@ -172,7 +172,7 @@ function Initialize-DeployOSDCloud {
     # CoreDriverPacks
     Initialize-ModuleCoreDriverPacks -OSDManufacturer $OSDManufacturer -ProcessorArchitecture $processorArchitecture
     $global:OSDCoreDriverPacks = $global:ModuleCoreDriverPacks | Where-Object { $_.OSArchitecture -eq $processorArchitecture }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ready: OSDCoreDriverPacks"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: OSDCoreDriverPacks"
     #=================================================
     # CoreOperatingSystems
     try {
@@ -183,7 +183,7 @@ function Initialize-DeployOSDCloud {
     }
     $global:OSDCoreOperatingSystems = Get-OSDCoreOperatingSystems |
     Where-Object { ($_.Architecture -match $processorArchitecture) -or ($_.OSArchitecture -match $processorArchitecture) }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ready: OSDCoreOperatingSystems"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: OSDCoreOperatingSystems"
     #=================================================
     # OSDCloudDeploy
     $global:OSDCloudDeploy = $null
@@ -331,7 +331,7 @@ function Initialize-DeployOSDCloud {
     if ($tempDeploymentDisk) {
         $deploymentDiskName = & $getDiskName $tempDeploymentDisk
         $deploymentDiskSize = & $getDiskSize $tempDeploymentDisk
-        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] DiskNumber is automatically set to $tempDeploymentDiskNumber [$deploymentDiskName] with size $deploymentDiskSize."
+        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Target disk: $tempDeploymentDiskNumber [$deploymentDiskName] $deploymentDiskSize"
 
         $otherLocalDisks = @($global:OSDCoreDevice.LocalDisk | Where-Object {
                 $localDiskNumber = & $getDiskNumber $_
@@ -341,7 +341,7 @@ function Initialize-DeployOSDCloud {
             $localDiskNumber = & $getDiskNumber $localDisk
             $localDiskName = & $getDiskName $localDisk
             $localDiskSize = & $getDiskSize $localDisk
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DiskNumber $localDiskNumber [$localDiskName] with size $localDiskSize was not selected for deployment."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Disk $localDiskNumber [$localDiskName] $localDiskSize was not selected"
         }
     }
     else {
@@ -358,31 +358,33 @@ function Initialize-DeployOSDCloud {
     if ($global:ModuleCoreDriverPacks) {
         $DriverPackCloudObject = $global:ModuleCoreDriverPacks | Where-Object { $_.SystemId -match $OSDProduct } | Select-Object -First 1
     }
-    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] OSDManufacturer: $OSDManufacturer"
-    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] OSDProduct: $OSDProduct"
-    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] OSDModel: $OSDModel"
+    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] OSDManufacturer: $OSDManufacturer"
+    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] OSDProduct: $OSDProduct"
+    Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] OSDModel: $OSDModel"
     $global:OSDCloudDeploy.ModelDriversCacheObject = Get-OSDCoreModelDriversCacheObject -OSArchitecture $processorArchitecture
 
     if ($DriverPackCloudObject) {
         $global:OSDCloudDeploy.DriverPackCloudObject = $DriverPackCloudObject
         $global:OSDCloudDeploy.DriverPackName = $DriverPackCloudObject.Name
-        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] DriverPack: $($global:OSDCloudDeploy.DriverPackName)"
-        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] DriverPack Url: $($DriverPackCloudObject.Url)"
+        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] DriverPack: $($global:OSDCloudDeploy.DriverPackName)"
+        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] DriverPack URL:"
+        Write-Host -ForegroundColor Gray "  $($DriverPackCloudObject.Url)"
     }
     #=================================================
     # DriverPackCloudTest
     if ($global:OSDCloudDeploy.ModelDriversCacheObject) {
         $global:OSDCloudDeploy.DriverPackName = 'ModelDrivers'
-        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] [INFO] ModelDrivers: $($global:OSDCloudDeploy.ModelDriversCacheObject.FullName)"
+        Write-Host -ForegroundColor Gray "[$(Get-Date -format s)] ModelDrivers:"
+        Write-Host -ForegroundColor Gray "  $($global:OSDCloudDeploy.ModelDriversCacheObject.FullName)"
     }
     elseif ($DriverPackCloudObject) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Test DriverPack CloudObject."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing DriverPack URL"
         $global:OSDCloudDeploy.DriverPackCloudTest = Test-OSDCoreDriverPackCloudObject -DriverPackCloudObject $DriverPackCloudObject
         if ($global:OSDCloudDeploy.DriverPackCloudTest) {
-            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] DriverPack is available online and ready to downloaded."
+            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is available online"
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack URL is not reachable online and cannot be downloaded."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not available online"
         }
 
         # Driver pack catalogs use either HashMD5 or MD5Hash depending on the source.
@@ -397,31 +399,30 @@ function Initialize-DeployOSDCloud {
         # Check whether the selected driver pack is already present in the cache inventory.
         $DriverPackCacheObject = Get-OSDCoreDriverPackCacheObject -DriverPackCloudObject $DriverPackCloudObject
         if ($DriverPackCacheObject) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Test DriverPack CacheObject."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing cached DriverPack"
             # Verify cached driver pack integrity when the catalog includes an MD5 hash.
             if (-not [string]::IsNullOrWhiteSpace($expectedDriverPackHashMD5)) {
                 $actualDriverPackHashMD5 = (Get-FileHash -Path $DriverPackCacheObject.FullName -Algorithm MD5 -ErrorAction Stop).Hash
                 if ($actualDriverPackHashMD5 -ne $expectedDriverPackHashMD5.Trim()) {
                     throw "[$(Get-Date -format s)] DriverPack MD5 hash mismatch for $($DriverPackCacheObject.FullName). Expected $($expectedDriverPackHashMD5.Trim()), found $actualDriverPackHashMD5."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] DriverPack is saved in cache and MD5 hash verified."
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached (MD5 verified)"
             }
             else {
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] DriverPack is saved in cache."
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached"
             }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($DriverPackCacheObject.FullName)"
+            Write-Host -ForegroundColor DarkGray "  $($DriverPackCacheObject.FullName)"
             $global:OSDCloudDeploy.DriverPackCacheObject = $DriverPackCacheObject
             $global:OSDCloudDeploy.DriverPackCloudTest = $true
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not available in the offline cache."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not cached"
             $DriverPackCacheObject = $null
         }
         # $DriverPackCloudObject | Format-List | Out-Host
     }
     else {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCoreDriverPackCloudObject is not set."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSDCloud will not apply a DriverPack for this deployment."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No DriverPack found for this device. None will be applied."
         $global:OSDCloudDeploy.DriverPackCacheObject = $null
         $global:OSDCloudDeploy.DriverPackCloudObject = $null
         $global:OSDCloudDeploy.DriverPackCloudTest = $false
@@ -452,7 +453,7 @@ function Initialize-DeployOSDCloud {
         throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Operating Systems remain after applying workflow OS filters. Check workflow/$WorkflowName/ui/os.json values for OperatingSystem, OSActivation, and OSLanguageCode."
     }
 
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Filtered OSDCoreOperatingSystems Count: $(@($global:OSDCoreOperatingSystems).Count)"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystems after workflow filters: $(@($global:OSDCoreOperatingSystems).Count)"
     #=================================================
     # $OperatingSystemCloudObject
     <#
@@ -510,7 +511,7 @@ function Initialize-DeployOSDCloud {
 
     $resolvedPreferredOSActivation = Resolve-OSDCloudWorkflowOSActivation -OSEdition $preferredOSEdition -OSActivation $preferredOSActivation
     if ($resolvedPreferredOSActivation -ne $preferredOSActivation) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSEdition '$preferredOSEdition' requires OSActivation '$resolvedPreferredOSActivation'."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSEdition '$preferredOSEdition' requires OSActivation '$resolvedPreferredOSActivation'"
         $preferredOSActivation = $resolvedPreferredOSActivation
     }
     if ($preferredOSActivation -notin $allowedOSActivations) {
@@ -550,14 +551,14 @@ function Initialize-DeployOSDCloud {
     # OSDCoreOperatingSystems Verify
     if ($OperatingSystemCloudObject) {
         $OperatingSystemCloudObject | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'OperatingSystemCloudObject.xml') -Force
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Test OperatingSystem CloudObject."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing OperatingSystem URL"
         # Confirm the selected operating system download URL before offering cache download work.
         $global:OSDCloudDeploy.OperatingSystemCloudTest = Test-OperatingSystemCloudObject -OperatingSystemCloudObject $OperatingSystemCloudObject
         if ($global:OSDCloudDeploy.OperatingSystemCloudTest) {
-            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] OperatingSystem is available online and ready to downloaded."
+            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is available online"
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem URL is not reachable online and cannot be downloaded."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not available online"
         }
 
         # Prefer SHA256 when the catalog provides it, and fall back to SHA1 for older entries.
@@ -576,23 +577,23 @@ function Initialize-DeployOSDCloud {
         $OperatingSystemCacheObject = Get-OSDCoreOperatingSystemCacheObject -OperatingSystemCloudObject $OperatingSystemCloudObject
         if ($OperatingSystemCacheObject) {
             $OperatingSystemCacheObject | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'OSDCoreOperatingSystemCacheObject.xml') -Force
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Test OperatingSystem CacheObject."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing cached OperatingSystem"
             # Verify the cached payload before treating it as ready.
             if (-not [string]::IsNullOrWhiteSpace($expectedOperatingSystemHash)) {
                 $actualOperatingSystemHash = (Get-FileHash -Path $OperatingSystemCacheObject.FullName -Algorithm $expectedOperatingSystemHashAlgorithm -ErrorAction Stop).Hash
                 if ($actualOperatingSystemHash -ne $expectedOperatingSystemHash.Trim()) {
                     throw "[$(Get-Date -format s)] OSDCoreOperatingSystemCloudObject $expectedOperatingSystemHashAlgorithm hash mismatch for $($OperatingSystemCacheObject.FullName). Expected $($expectedOperatingSystemHash.Trim()), found $actualOperatingSystemHash."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] OperatingSystem is saved in cache and $expectedOperatingSystemHashAlgorithm hash verified."
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is cached ($expectedOperatingSystemHashAlgorithm verified)"
             }
             else {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem cached file hash was not verified because no hash property was available."
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem is cached (no hash available to verify)"
             }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($OperatingSystemCacheObject.FullName)"
+            Write-Host -ForegroundColor DarkGray "  $($OperatingSystemCacheObject.FullName)"
             $global:OSDCloudDeploy.OperatingSystemCacheObject = $OperatingSystemCacheObject
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not available in the offline cache."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not cached"
             $global:OSDCloudDeploy.OperatingSystemCacheObject = $null
         }
 
@@ -746,6 +747,6 @@ function Initialize-DeployOSDCloud {
     }
     #>
     $global:OSDCloudDeploy | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'OSDCloudDeploy.xml') -Force
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ready: OSDCloudDeploy"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: OSDCloudDeploy"
     #=================================================
 }

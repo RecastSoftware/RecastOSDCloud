@@ -2203,7 +2203,7 @@ function Invoke-OOBEMenu {
         if (-not $Preview -and -not $context.IsSystem) {
             throw 'The setup menu must run as SYSTEM. Use -Preview for an inert desktop test.'
         }
-        Write-OOBEMenuLog -Message "Start OSDCloudPreOOBE $OSDCloudPreOOBEVersion`: identity $($context.Identity), session $($context.SessionId), station $($context.Station), desktop $($context.Desktop), console $($context.ConsoleSession), architecture $env:PROCESSOR_ARCHITECTURE."
+        Write-OOBEMenuLog -Message "Start OSDCloud Post PreOOBE $OSDCloudPreOOBEVersion`: identity $($context.Identity), session $($context.SessionId), station $($context.Station), desktop $($context.Desktop), console $($context.ConsoleSession), architecture $env:PROCESSOR_ARCHITECTURE."
         if ($InteractiveChild) {
             [Recast.OOBE.Native]::AttachInputDesktop()
         } elseif (-not $context.IsInputDesktop) {

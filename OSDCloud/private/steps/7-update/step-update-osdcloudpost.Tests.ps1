@@ -352,8 +352,8 @@ Export-ModuleMember -Function Invoke-OSDCloudPreOOBE -Alias OSDCloudPreOOBE
             [IO.File]::WriteAllText($wrapper, "@echo off`r`nset `"SystemRoot=$fakeWindows`"`r`ncall `"$path`"`r`n")
             $output = (& $env:ComSpec /d /c "`"$wrapper`"" 2>&1 | Out-String)
             $output | Should -Match "AFTER_$phase"
-            $output | Should -Match "OSDCloudPreOOBE failed with exit code [1-9][0-9]*\. Continuing Windows Setup"
-            $output.IndexOf("AFTER_$phase") | Should -BeLessThan $output.IndexOf("OSDCloudPreOOBE failed")
+            $output | Should -Match "OSDCloud Post PreOOBE failed with exit code [1-9][0-9]*\. Continuing Windows Setup"
+            $output.IndexOf("AFTER_$phase") | Should -BeLessThan $output.IndexOf("OSDCloud Post PreOOBE failed")
             $log = [IO.File]::ReadAllText((Join-Path $fakeWindows 'Temp\osdcloud-logs\OSDCloudPreOOBE.log'))
             $log | Should -Match "PreOOBE invocation failed with exit code [1-9][0-9]*"
         }

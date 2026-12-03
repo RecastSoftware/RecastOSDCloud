@@ -235,7 +235,7 @@ script-root/content access, ordering, failure continuation, and retained logs.
 Mocked tests and local child-process tests do not establish that Windows Setup
 invokes the hook on a particular installation.
 
-## OSDCloudPreOOBE automated tasks (recast)
+## OSDCloud Post PreOOBE automated tasks (recast)
 
 Only the two `recast` tasks enable `step-update-osdcloudpost`. During WinPE
 deployment it copies the entire standalone
