@@ -204,6 +204,10 @@
             "skip": false
         },
         {
+            "name": "Connected Cache: Temporary DOCacheHost policy",
+            "command": "step-update-connectedcachepolicy"
+        },
+        {
             "name": "Export OS Information to Logs",
             "command": "step-finalize-exportofflineosinfo"
         },

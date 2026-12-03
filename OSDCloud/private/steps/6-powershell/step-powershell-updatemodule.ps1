@@ -48,14 +48,13 @@ function step-powershell-updatemodule {
                 }
 
                 $ProgressPhase = "Saving PowerShell module '$Name'"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to:"
-                Write-Host -ForegroundColor DarkGray "  $ModulesPath"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to: $ModulesPath"
                 Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
+                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
             }
             catch {
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Could not update module '$Name'"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($_.Exception.Message)"
+                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($_.Exception.Message)"
                 # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Could not update module '$Name': $($_.Exception.Message)"
             }
         }

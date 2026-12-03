@@ -326,7 +326,15 @@ function Update-RecastOSDCloudUSBCache {
                         (New-Object System.Management.Automation.Host.ChoiceDescription '&No', 'Skip the OperatingSystem download.')
                     )
                     if ($downloadOperatingSystem -and ($host.UI.PromptForChoice($caption, $message, $choices, 1) -eq 0)) {
-                        $savedOperatingSystem = Invoke-RecastOSDDownloadFile -SourceUrl $selectedOperatingSystemUrl -DestinationDirectory $osdCoreOperatingSystemDestination -DestinationName $global:OSDCoreOperatingSystemCloudObject.FileName -ErrorAction Stop
+                        $savedOperatingSystem = $null
+                        if ($env:OSDCLOUD_DOCACHEHOST) {
+                            $expectedOperatingSystemSize = [long]0
+                            $null = [long]::TryParse([string]$global:OSDCoreOperatingSystemCloudObject.Size, [ref]$expectedOperatingSystemSize)
+                            $savedOperatingSystem = Save-OSDCloudConnectedCacheFile -SourceUrl $selectedOperatingSystemUrl -DestinationPath $osdCoreOperatingSystemDestinationFullName -ExpectedHash $expectedOperatingSystemHash -Algorithm $(if ($expectedOperatingSystemHashAlgorithm) { $expectedOperatingSystemHashAlgorithm } else { 'SHA256' }) -ExpectedSize $expectedOperatingSystemSize -ErrorAction Stop
+                        }
+                        if (-not $savedOperatingSystem) {
+                            $savedOperatingSystem = Invoke-RecastOSDDownloadFile -SourceUrl $selectedOperatingSystemUrl -DestinationDirectory $osdCoreOperatingSystemDestination -DestinationName $global:OSDCoreOperatingSystemCloudObject.FileName -ErrorAction Stop
+                        }
 
                         # Verify the downloaded payload before refreshing the cache inventory.
                         if (-not [string]::IsNullOrWhiteSpace($expectedOperatingSystemHash)) {

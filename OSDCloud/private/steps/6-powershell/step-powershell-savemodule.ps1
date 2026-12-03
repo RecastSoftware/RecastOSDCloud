@@ -35,7 +35,7 @@ function step-powershell-savemodule {
         $ProgressPhase = "Saving PowerShell module '$Name'"
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to: $ModulesPath"
         Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {

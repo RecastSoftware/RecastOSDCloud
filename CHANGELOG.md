@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- Microsoft Connected Cache support. When `OSDCLOUD_DOCACHEHOST` (`host` or `host:port`) is set in WinPE, the Windows image is downloaded from the cache as `http://<cache><path>?cacheHostOrigin=<original host>`. The download resumes from the original Microsoft host when the cache makes no progress, and the catalog hash is verified. Without the variable, downloads are unchanged.
+- New `step-update-connectedcachepolicy` step in every workflow task. It sets a temporary Delivery Optimization `DOCacheHost` policy in the applied Windows image (cache on port 80 only). `SetupComplete.cmd` removes it; a scheduled task registered from the `specialize` pass also removes it after MDM enrollment, after Windows Setup finishes or after 12 hours. The step adds a `RunSynchronous` command to `Windows\Panther\Unattend.xml`.
+
 ### Changed
 
 - Use the name **OSDCloud Post PreOOBE** consistently in window titles, status and log messages, the `OOBE.cmd` failure message and documentation. Command, module, file and log names such as `Invoke-OSDCloudPreOOBE` and `OSDCloudPreOOBE.log`, and the `:: RecastOSDCloud PreOOBE` block markers, are unchanged.
@@ -23,6 +28,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Fix `step-Add-WindowsDriver-OemWinRE` never adding the WinPE drivers to WinRE. The mount result was discarded, so `winre.wim` was mounted and saved without any driver injection.
 - Fix keyboard navigation in the `recast` deployment GUI: focus Start initially, use a text-only default Start button, and allow Tab/Shift+Tab through settings and actions. The status bar now shows manufacturer, model and product.
 - Synchronize internet time before HTTPS probes and updates, so an incorrect clock does not block certificate validation. Log clock corrections and time-source failures without changing the time zone or bypassing TLS validation.
 - Fix PreOOBE internet time sync and the Date, Time & TimeZone dialog setting the clock to the UTC value as local time. Windows PowerShell `Set-Date` ignores `DateTimeKind`, so both now apply local time in the running OS time zone.

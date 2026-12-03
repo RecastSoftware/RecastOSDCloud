@@ -18,9 +18,13 @@ BeforeAll {
     }
     $originalInvoke = Get-Variable -Name OSDCloudWorkflowInvoke -Scope Global -ErrorAction SilentlyContinue
     $originalNativeExitCode = Get-Variable -Name LASTEXITCODE -Scope Global -ErrorAction SilentlyContinue
+    . "$PSScriptRoot\core\Save-OSDCloudConnectedCacheFile.ps1"
+    $originalCacheHost = $env:OSDCLOUD_DOCACHEHOST
+    $env:OSDCLOUD_DOCACHEHOST = $null
 }
 
 AfterAll {
+    $env:OSDCLOUD_DOCACHEHOST = $originalCacheHost
     if ($originalInvoke) { $global:OSDCloudWorkflowInvoke = $originalInvoke.Value }
     else { Remove-Variable -Name OSDCloudWorkflowInvoke -Scope Global -ErrorAction SilentlyContinue }
     if ($originalNativeExitCode) { $global:LASTEXITCODE = $originalNativeExitCode.Value }
@@ -222,6 +226,45 @@ Describe 'OS and driver pack acquisition measurements' {
         step-Save-WindowsDriver-DriverPack
         $global:OSDCloudWorkflowInvoke.Durations.stepDriverPackDownload | Should -BeNullOrEmpty
         $global:OSDCloudWorkflowInvoke.Durations.stepDriverPackCopy | Should -BeGreaterOrEqual 0.02
+    }
+
+    It 'uses Connected Cache before the download helper: <Case> USB=<USB>' -TestCases @(
+        @{ Case = 'success'; USB = $false }
+        @{ Case = 'success'; USB = $true }
+        @{ Case = 'unavailable'; USB = $false }
+        @{ Case = 'unavailable'; USB = $true }
+    ) {
+        param ($Case, $USB)
+        $env:OSDCLOUD_DOCACHEHOST = 'mcc.contoso.com'
+        try {
+            if ($USB) {
+                Mock Get-DeviceUSBVolume {
+                    [pscustomobject]@{ DriveLetter = 'F'; FileSystemLabel = 'OSDCloud'; SizeGB = 64; SizeRemainingGB = 32 }
+                }
+            }
+            $script:cacheCase = $Case
+            Mock Save-OSDCloudConnectedCacheFile {
+                if ($script:cacheCase -eq 'success') { $script:downloadReady = $true; $osFile }
+            }
+            step-install-downloadwindowsimage
+            Should -Invoke Save-OSDCloudConnectedCacheFile -Times 1 -Exactly
+            Should -Invoke Invoke-RecastOSDDownloadFile -Times ([int]($Case -eq 'unavailable')) -Exactly
+            $global:OSDCloudWorkflowInvoke.WindowsImagePath | Should -Be 'C:\OSDCloud\OS\os.esd'
+        }
+        finally { $env:OSDCLOUD_DOCACHEHOST = $null }
+    }
+
+    It 'stops without the download helper when a Connected Cache download gives up' {
+        $env:OSDCLOUD_DOCACHEHOST = 'mcc.contoso.com'
+        try {
+            Mock Save-OSDCloudConnectedCacheFile { throw 'Download incomplete' }
+            Mock Write-Warning {}
+            Mock Start-Sleep { throw 'Deployment stopped' }
+            { step-install-downloadwindowsimage } | Should -Throw '*Deployment stopped*'
+            Should -Invoke Invoke-RecastOSDDownloadFile -Times 0 -Exactly
+            $global:OSDCloudWorkflowInvoke.OSAcquisition | Should -BeNullOrEmpty
+        }
+        finally { $env:OSDCLOUD_DOCACHEHOST = $null }
     }
 
     It 'finishes OS acquisition timing before hash verification' {

@@ -119,6 +119,17 @@ function step-install-downloadwindowsimage {
     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Source:"
     Write-Host -ForegroundColor DarkGray "  $OperatingSystemFilePath"
 
+    # Returns nothing when Connected Cache is not configured or cannot be used
+    $connectedCacheDownload = {
+        param ($DestinationDirectory)
+        if (-not $env:OSDCLOUD_DOCACHEHOST) { return }
+        $algorithm = if ($OperatingSystemCloudObject.Sha256) { 'SHA256' } else { 'SHA1' }
+        $expectedSize = [long]0
+        $null = [long]::TryParse([string]$OperatingSystemCloudObject.Size, [ref]$expectedSize)
+        Save-OSDCloudConnectedCacheFile -SourceUrl $OperatingSystemFilePath -DestinationPath (Join-Path $DestinationDirectory $FileName) `
+            -ExpectedHash ([string]$OperatingSystemCloudObject.$algorithm) -Algorithm $algorithm -ExpectedSize $expectedSize
+    }
+
     if ($USBDrive) {
         $USBDownloadPath = "$($USBDrive.DriveLetter):\OSDCloud\OS\$($OperatingSystemCloudObject.OperatingSystem)"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] USB cache drive selected: $($USBDrive.DriveLetter); USBDownloadPath: $USBDownloadPath"
@@ -131,6 +142,13 @@ function step-install-downloadwindowsimage {
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloading Windows image to USB cache."
         $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepOSCache -CachedFilePath (Join-Path $USBDownloadPath $FileName) -Action {
+            try { $cachedDownload = & $connectedCacheDownload $USBDownloadPath }
+            catch {
+                # The download helper below has no stall timeout, so a failed cache download ends here
+                Write-Warning "[$(Get-Date -format s)] $($_.Exception.Message)"
+                return
+            }
+            if ($cachedDownload) { return $cachedDownload }
             Invoke-RecastOSDDownloadFile -SourceUrl $OperatingSystemFilePath -DestinationDirectory "$USBDownloadPath" -DestinationName $FileName
         }
 
@@ -151,6 +169,12 @@ function step-install-downloadwindowsimage {
         Write-Host -ForegroundColor DarkGray "  $DownloadPath"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloading Windows image directly to $DownloadPath."
         $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepOSDownload -CachedFilePath (Join-Path $DownloadPath $FileName) -Action {
+            try { $cachedDownload = & $connectedCacheDownload $DownloadPath }
+            catch {
+                Write-Warning "[$(Get-Date -format s)] $($_.Exception.Message)"
+                return
+            }
+            if ($cachedDownload) { return $cachedDownload }
             Invoke-RecastOSDDownloadFile -SourceUrl $OperatingSystemFilePath -DestinationDirectory $DownloadPath -ErrorAction Stop
         }
         $FileInfo = $SaveWebFile

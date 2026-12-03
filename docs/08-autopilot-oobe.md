@@ -738,6 +738,31 @@ No AMD64/ARM64 first-boot verification is implied by the desktop preview or mock
 If the selected build does not invoke this hook, the menu will not appear;
 do not silently substitute first logon for the requested setup hooks.
 
+## Temporary Connected Cache policy
+
+When `OSDCLOUD_DOCACHEHOST` names a cache that answers on TCP port 80,
+`step-update-connectedcachepolicy` sets `DOCacheHost` under
+`HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization` in the applied
+image. An existing value is left unchanged. The policy is removed by whichever of
+these happens first:
+
+- The managed `:: RecastOSDCloud ConnectedCache` block in `SetupComplete.cmd`.
+- A SYSTEM scheduled task, `RecastOSDCloud-ConnectedCacheCleanup`, registered by a
+  `specialize` command in `Windows\Panther\Unattend.xml`. It checks every minute
+  and removes the policy when the device is enrolled in MDM, Windows Setup has
+  finished, or 12 hours have passed. It covers devices where Windows does not run
+  `SetupComplete.cmd`, such as non-Enterprise editions with an OEM product key.
+
+Only the value OSDCloud set is removed. Actions are logged to
+`C:\Windows\Temp\osdcloud-logs\OSDCloudConnectedCache.log`.
+
+During OOBE, check where content came from with:
+
+```powershell
+Get-DeliveryOptimizationStatus |
+    Select-Object FileId, FileSize, BytesFromCacheServer, BytesFromHttp, BytesFromPeers
+```
+
 ## Customize OOBE settings
 
 Edit the source XML, rebuild the PPKG with the Windows Configuration Designer,

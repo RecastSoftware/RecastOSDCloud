@@ -69,7 +69,7 @@ function step-finalize-exportofflineosinfo {
                 if ($ReportData) {
                     $SelectedReportData = & $ReportDefinition.Select $ReportData
                     $SelectedReportData | Out-File -FilePath $StepLogFile -Force -Encoding ascii -ErrorAction Stop
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Records: $(@($ReportData).Count)"
+                    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Records: $(@($ReportData).Count)"
                 }
                 else {
                     'No data returned.' | Out-File -FilePath $StepLogFile -Force -Encoding ascii -ErrorAction Stop
