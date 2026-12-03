@@ -34,8 +34,7 @@ function step-Save-WindowsDriver-MSUpdate {
         #=================================================
         $Url = 'https://catalog.update.microsoft.com/Home.aspx'
         $ProgressPhase = 'Checking Microsoft Update Catalog availability'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing Microsoft Update Catalog:"
-        Write-Host -ForegroundColor DarkGray "  $Url"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing Microsoft Update Catalog: $Url"
         try {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing Microsoft Update Catalog with HEAD request: $Url"
             $WebRequest = Invoke-WebRequest -Uri $Url -UseBasicParsing -Method Head -ErrorAction Stop

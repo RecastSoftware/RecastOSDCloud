@@ -14,8 +14,7 @@ function step-finalize-osdcloudlogs {
 
         if (-not (Test-Path -LiteralPath $LogsPath -PathType Container -ErrorAction Stop)) {
             $ProgressPhase = 'Creating the OSDCloud log directory'
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory:"
-            Write-Host -ForegroundColor DarkGray "  $LogsPath"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $LogsPath"
             New-Item -Path $LogsPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
         }
 

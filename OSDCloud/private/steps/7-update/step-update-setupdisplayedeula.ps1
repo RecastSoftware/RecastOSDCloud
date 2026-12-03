@@ -14,8 +14,7 @@ function step-update-setupdisplayedeula {
         $OobeKey = 'HKLM\TempSOFTWARE\Microsoft\Windows\CurrentVersion\Setup\OOBE'
 
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Setting OOBE SetupDisplayedEula"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Loading offline SOFTWARE hive:"
-        Write-Host -ForegroundColor DarkGray "  $SoftwareHivePath"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Loading offline SOFTWARE hive: $SoftwareHivePath"
 
         $ProgressPhase = 'Loading the offline SOFTWARE registry hive'
         & reg.exe load $HiveMount $SoftwareHivePath | Out-Null
@@ -25,8 +24,7 @@ function step-update-setupdisplayedeula {
         $HiveLoaded = $true
 
         $ProgressPhase = 'Setting SetupDisplayedEula in the offline registry'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Setting SetupDisplayedEula to 1:"
-        Write-Host -ForegroundColor DarkGray "  $OobeKey"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Setting SetupDisplayedEula to 1: $OobeKey"
         & reg.exe add $OobeKey /v SetupDisplayedEula /t REG_DWORD /d 0x00000001 /f | Out-Null
         if ($LASTEXITCODE -ne 0) {
             throw "reg.exe add returned exit code $LASTEXITCODE."

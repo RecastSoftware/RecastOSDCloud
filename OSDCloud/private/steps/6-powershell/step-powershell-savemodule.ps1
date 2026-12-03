@@ -25,8 +25,7 @@ function step-powershell-savemodule {
             $DirectoryPath = Join-Path $PowerShellSavePath $DirectoryName
             $ProgressPhase = "Preparing PowerShell $DirectoryName directory"
             if (-not (Test-Path -LiteralPath $DirectoryPath -PathType Container -ErrorAction Stop)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory:"
-                Write-Host -ForegroundColor DarkGray "  $DirectoryPath"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $DirectoryPath"
                 New-Item -Path $DirectoryPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
             else {
@@ -34,8 +33,7 @@ function step-powershell-savemodule {
         }
 
         $ProgressPhase = "Saving PowerShell module '$Name'"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to:"
-        Write-Host -ForegroundColor DarkGray "  $ModulesPath"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to: $ModulesPath"
         Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

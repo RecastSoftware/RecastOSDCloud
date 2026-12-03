@@ -31,8 +31,7 @@ function step-Save-WindowsDriver-Firmware {
         #=================================================
         $Url = 'https://catalog.update.microsoft.com/Home.aspx'
         $ProgressPhase = 'Checking Microsoft Update Catalog availability'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing Microsoft Update Catalog:"
-        Write-Host -ForegroundColor DarkGray "  $Url"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing Microsoft Update Catalog: $Url"
         try {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing Microsoft Update Catalog with HEAD request: $Url"
             $WebRequest = Invoke-WebRequest -Uri $Url -UseBasicParsing -Method Head -ErrorAction Stop
@@ -48,8 +47,7 @@ function step-Save-WindowsDriver-Firmware {
         }
         #=================================================
         $DestinationDirectory = 'C:\Windows\Temp\osdcloud-drivers-firmware'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading firmware drivers to:"
-        Write-Host -ForegroundColor DarkGray "  $DestinationDirectory"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading firmware drivers to: $DestinationDirectory"
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Some systems require firmware updates to be enabled in BIOS settings"
 
         $SystemFirmwareHardwareId = $global:OSDCoreDevice.SystemFirmwareHardwareId

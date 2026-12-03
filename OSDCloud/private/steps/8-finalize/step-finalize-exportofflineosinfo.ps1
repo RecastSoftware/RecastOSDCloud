@@ -20,8 +20,7 @@ function step-finalize-exportofflineosinfo {
 
         if (-not (Test-Path -LiteralPath $StepLogPath -PathType Container -ErrorAction Stop)) {
             $ProgressPhase = 'Creating the offline report directory'
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory:"
-            Write-Host -ForegroundColor DarkGray "  $StepLogPath"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $StepLogPath"
             New-Item -Path $StepLogPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
         }
 
