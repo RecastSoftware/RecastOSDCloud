@@ -60,28 +60,29 @@ function step-test-targetdriverpack {
         if (-not $modelDriversPath) {
             throw 'The selected ModelDrivers source is unavailable or unsafe. Stopping before disk clearing.'
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] ModelDrivers source is valid: $modelDriversPath"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] ModelDrivers:"
+        Write-Host -ForegroundColor DarkGray "  $modelDriversPath"
         return
     }
 
     # Is DriverPackName set to None?
     if ($DriverPackName -eq 'None') {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackName bypass is None."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPackName is set to None. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: None"
         return
     }
     #=================================================
     # Is DriverPackName set to Microsoft Update Catalog?
     if ($DriverPackName -eq 'Microsoft Update Catalog') {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackName bypass is Microsoft Update Catalog."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPackName is set to Microsoft Update Catalog. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: Microsoft Update Catalog"
         return
     }
     #=================================================
     # Is there a DriverPack Object?
     if (-not ($DriverPackCloudObject)) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackCloudObject was not provided."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPackCloudObject is not set. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: Not selected"
         return
     }
     #=================================================
@@ -94,18 +95,19 @@ function step-test-targetdriverpack {
     }
     #=================================================
     # Is it reachable online?
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($DriverPackCloudObject.Url)"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack URL:"
+    Write-Host -ForegroundColor DarkGray "  $($DriverPackCloudObject.Url)"
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing DriverPack URL with HEAD request."
         $WebRequest = Invoke-WebRequest -Uri $DriverPackCloudObject.Url -UseBasicParsing -Method Head
         if ($WebRequest.StatusCode -eq 200) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPack URL is reachable online."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPack URL returned a 200 status code. OK."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is available online"
             return
         }
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPack URL is not reachable online and cannot be downloaded."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not available online"
     }
     #=================================================
     # Refresh a selected Microsoft Surface DriverPack and retry the latest URL
@@ -134,17 +136,18 @@ function step-test-targetdriverpack {
                         $global:OSDCloudWorkflowInvoke.DriverPackName = $refreshedDriverPackCloudObject.Name
                     }
 
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Retrying refreshed DriverPack URL: $($refreshedDriverPackCloudObject.Url)"
+                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Retrying with refreshed DriverPack URL:"
+                    Write-Host -ForegroundColor DarkGray "  $($refreshedDriverPackCloudObject.Url)"
                     try {
                         $WebRequest = Invoke-WebRequest -Uri $refreshedDriverPackCloudObject.Url -UseBasicParsing -Method Head
                         if ($WebRequest.StatusCode -eq 200) {
                             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Refreshed Surface DriverPack URL is reachable online."
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Refreshed DriverPack URL returned a 200 status code. OK."
+                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is available online"
                             return
                         }
                     }
                     catch {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Refreshed DriverPack URL is not reachable online."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not available online"
                     }
                 }
                 else {
@@ -166,12 +169,12 @@ function step-test-targetdriverpack {
     }
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline DriverPack matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($MatchingFiles[0].FullName)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPack is available offline. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is cached:"
+        Write-Host -ForegroundColor DarkGray "  $($MatchingFiles[0].FullName)"
         return
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] DriverPack is not available offline."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not cached"
     }
     #=================================================
     # DriverPack does not exist
@@ -186,8 +189,7 @@ function step-test-targetdriverpack {
         $global:OSDCloudWorkflowInvoke.DriverPackCloudObject = $null
         $global:OSDCloudWorkflowInvoke.DriverPackName = 'None'
     }
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Continuing in 5 seconds..."
-    Write-Host -ForegroundColor DarkGray "Press Ctrl+C to exit OSDCloud"
+    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Continuing in 5 seconds. Press Ctrl+C to exit."
     Start-Sleep -Seconds 5
     #endregion
     #=================================================

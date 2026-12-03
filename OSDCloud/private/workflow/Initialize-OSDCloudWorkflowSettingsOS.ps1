@@ -30,7 +30,8 @@ function Initialize-OSDCloudWorkflowSettingsOS {
     # Workflow Path must exist, there is no fallback
     $OSDCloudWorkflowSettingsOSFileObject = Get-OSDCloudWorkflowSettingsOSFile -WorkflowName $WorkflowName -Architecture $Architecture -Path $Path
     $OSDCloudWorkflowSettingsOSFile = $OSDCloudWorkflowSettingsOSFileObject.FullName
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($OSDCloudWorkflowSettingsOSFile.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OS settings:"
+    Write-Host -ForegroundColor DarkGray "  $($OSDCloudWorkflowSettingsOSFile.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
 
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Importing settings from $OSDCloudWorkflowSettingsOSFile"
     $rawJsonContent = Get-Content -Path $OSDCloudWorkflowSettingsOSFile -Raw

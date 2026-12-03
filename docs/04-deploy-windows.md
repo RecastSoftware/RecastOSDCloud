@@ -136,6 +136,33 @@ The device boots into Windows OOBE. From here you can:
 - Complete OOBE manually, or
 - Hand off to Autopilot for Intune enrolment — see [guide 8](08-autopilot-oobe.md).
 
+## Microsoft Connected Cache
+
+Set `OSDCLOUD_DOCACHEHOST` in WinPE to the host name or IPv4 address of your
+[Microsoft Connected Cache](https://learn.microsoft.com/windows/deployment/do/mcc-ent-edu-overview),
+for example `mcc.contoso.com`. OSDCloud Boot writes this variable from its Labs
+page. Schemes, paths and lists are not accepted.
+
+- **Windows image.** An ESD hosted on `dl.delivery.mp.microsoft.com` is requested
+  from the cache with `cacheHostOrigin`. If the cache stops making progress, the
+  download resumes from Microsoft. The catalog hash is verified in both cases.
+  Microsoft does not document this URL form for direct downloads.
+- **Microsoft access is still required.** The workflow checks the Microsoft URL
+  before downloading, so a network that can reach only the cache is not supported.
+- **Updates in the installed Windows.** A temporary `DOCacheHost` policy is set,
+  only for a cache on port 80, and is removed again. See
+  [guide 8](08-autopilot-oobe.md#temporary-connected-cache-policy).
+- **Not cached.** OEM driver packs and PowerShell Gallery modules are downloaded
+  as before.
+
+To test the cache from any computer, download an ESD twice through the cache URL
+and compare its SHA256 with the catalog:
+
+```powershell
+curl.exe -L -o test.esd "http://<cache>/<catalog path>?cacheHostOrigin=dl.delivery.mp.microsoft.com"
+(Get-FileHash test.esd -Algorithm SHA256).Hash
+```
+
 ## If something fails
 
 Logs are written to `C:\Windows\Temp\osdcloud-logs\`. Start with

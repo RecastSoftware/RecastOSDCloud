@@ -15,7 +15,7 @@ function Update-OSDCloudCoreCatalogOS {
 		Publishes the validated catalog to the module operating system catalog directory using
 		the build and release timestamp from its ESD filenames, for example
 		26200.9457.260913-0221.xml. The catalog is also copied to
-		OSDCloud\catalogs\operatingsystems on each writable, online USB volume labeled
+		OSDCloud\core\operatingsystems on each writable, online USB volume labeled
 		OSDCloud, creating missing folders. Only the downloaded catalog is synchronized.
 		Existing module catalogs remain in place, and an existing module
 		catalog name is never overwritten with different content.
@@ -77,7 +77,7 @@ function Update-OSDCloudCoreCatalogOS {
 		return
 	}
 
-	Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] Recast: OSDCloud is updating the OS catalog."
+	Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the OS catalog."
 
 	$metadataUri = 'https://fe3.delivery.mp.microsoft.com/UpdateMetadataService/updates/search/v1/bydeviceinfo'
 	$products = 'PN=Windows.Products.Cab.amd64&V=0.0.0.0'
@@ -351,7 +351,7 @@ function Update-OSDCloudCoreCatalogOS {
 			[System.IO.File]::Move($stagedModulePath, $moduleCatalogPath)
 			$stagedModulePath = $null
 			$published = $true
-			Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Saving OS Catalog: $moduleCatalogPath"
+			Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving OS Catalog:`n  $moduleCatalogPath"
 		}
 
 		$driveCatalogPaths = @()
@@ -380,7 +380,7 @@ function Update-OSDCloudCoreCatalogOS {
 				Write-Warning "[$(Get-Date -format s)] [$functionName] Unable to inspect OSDCloud USB volume '$($drive.DriveLetter):': $($_.Exception.Message)"
 				continue
 			}
-			$driveCatalogDirectory = Join-Path "$($drive.DriveLetter):\" 'OSDCloud\catalogs\operatingsystems'
+			$driveCatalogDirectory = Join-Path "$($drive.DriveLetter):\" 'OSDCloud\core\operatingsystems'
 			$driveCatalogPath = Join-Path $driveCatalogDirectory $destinationName
 			if (-not $PSCmdlet.ShouldProcess($driveCatalogPath, 'Synchronize the OS catalog')) {
 				continue
@@ -395,7 +395,7 @@ function Update-OSDCloudCoreCatalogOS {
 				Move-Item -LiteralPath $stagedDrivePath -Destination $driveCatalogPath -Force
 				$stagedDrivePaths = @($stagedDrivePaths | Where-Object { $_ -ne $stagedDrivePath })
 				$driveCatalogPaths += $driveCatalogPath
-				Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Saving USB OS Catalog: $driveCatalogPath"
+				Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving USB OS Catalog:`n  $driveCatalogPath"
 			}
 			catch {
 				Write-Warning "[$(Get-Date -format s)] [$functionName] Unable to synchronize the operating system catalog to '$driveCatalogPath': $($_.Exception.Message)"
@@ -412,7 +412,8 @@ function Update-OSDCloudCoreCatalogOS {
 		}
 	}
 	catch {
-		Write-Warning "[$(Get-Date -format s)] [$functionName] Catalog update was not successful. $($_.Exception.Message)"
+		# OSDCloud is designed to work offline, so a failed catalog update (for example no network) is informational only.
+		Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OS catalog was not updated: $($_.Exception.Message)"
 	}
 	finally {
 		foreach ($cleanupPath in @($stagedModulePath) + @($stagedDrivePaths) + @($writeProbePath)) {

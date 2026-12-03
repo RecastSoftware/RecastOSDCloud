@@ -29,11 +29,11 @@ function Show-WinpeStartupWifi {
     #=================================================
     # Test-OSDCloudInternetConnection
     if (Test-OSDCloudInternetConnection -Uri 'google.com') {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ping google.com success. Device is already connected to the Internet"
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
     else {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ping google.com failed. Will attempt to connect to a Wireless Network"
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com failed. Will attempt to connect to a Wireless Network"
         $StartOSDCloudWifi = $true
     }
     #=================================================
@@ -59,9 +59,9 @@ function Show-WinpeStartupWifi {
         }
 
         if (!$StartOSDCloudWifi) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Unable to enable Wireless Network due to missing components"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Wi-Fi cannot be enabled due to missing components"
             if ($MissingDlls.Count -gt 0) {
-                Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Missing DLL files: $($MissingDlls -join ', ')"
+                Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [WARN] Missing DLL files: $($MissingDlls -join ', ')"
             }
         }
     }
@@ -75,7 +75,7 @@ function Show-WinpeStartupWifi {
         }
         elseif ($WifiProfile) {
             #TODO - Enable functionality for Wi-Fi profile connection
-            Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting Wi-Fi Profile"
+            Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting Wi-Fi profile"
             $Global:WifiProfile = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -ne 'C' } | ForEach-Object {
                 Get-ChildItem "$($_.Root)OSDCloud\Config\Scripts" -Include "WiFiProfile.xml" -File -Recurse -Force -ErrorAction Ignore
             }
@@ -90,7 +90,7 @@ function Show-WinpeStartupWifi {
     }
     #=================================================
     # Initialize Network Connections
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Initialize Network Connections"
+    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Initialize network connections"
     $timeout = 0
     while ($timeout -lt 20) {
         Start-Sleep -Seconds $timeout
@@ -98,17 +98,17 @@ function Show-WinpeStartupWifi {
 
         $IP = Test-Connection -ComputerName $(HOSTNAME) -Count 1 | Select-Object -ExpandProperty IPV4Address
         if ($null -eq $IP) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Network adapter error. This should not happen!"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Network adapter error"
             Start-Sleep -Seconds 2
         }
         elseif ($IP.IPAddressToString.StartsWith('169.254') -or $IP.IPAddressToString.Equals('127.0.0.1')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] IP address not yet assigned by DHCP. Trying to get a new DHCP lease."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No IP address from DHCP. Renewing lease."
             ipconfig /release | Out-Null
             ipconfig /renew | Out-Null
             Start-Sleep -Seconds 2
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Network configuration renewed with IP: $($IP.IPAddressToString)"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Network renewed with IP: $($IP.IPAddressToString)"
             Start-Sleep -Seconds 2
             break
         }

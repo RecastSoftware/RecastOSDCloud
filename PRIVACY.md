@@ -101,6 +101,12 @@ log directory and are accessible to anyone with access to those locations.
 
 Some graphical workflow screens display the device serial number, UUID, and hardware hash when available and provide copy-to-clipboard actions for operator convenience. Displaying or copying these values is local to the deployment session.
 
+When `OSDCLOUD_DOCACHEHOST` is set, OSDCloud requests Microsoft content from that
+operator-provided Connected Cache over HTTP, and writes the cache host name to the
+deployed Windows image (a temporary Delivery Optimization policy, a marker file in
+`Windows\Setup\Scripts` and a log in `Windows\Temp\osdcloud-logs`). The cache host
+name also appears in WinPE console output. It is not added to analytics events.
+
 What Data May Be Shared
 -----------------------
 

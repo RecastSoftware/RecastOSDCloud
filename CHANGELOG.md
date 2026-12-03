@@ -2,6 +2,77 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Microsoft Connected Cache support. When `OSDCLOUD_DOCACHEHOST` (`host` or `host:port`) is set in WinPE, the Windows image is downloaded from the cache as `http://<cache><path>?cacheHostOrigin=<original host>`. The download resumes from the original Microsoft host when the cache makes no progress, and the catalog hash is verified. Without the variable, downloads are unchanged.
+- New `step-update-connectedcachepolicy` step in every workflow task. It sets a temporary Delivery Optimization `DOCacheHost` policy in the applied Windows image (cache on port 80 only). `SetupComplete.cmd` removes it; a scheduled task registered from the `specialize` pass also removes it after MDM enrollment, after Windows Setup finishes or after 12 hours. The step adds a `RunSynchronous` command to `Windows\Panther\Unattend.xml`.
+
+### Changed
+
+- Use the name **OSDCloud Post PreOOBE** consistently in window titles, status and log messages, the `OOBE.cmd` failure message and documentation. Command, module, file and log names such as `Invoke-OSDCloudPreOOBE` and `OSDCloudPreOOBE.log`, and the `:: RecastOSDCloud PreOOBE` block markers, are unchanged.
+- Stop reading `ID_REGISTEREDEMAIL` and the license email: `OSDCoreDevice` no longer has `idRegisteredEmail` (personal information), and the registered message no longer shows an email. `idRegisteredLicense` is unchanged.
+- OSDCloud BootMenu honors an optional `OSDCloud\core\bootmenu-profiles\order.json` (`schemaVersion` 1, `profiles` list of `info.id` GUIDs) written by the OSDCloud Boot builder. Ordered profiles are listed first in that order; unlisted profiles follow sorted by name, and a malformed file is ignored with a warning.
+- Sort OSDCloud BootMenu profiles by name (`info.name`) instead of profile path in the selection window, the `-CLI` numbered prompt and `Test-OSDCloudBootMenu`. Path is the tiebreaker for profiles with the same name.
+- Merge the standalone OSDCloudPreOOBE and OSDCloudSetupComplete modules into a single `OSDCloudPost` module (`OSDCloud\core\modules\OSDCloudPost`) that exports `Invoke-OSDCloudPreOOBE` (alias `OSDCloudPreOOBE`) and `Invoke-OSDCloudSetupComplete`. One `step-update-osdcloudpost` step replaces `step-update-preoobe` and `step-update-setupcomplete`, stages the module to `C:\Windows\Setup\Modules\OSDCloudPost`, and removes the retired module folders. Logs, the driver-pack handoff file and the batch block markers are unchanged.
+- Add an **OSDCloud Post** section to the `recast` deployment window with a **WinPE Post Action** dropdown and **Windows Update - OS** and **Windows Update - Drivers** toggles. Cleared toggles start those PreOOBE tasks unchecked through `C:\Windows\Setup\Scripts\OSDCloudPost.json`. The section is collapsible like **Device and Identity**, its header summarizes the post action and selected Windows Update tasks, defaults the post action to `Restart` unless `-PostAction` is passed, and expands with a warning when no internet access is detected at launch.
+- Make **Deployment Settings** in the `recast` deployment window collapsible. It still opens expanded, and when collapsed its header summarizes the task sequence, operating system, language, edition and activation.
+- The PreOOBE window title is now `Recast Software - OSDCloud Post <version> PreOOBE` (was `OSDCloud PreOOBE <version>`).
+- PreOOBE Windows Update tasks now end **Skipped** instead of **Failed** (and never pause) when connectivity or Wi-Fi recovery errors. Wi-Fi recovery is not offered again after it fails in the same session.
+- Rename the PreOOBE tasks **Update Windows 11** and **Update Drivers** to **Windows Update - OS** and **Windows Update - Drivers**.
+- Rename the `recast-winui-dark` workflow to `recast`. Use `Deploy-OSDCloud -WorkflowName recast`; deployment settings and task behavior are unchanged.
+- Store USB and ProgramData OS catalogs under `OSDCloud\core\operatingsystems` and discover BootMenu Profiles under `OSDCloud\core\bootmenu-profiles`. Existing data is not migrated.
+- OSDCloudPost discovers drive-hosted content under `OSDCloud\post` instead of `OSDCloud\core`: PreOOBE applications in `<drive>:\OSDCloud\post\PreOOBE` and SetupComplete scripts in `<drive>:\OSDCloud\post\SetupComplete`. The old `OSDCloud\core\PreOOBE` and `OSDCloud\core\SetupComplete` folders are no longer searched; move existing content.
+- Move bundled standalone modules from `OSDCloud\modules` to `OSDCloud\core\modules` and update PreOOBE and Boot image staging paths.
+
+### Fixed
+
+- Fix `step-Add-WindowsDriver-OemWinRE` never adding the WinPE drivers to WinRE. The mount result was discarded, so `winre.wim` was mounted and saved without any driver injection.
+- Fix keyboard navigation in the `recast` deployment GUI: focus Start initially, use a text-only default Start button, and allow Tab/Shift+Tab through settings and actions. The status bar now shows manufacturer, model and product.
+- Synchronize internet time before HTTPS probes and updates, so an incorrect clock does not block certificate validation. Log clock corrections and time-source failures without changing the time zone or bypassing TLS validation.
+- Fix PreOOBE internet time sync and the Date, Time & TimeZone dialog setting the clock to the UTC value as local time. Windows PowerShell `Set-Date` ignores `DateTimeKind`, so both now apply local time in the running OS time zone.
+- PreOOBE logs the running OS date, time and time zone at start, shows them in the status bar using the OS locale, waits with a `Starting in 10 seconds` countdown before each task, and pauses after an Update Windows 11 failure so the clock can be corrected before Retry or Continue.
+- PreOOBE task output shows short error messages; full exceptions and stack traces are written only to the log. The title reads `Recast Software - OSDCloud PreOOBE <version>`, the running account moves to a title-bar person icon tooltip, the status bar shows only the clock, and **Cancel step** is renamed **Skip Step**.
+- PreOOBE runs Install staged drivers first, since OEM drivers may be needed for connectivity and time sync. For demos, the window waits for **Start** before running tasks, the step button reads **Start** during each countdown to begin that step immediately, and a **Continue to OOBE** button replaces the 15-second automatic completion countdown. A collapsible left pane lists each step with a checkbox; unchecking a step before it starts skips it. The resize border is widened to 8 pixels without changing the visible border.
+- Fix the PreOOBE connectivity probe failing with "The remote certificate is invalid". `https://www.msftconnecttest.com` serves a mismatched Akamai certificate; the probe now checks NCSI over HTTP and validates HTTPS against `https://sls.update.microsoft.com/`. Certificate failures log TLS, certificate chain, proxy, DNS and time-service diagnostics and run a ±1 hour clock shift test that always restores the clock.
+- Keep OOBE and SetupComplete menus topmost after rendering so ordinary Windows Setup windows cannot cover them. Log activation, topmost state and window bounds instead of claiming rendering proves visibility.
+
+### Added
+
+- Add the standalone `OSDCloudSetupComplete` module and `Invoke-OSDCloudSetupComplete` for sequential, noninteractive PowerShell packages with device conditions, optional local copying, and retained runtime/output logs. The two dark workflows stage its synchronous SetupComplete hook without changing PreOOBE. Includes five PreOOBE-style configuration examples; actual first-boot AMD64/ARM64 invocation still requires deployment validation.
+- PreOOBE discovers custom PSAppDeployToolkit applications in `%SystemRoot%\Setup\PreOOBE` and each drive's `OSDCloud\post\PreOOBE` folder. Checked application tasks run silently after Update Drivers; drive-hosted names include the drive letter, and unchecked tasks are skipped.
+- Added OSDCloudPreOOBE automated OEM driver installation, Update Windows 11 and Update Drivers in the two existing dark task sequences, with update cancellation, connectivity-based offline skips, detailed task/installer diagnostics and a 15-second automatic completion countdown. Scripts and calendar tools move to the title bar. Wireless recovery is design-only for a future iteration.
+- OOBE's standalone menu now offers Windows 11 software and driver updates through inbox Windows Update Agent, with responsive progress, per-update failure/HRESULT reporting, safe cooperative cancellation and reboot-required reporting without automatic reboot.
+- Added a self-contained Windows PowerShell 5.1 technician menu at the end of `OOBE.cmd` in both `recast` tasks. It opens at the top-left with BootMenu-style caption controls and a title-bar Shell menu for CMD Prompt/Windows PowerShell, opens setup scripts in Notepad, and returns 0 when closed. It also provides Date, Time and TimeZone settings. Includes an embedded console-session launcher, explicit failure logging, and an inert preview. Actual first-boot behavior on AMD64 and ARM64 still requires deployment validation.
+- Added the `recast-mui-light` workflow (`Deploy-OSDCloud -WorkflowName recast-mui-light`). It keeps the `recast` tasks, OS settings, single-page layout, and deployment behavior, restyled in the light Recast Portal look with Material Design 3 controls: an OSDCloud by Recast title bar, a navy announcement banner, white cards, outlined dropdowns with floating labels, and a blue Start button. The UI uses MaterialDesignInXamlToolkit 5.4.0 (MIT), bundled in `OSDCloud\types\materialdesign` for Windows PowerShell and PowerShell 7. If those assemblies cannot be loaded, the default workflow UI is shown instead.
+- Added the `recast-winui-light` workflow (`Deploy-OSDCloud -WorkflowName recast-winui-light`). It is the `recast` single-page layout in a light theme: a white title bar and cards on a light gray background, navy text, Recast blue accents, and the OSDCloud by Recast logo.
+
+### Changed
+
+- Move `New-WinpeStartupProfile` to private module scope; it is no longer exported as a public cmdlet.
+- Remove PreOOBE's per-update Skip buttons; retain safe active-update cancellation and automatic offline skips.
+- Renamed the standalone OOBEMenu runtime and staging step to OSDCloudPreOOBE and step-update-preoobe; legacy managed batch invocations are migrated. The runtime no longer accepts the menu's Phase parameter.
+- Stage the interactive menu only as the final OOBE.cmd block, removing legacy managed SetupComplete invocations. OOBE now offers clock and both update actions; update output fills the available height when resized.
+- Moved OOBE and SetupComplete shell shortcuts into a dark title-bar Shell dropdown matching the deployment GUI.
+- Setup menu titles identify their callers as `OSDCloud - OOBE.cmd` and `OSDCloud - SetupComplete.cmd`. Removed introductory technician/setup text for a minimal interface.
+- Earlier workflow renames: `refreshalt` became `recast-winui-dark` (now `recast`), the former `recast` became `recast-mui-light`, and `refresh` became `recast-demo-01`.
+- The `recast` deployment UI combines Device and Identity into a single collapsible bar, initially collapsed to leave more room for deployment settings.
+
+## 26.11.1 - November 1, 2026
+
+### Added
+
+- `Invoke-OSDCloudBootMenu` applies licensed OSDCloud Import Packs. Packs in `X:\OSDCloud\boot-packs` are expanded into WinpeStartup Core assets before the environment is initialized, and their Execute scripts run before the BootMenu is shown. Packs in the selected profile's `boot-packs` folder are expanded, imported, and run after that profile's assets are imported.
+- `osdcloudbootmenu.json` accepts `osdcloudBoot.buildPacks` and `osdcloudBoot.importPacks` Pack references (`id`, optional `name`).
+- Added `refresh` and `refreshalt` workflows (`Deploy-OSDCloud -WorkflowName refresh` or `refreshalt`). Both keep the default workflow's tasks, OS settings, and deployment settings behavior and use the dark OSDCloud Boot and BootMenu style with a custom title bar and the Recast logo. `refresh` uses a collapsible sidebar with Deploy, Device, Identity, Logs, WMI, and Tools pages. `refreshalt` shows Device, Identity, and Deployment Settings cards on one page with Logs, WMI, Shell, and Privacy menus in the title bar. In both, pressing Enter does not start a deployment, and Cancel closes the window without deploying.
+- `Test-OSDCloudBootMenu` opens the BootMenu window in full Windows for testing. It shows discovered profiles (or sample profiles when none are found), returns the selected profile without running it, and only reports the keyboard layout command it would run.
+
+### Changed
+
+- The BootMenu profile window uses the OSDCloud Boot style: a custom title bar reading `Recast Software - OSDCloud BootMenu <version>`, the Recast logo at the bottom left, and a collapsed left menu with Keyboard Layout and OSDCloud Explorer shortcuts. Selecting a keyboard layout applies it immediately.
+- Module version bumped from `26.10.16.2` to `26.11.1`.
+
 ## 26.10.16.2 - October 16, 2026
 
 ### Added

@@ -9,24 +9,23 @@ function step-postaction-removeosdcloudtemp {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
         $Path = 'C:\Windows\Temp\osdcloud'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Checking for temporary OSDCloud files at:"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Checking for temporary files:"
         Write-Host -ForegroundColor DarkGray "  $Path"
 
         if (Test-Path -LiteralPath $Path -PathType Container -ErrorAction Stop) {
             $FileCount = @(Get-ChildItem -LiteralPath $Path -File -Recurse -Force -ErrorAction SilentlyContinue).Count
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Found $FileCount temporary file(s). Removing the OSDCloud temporary directory."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing $FileCount temporary file(s)"
             $ProgressPhase = 'Removing the OSDCloud temporary directory'
             Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] OSDCloud temporary directory removed."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Temporary files removed"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] OSDCloud temporary directory was not found. No cleanup is needed."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No temporary files to remove"
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Optional temporary-file cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Continuing without removing all OSDCloud temporary files."
+        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Temporary file cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

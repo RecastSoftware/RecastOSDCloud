@@ -150,6 +150,10 @@
             "command": "step-update-setupdisplayedeula"
         },
         {
+            "name": "Connected Cache: Temporary DOCacheHost policy",
+            "command": "step-update-connectedcachepolicy"
+        },
+        {
             "name": "Update PowerShell Modules -Offline",
             "command": "step-powershell-updatemodule"
         },
