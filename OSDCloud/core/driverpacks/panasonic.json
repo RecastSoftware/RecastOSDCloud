@@ -1,8 +1,68 @@
 {
-"LastDateModified": "2026-02-17T14:32:10Z",  
+"LastDateModified": "2026-10-19T14:32:10Z",  
 "Manufacturer": "Panasonic",
   "Models": [
-    {
+	{
+      "Alias": "FZ56-1",
+      "Product": "FZ56-1H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/56ABCD_Mk1_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.5GB",
+          "Hash": "6345953531bb43aa031b12daa14bf4c3a5e3dba02b3ef66d15d9992e5e750124",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
+      },
+	{
+      "Alias": "FZ34-1",
+      "Product": "FZ34-1H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/34ABCD_Mk1_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.85GB",
+          "Hash": "5afa09904ab0dbd3cad3779d79165eba7dc300fb8c34b923869959fb354a34e2",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
+      },
+	{
+      "Alias": "FZG3-1",
+      "Product": "FZG3-1H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/G3ABCD_Mk1_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.83GB",
+          "Hash": "6b25a70df744272c259488ffb96faf59e6442ddce1c7a25b7fce9ff865e0b5bd",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
+      },
+	{
+      "Alias": "CFFC-2",
+      "Product": "CFFC-2H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/FC7R_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.36GB",
+          "Hash": "80daa769b59d8abd7d4fdfa980e02b1d601cec53cd715160f0113a7a5a75599e",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
+      },
+	{
       "Alias": "FZ55-3",
       "Product": "FZ55-3H",
       "DriverPacks": [
@@ -12,17 +72,35 @@
           "Version": "V3",
           "URL": "https://na.panasonic.com/computer/cab/55GJ_Mk3_Win10_22H2_V3_CAB.zip",
           "Size": "1.8GB",
-          "Hash": "22f65daa3d78d929012871a181cda0c1",
+          "Hash": "78ac751f86f8091c1137f437db4892682d3263509a9f41a00598d9323b503d44",
           "ReleaseDate": "2025-02-06"
+        },
+	 {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55GJ_Mk3_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "3.14GB",
+          "Hash": "a842fa706d9d178256d1cc7a6c61691228e44740f310907d3dcb50288fa9b98c",
+          "ReleaseDate": "2025-10-31"
+        },
+	 {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/55GJ_Mk3_Win11_25H2_V3_CAB.zip",
+          "Size": "3.1GB",
+          "Hash": "db65f3d33dab215996c8ad645b4c2be727e3515ed92371dda30728238b200294",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/55GJ_Mk3_Win11_25H2_V2_CAB.zip",
-          "Size": "3.23GB",
-          "Hash": "8440c7a635222b9f122d6327c692f4ed",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55GJ_Mk3_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.14GB",
+          "Hash": "30f7ba289db1e15c0dd79e01777aa5e38a3a43e2c801bd188acd32639674a8da",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -36,17 +114,35 @@
           "Version": "V4",
           "URL": "https://na.panasonic.com/computer/cab/55DEF_Mk2_Win10_22H2_V4_CAB.zip",
           "Size": "2.4GB",
-          "Hash": "fa3a38553455aa1fab1eaca372077ebd",
+          "Hash": "b233d6d9ca02e5f68ab98409d8277bb2b8b5fb8838fd240bdf0538512fa2292f",
           "ReleaseDate": "2025-02-06"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55DEF_Mk2_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "3.16GB",
+          "Hash": "f3fcc3ef01a15312644336672ee24c57a21edb0bccc738ebdd1eeb553e1ee2a5",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/55DEF_Mk2_Win11_25H2_V3_CAB.zip",
+          "Size": "3.2GB",
+          "Hash": "eb1bfada60eb41cb68d211df085a84ea817a8d372f72cb8ea21ea9bb7486e50c",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/55DEF_Mk2_Win11_25H2_V2_CAB.zip",
-          "Size": "3.25GB",
-          "Hash": "3fd7a64db6cd073978e6e1e68ed8cc76",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55DEF_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.18GB",
+          "Hash": "e7c588e9e103eabb82e9f06ba0a22bcad7a6eea0d9d68951ef12ef8998ad6514",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -60,19 +156,52 @@
           "Version": "V4",
           "URL": "https://na.panasonic.com/computer/cab/55ABC_Mk1_Win10_22H2_V4_CAB.zip",
           "Size": "2.3GB",
-          "Hash": "6ccfae54a0c4dbc5b886e713f10d64ca",
+          "Hash": "9098d25093facd8339bcde081187c4152d2752c5cdaee22251ce20deb994edb2",
           "ReleaseDate": "2025-02-06"
         },
-        {
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55ABC_Mk1_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "2.89GB",
+          "Hash": "c60047aca02206fd141571b14bf1fc864bb247c63d9ef86179d2e4bb1653e5de",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
           "OSVer": "Win11",
           "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/55ABC_Mk1_Win11_25H2_V2_CAB.zip",
-          "Size": "2.97GB",
-          "Hash": "5e52a02e1c8c8fc4ce947f278b0ee0f0",
-          "ReleaseDate": "2026-02-17"
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/55ABC_Mk1_Win11_25H2_V3_CAB.zip",
+          "Size": "2.9GB",
+          "Hash": "fc83f1a41e4c543405b7b4278399cb25f962ad7c62c0e8d5f24868c054b48de0",
+          "ReleaseDate": "2026-06-28"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/55ABC_Mk1_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.93GB",
+          "Hash": "f128cf3d7e7cebf789f9515a23bfdd1c8f10c833226a871d54768b85310f5ef0",
+          "ReleaseDate": "2026-10-19"
         }
       ]
+    },
+   {
+      "Alias": "FZ40-3",
+      "Product": "FZ40-3H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/40JKLM_Mk3_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "4.54GB",
+          "Hash": "a8a089ffb3eb6c5235d5ace00ac2085b2085290e72bc796443651511588862eb",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
     },
     {
       "Alias": "FZ40-2",
@@ -84,17 +213,35 @@
           "Version": "V1",
           "URL": "https://na.panasonic.com/computer/cab/40EFGH_Mk2_Win10_22H2_V1_CAB.zip",
           "Size": "3.6GB",
-          "Hash": "5c116626cb7bd404c10877910c9c2655",
+          "Hash": "944c0bc025c89b1d2712f121c69671ee08d6f03b74047c3b29f2f7820b185bd8",
           "ReleaseDate": "2024-07-03"
+        },
+       {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/40EFGH_Mk2_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "4.14GB",
+          "Hash": "a9963c79f1c9a20237aa61dff9fddfc79162eb11de94f43dfbd689b011e21d4b",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/40EFGH_Mk2_Win11_25H2_V3_CAB.zip",
+          "Size": "4.0GB",
+          "Hash": "15ae77d28a60802201629f68aaf515d84e03edb4d881d41098bde67037d4cab3",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/40EFGH_Mk2_Win11_25H2_V2_CAB.zip",
-          "Size": "4.09GB",
-          "Hash": "c625bac03472e3a9dfb16b06aeb61b3b",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/40EFGH_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "4.04GB",
+          "Hash": "91b6d4f845a1f865e1e48e038442d54d450361f9882621f4fa09160ae2cb05a3",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -108,17 +255,35 @@
           "Version": "V4",
           "URL": "https://na.panasonic.com/computer/cab/Win10_22H2/40ABCD_Mk1_Win10_22H2_V4_CAB.zip",
           "Size": "2.9GB",
-          "Hash": "043d1f37400a8f1e31cb4e37cb6ae9bc",
+          "Hash": "140041055b91f495bcbfef6d98125c516980b1a662d9bc5f4547637f4a32340f",
           "ReleaseDate": "2024-02-26"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/40ABCD_Mk1_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "4.16GB",
+          "Hash": "85faa1b811cde6bdc56f29395c399e4a83d9f86115086c3b328b8dcf85c4ef14",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/40ABCD_Mk1_Win11_25H2_V3_CAB.zip",
+          "Size": "4.2GB",
+          "Hash": "cff25b8cf1bf15d7cd4683e09e8c4f723628d406120b7473292f91868e3e1cab",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/40ABCD_Mk1_Win11_25H2_V2_CAB.zip",
-          "Size": "4.25GB",
-          "Hash": "44c48dde3d3b2f7b7a7f8bacc3cc376d",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/40ABCD_Mk1_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "4.18GB",
+          "Hash": "09e627fda85eb728ec2f10b8658ff6001a71136686ad21e02a06310aa60abe78",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -132,17 +297,35 @@
           "Version": "V1",
           "URL": "https://na.panasonic.com/computer/cab/33Y890_Mk4_Win10_22H2_V1_CAB.zip",
           "Size": "2.4GB",
-          "Hash": "bc167bb427991281dea011861fa9fc3c",
+          "Hash": "9003a9143a4aed2d25d8e008c8696bcf8c40980a75f8a219b8601e00ecb9137b",
           "ReleaseDate": "2024-12-09"
         },
-        {
+ 	 {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33Y890_Mk4_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "3.02GB",
+          "Hash": "88f9f5beab010ffad1e82344d278054ecef8a5bbe4b8f91049a6dc22c9e168fb",
+          "ReleaseDate": "2025-10-31"
+        },
+ 	 {
           "OSVer": "Win11",
           "OSRelease": "25H2",
           "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/33Y890_Mk4_Win11_25H2_V2_CAB.zip",
-          "Size": "3.10GB",
-          "Hash": "cf3644aee8ee31b8eee5c57f51c888d0",
-          "ReleaseDate": "2026-02-17"
+          "URL": "https://na.panasonic.com/computer/cab/33Y890_Mk4_Win11_25H2_V3_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "cfcc7aaef77c3e4bba8f657734c0cd8944434914d4a204dc8ce3c223eaedc4c5",
+          "ReleaseDate": "2026-06-28"
+        },
+        {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33Y890_Mk4_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.01GB",
+          "Hash": "74dfe3dc56bbe5a243694e9c8cd9d1a06608d1d0744e0a5a8d232d8c141f18e8",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -156,17 +339,35 @@
           "Version": "V2",
           "URL": "https://na.panasonic.com/computer/cab/Win10_22H2/33TU45_Mk3_Win10_22H2_V2_CAB.zip",
           "Size": "1.8GB",
-          "Hash": "563f22347075a734e4be0205a8535cee",
+          "Hash": "7d06adce23b783e14075273c8772b0f968e2a5db2efc3726c218e813feaba41a",
           "ReleaseDate": "2024-03-02"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33TU45_Mk3_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "2.56GB",
+          "Hash": "3c1c7c4479b9b01f377b46085428f6937b6af158fcbe6d893da5211ca17142fb",
+          "ReleaseDate": "2025-10-31"
+        },
+  	  {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/33TU45_Mk3_Win11_25H2_V3_CAB.zip",
+          "Size": "2.6GB",
+          "Hash": "78907d28ee8374d039fefef70aee7e29e8dc7b8f483fb44cd75325910fb01774",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/33TU45_Mk3_Win11_25H2_V2_CAB.zip",
-          "Size": "2.65GB",
-          "Hash": "1d8da23bf41c2f440ddf3f9cea017e66",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33TU45_Mk3_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.51GB",
+          "Hash": "32f8bd4e07c7d6bff0b5ee075a39629f3d41da4a0e0fc01cf953ded6d8224b8a",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -180,17 +381,35 @@
           "Version": "V3",
           "URL": "https://na.panasonic.com/computer/cab/Win10_22H2/33GJKRS_Mk2_Win10_22H2_V3_CAB.zip",
           "Size": "2.4GB",
-          "Hash": "637061702412afe98a0dc9e4da218153",
+          "Hash": "a01a180bb9b7423f4cea4a54415f73a72d4f2a7bfa61a2c0cc32df73f0910e31",
           "ReleaseDate": "2024-03-02"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33GJKRS_Mk2_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "2.97GB",
+          "Hash": "c0dc30b6cbca985adcdcafe27a6e07bf98cd0cac89588592ee3da187515fa552",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
+          "OSVer": "Win11",
+          "OSRelease": "25H2",
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/33GJKRS_Mk2_Win11_25H2_V3_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "9ffbba353ec707749534d349eb2a768f3208494535a8ac33426c15488b43c6d2",
+          "ReleaseDate": "2026-06-28"
         },
         {
           "OSVer": "Win11",
-          "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/33GJKRS_Mk2_Win11_25H2_V2_CAB.zip",
-          "Size": "3.07GB",
-          "Hash": "7cc47af450384f3ec178bc3939479ad3",
-          "ReleaseDate": "2026-02-17"
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/33GJKRS_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "b3d6d94fecbf08c4c9b1957f6f4f40b56b1c00c8f5112b6c7d3b4a305b6a1606",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -204,17 +423,35 @@
           "Version": "V2",
           "URL": "https://na.panasonic.com/computer/cab/G2NP_Mk3_Win10_22H2_V2_CAB.zip",
           "Size": "2.6GB",
-          "Hash": "1338c791145476250f4f4903d12c245c",
+          "Hash": "e557799045625634cab652d0f9c7bb785481adc5a9ef972dcee9e6074458a1f3",
           "ReleaseDate": "2024-10-23"
         },
         {
           "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/G2NP_Mk3_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "3.17GB",
+          "Hash": "b6e53aa5ccb9a566ff4ba5eb464bcbcce613276b8f8830c762998cc4a1133650",
+          "ReleaseDate": "2025-10-31"
+        },
+	  {
+          "OSVer": "Win11",
           "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/G2NP_Mk3_Win11_25H2_V2_CAB.zip",
-          "Size": "3.05GB",
-          "Hash": "514973cc7cfe59fb7c14d823e051831b",
-          "ReleaseDate": "2026-02-17"
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/G2NP_Mk3_Win11_25H2_V3_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "90d2e8fdfec1beb1d465854cb8e236ce749bbd95d5d3640954e4e88ddaf08ed5",
+          "ReleaseDate": "2026-06-28"
+        },
+        {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/G2NP_Mk3_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "47053e24a9afc34529c5b29d40e1480b724740c06285be198ecf1d12e40110ae",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     },
@@ -228,17 +465,35 @@
           "Version": "V3",
           "URL": "https://na.panasonic.com/computer/cab/Win10_22H2/G2EGKM_Mk2_Win10_22H2_V3_CAB.zip",
           "Size": "2.2GB",
-          "Hash": "f5d1970ab4f883f3b9252290119bbdb0",
+          "Hash": "14b8d7e58e291afffbf7f1bc34fed36353ef865f58b21072ae85f2218c1db09c",
           "ReleaseDate": "2024-03-01"
         },
         {
           "OSVer": "Win11",
+          "OSRelease": "24H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/G2EGKM_Mk2_Win11_24H2_25H2_V1_CAB.zip",
+          "Size": "2.97GB",
+          "Hash": "320b0819c45a07e0de4a898e36f94ab3bc51bd14bcdd856280d0d4343dc70665",
+          "ReleaseDate": "2025-10-31"
+        },
+        {
+          "OSVer": "Win11",
           "OSRelease": "25H2",
-          "Version": "V2",
-          "URL": "https://na.panasonic.com/computer/cab/G2EGKM_Mk2_Win11_25H2_V2_CAB.zip",
-          "Size": "3.06GB",
-          "Hash": "f453546a6126e0c99121f86d978bf24d",
-          "ReleaseDate": "2026-02-17"
+          "Version": "V3",
+          "URL": "https://na.panasonic.com/computer/cab/G2EGKM_Mk2_Win11_25H2_V3_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "682f10a6ec4825ea2d8847085cecbb72da2293fe54306fdf2161bb24044f1ea2",
+          "ReleaseDate": "2026-06-28"
+        },
+        {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/G2EGKM_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "3.0GB",
+          "Hash": "08d5f1dc2e879a9407ccb2f0bd89129065e51e831ca650e50ac189946b688124",
+          "ReleaseDate": "2026-10-19"
         }
       ]
     }
