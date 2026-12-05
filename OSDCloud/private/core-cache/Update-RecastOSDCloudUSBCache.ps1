@@ -132,7 +132,7 @@ function Update-RecastOSDCloudUSBCache {
     #=================================================
     # Emit function/version context and surface legacy parameter usage.
     $ModuleVersion = $($MyInvocation.MyCommand.Module.Version)
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Update OSDCloud USB cache $ModuleVersion"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Update OSDCloud local cache (USB) $ModuleVersion"
     #=================================================
     # Dependency guard: OSDCloud relies on curl.exe for downloads.
     if (-not (Get-Command -Name 'curl.exe' -ErrorAction Ignore)) {
@@ -142,9 +142,9 @@ function Update-RecastOSDCloudUSBCache {
     # Require an eligible USB cache before doing any online catalog or download work.
     $osdCoreCacheUsbPath = Get-OSDCoreCacheUSBPath | Select-Object -First 1
     if (-not $osdCoreCacheUsbPath) {
-        throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No eligible OSDCoreCache USB drive was detected. Connect a USB drive with an OSDCloud directory, NTFS or exFAT format, and more than 10 GB free."
+        throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No eligible local cache (OSDCoreCache USB) drive was detected. Connect a USB drive with an OSDCloud directory, NTFS or exFAT format, and more than 10 GB free."
     }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCoreCache USB:"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Local cache (OSDCoreCache USB):"
     Write-Host -ForegroundColor DarkGray "  $osdCoreCacheUsbPath"
     #=================================================
     # Resolve architecture-specific edition constraints and normalize edition metadata.
@@ -277,16 +277,16 @@ function Update-RecastOSDCloudUSBCache {
                 if ($actualOperatingSystemHash -ne $expectedOperatingSystemHash.Trim()) {
                     throw "[$(Get-Date -format s)] OSDCoreOperatingSystemCloudObject $expectedOperatingSystemHashAlgorithm hash mismatch for $($osdCoreOperatingSystemCacheContent.FullName). Expected $($expectedOperatingSystemHash.Trim()), found $actualOperatingSystemHash."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is cached ($expectedOperatingSystemHashAlgorithm verified)"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is in local cache ($expectedOperatingSystemHashAlgorithm verified)"
             }
             else {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem is cached (no hash available to verify)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem is in local cache (no hash available to verify)"
             }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem cache:"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem local cache:"
             Write-Host -ForegroundColor DarkGray "  $($osdCoreOperatingSystemCacheContent.FullName)"
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not cached"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not in local cache"
 
             # Do not offer a download when the catalog URL cannot be reached.
             if (-not $OSDCoreOperatingSystemCloudObjectUrlReachable) {
@@ -319,7 +319,7 @@ function Update-RecastOSDCloudUSBCache {
                     }
 
                     # Prompt before downloading the OS payload because it can be large.
-                    $caption = 'Download OperatingSystem to OSDCoreCache USB'
+                    $caption = 'Download OperatingSystem to local cache (OSDCoreCache USB)'
                     $message = "Download $($global:OSDCoreOperatingSystemCloudObject.FileName) to: $osdCoreOperatingSystemDestination"
                     $choices = @(
                         (New-Object System.Management.Automation.Host.ChoiceDescription '&Yes', 'Download the OperatingSystem to the USB cache.'),
@@ -350,11 +350,11 @@ function Update-RecastOSDCloudUSBCache {
                     }
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible USB cache path for OperatingSystem download"
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible local cache (USB) path for OperatingSystem download"
                 }
             }
             else {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible USB cache drive for OperatingSystem download"
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible local cache (USB) drive for OperatingSystem download"
             }
         }
     }
@@ -396,16 +396,16 @@ function Update-RecastOSDCloudUSBCache {
                 if ($actualDriverPackHashMD5 -ne $expectedDriverPackHashMD5.Trim()) {
                     throw "[$(Get-Date -format s)] DriverPack MD5 hash mismatch for $($OSDCoreDriverPackCacheObject.FullName). Expected $($expectedDriverPackHashMD5.Trim()), found $actualDriverPackHashMD5."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached (MD5 verified)"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is in local cache (MD5 verified)"
                 Write-Host -ForegroundColor DarkGray "  $($OSDCoreDriverPackCacheObject.FullName)"
             }
             else {
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is in local cache"
                 Write-Host -ForegroundColor DarkGray "  $($OSDCoreDriverPackCacheObject.FullName)"
             }
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not cached"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not in local cache"
 
             # Do not offer a download when the driver pack URL cannot be reached.
             if (-not $OSDCoreDriverPackCloudObjectUrlReachable) {
@@ -437,7 +437,7 @@ function Update-RecastOSDCloudUSBCache {
                     }
 
                     # Prompt before downloading because driver packs can be large and vendor-specific.
-                    $caption = 'Download DriverPack to OSDCoreCache USB'
+                    $caption = 'Download DriverPack to local cache (OSDCoreCache USB)'
                     $message = "Download $($global:OSDCoreDriverPackCloudObject.FileName) to: $osdCoreDriverPackDestination"
                     $choices = @(
                         (New-Object System.Management.Automation.Host.ChoiceDescription '&Yes', 'Download the driver pack to the USB cache.'),
@@ -460,11 +460,11 @@ function Update-RecastOSDCloudUSBCache {
                     }
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible USB cache path for DriverPack download"
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible local cache (USB) path for DriverPack download"
                 }
             }
             else {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible USB cache drive for DriverPack download"
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] No eligible local cache (USB) drive for DriverPack download"
             }
         }
     }

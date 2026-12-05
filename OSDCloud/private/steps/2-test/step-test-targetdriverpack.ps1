@@ -169,12 +169,12 @@ function step-test-targetdriverpack {
     }
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline DriverPack matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is cached:"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is in local cache:"
         Write-Host -ForegroundColor DarkGray "  $($MatchingFiles[0].FullName)"
         return
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not cached"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not in local cache"
     }
     #=================================================
     # DriverPack does not exist

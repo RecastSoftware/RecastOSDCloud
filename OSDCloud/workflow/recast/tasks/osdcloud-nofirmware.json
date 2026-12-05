@@ -204,7 +204,7 @@
             "skip": false
         },
         {
-            "name": "Connected Cache: Temporary DOCacheHost policy",
+            "name": "Microsoft Connected Cache (MCC): Temporary DOCacheHost policy",
             "command": "step-update-connectedcachepolicy"
         },
         {

@@ -65,7 +65,7 @@ $scriptPath = $PSCommandPath
 
 function Write-CacheLog {
     param ([string]$Message)
-    Write-Host $Message
+    Write-Host -ForegroundColor Green "Microsoft Connected Cache (MCC): $Message"
     try {
         $folder = Split-Path -Path $LogPath -Parent
         if (-not (Test-Path -LiteralPath $folder)) { $null = New-Item -Path $folder -ItemType Directory -Force }

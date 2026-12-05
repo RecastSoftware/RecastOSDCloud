@@ -10,25 +10,25 @@ function step-update-connectedcachepolicy {
         return
     }
     if ($env:SystemDrive -ne 'X:' -or -not $global:OSDCoreDevice.IsWinPE) {
-        Write-Warning 'The Connected Cache policy is only staged in WinPE; no files were changed.'
+        Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] The Microsoft Connected Cache (MCC) policy is only staged in WinPE; no files were changed."
         return
     }
     try {
         $cache = ConvertTo-OSDCloudConnectedCacheHost -Value $env:OSDCLOUD_DOCACHEHOST
         if (-not $cache) { throw "OSDCLOUD_DOCACHEHOST is not a valid host: $env:OSDCLOUD_DOCACHEHOST" }
         if ($cache.Port -ne 80) {
-            Write-Warning "[$(Get-Date -Format s)] DOCacheHost is not set because the cache uses port $($cache.Port)"
+            Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC): DOCacheHost is not set because the cache uses port $($cache.Port)"
             return
         }
         if (-not (Test-OSDCloudConnectedCachePort -HostName $cache.Host -Port $cache.Port)) {
-            Write-Warning "[$(Get-Date -Format s)] DOCacheHost is not set because the cache did not answer: $($cache.Host)"
+            Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC): DOCacheHost is not set because the cache did not answer: $($cache.Host)"
             return
         }
         Set-OSDCloudConnectedCachePolicy -CacheHost $cache.Host -WindowsPath 'C:\Windows' `
             -ScriptSource (Join-Path $PSScriptRoot '..\..\..\core\connectedcache\Remove-OSDCloudConnectedCache.ps1')
     }
     catch {
-        Write-Warning "[$(Get-Date -Format s)] Connected Cache policy staging failed: $($_.Exception.Message)"
+        Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC) policy staging failed: $($_.Exception.Message)"
     }
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] End"
 }
@@ -86,7 +86,7 @@ function Set-OSDCloudConnectedCachePolicy {
 
         & reg.exe query $policyKey /v DOCacheHost 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
-            Write-Warning "[$(Get-Date -Format s)] The image already has a DOCacheHost policy and it is left unchanged"
+            Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC): the image already has a DOCacheHost policy and it is left unchanged"
             return
         }
         & reg.exe query $policyKey 2>$null | Out-Null
@@ -102,13 +102,13 @@ function Set-OSDCloudConnectedCachePolicy {
 
         & reg.exe add $policyKey /v DOCacheHost /t REG_SZ /d $CacheHost /f | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "reg.exe add returned exit code $LASTEXITCODE." }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -Format s)] Set temporary DOCacheHost policy: $CacheHost"
+        Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] Microsoft Connected Cache (MCC): set temporary DOCacheHost policy: $CacheHost"
     }
     finally {
         if ($hiveLoaded) {
             & reg.exe unload $hiveMount | Out-Null
             if ($LASTEXITCODE -ne 0) {
-                Write-Warning "[$(Get-Date -Format s)] reg.exe unload failed (exit code $LASTEXITCODE): $hiveMount"
+                Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC): reg.exe unload failed (exit code $LASTEXITCODE): $hiveMount"
             }
         }
     }
@@ -151,7 +151,7 @@ function Add-OSDCloudConnectedCacheSetupComplete {
     $pattern = '(?ms)^' + [regex]::Escape($start) + '\r?\n.*?^' + [regex]::Escape($end) + '(?:\r?\n|$)'
     $existing = [regex]::Replace($existing, $pattern, '')
     if ($existing -match '(?im)^\s*@?(?:exit(?:\s|$)|goto\s+:?eof(?:\s|$))') {
-        Write-Warning "SetupComplete.cmd contains an early exit. The cleanup scheduled task still removes DOCacheHost: $Path"
+        Write-Host -ForegroundColor Green "[$(Get-Date -Format s)] [WARN] Microsoft Connected Cache (MCC): SetupComplete.cmd contains an early exit. The cleanup scheduled task still removes DOCacheHost: $Path"
     }
     $block = @(
         $start

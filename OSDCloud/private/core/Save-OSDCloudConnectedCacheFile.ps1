@@ -136,6 +136,9 @@ function Invoke-OSDCloudConnectedCacheCurl {
     .PARAMETER ArgumentList
     Arguments passed to curl.exe.
 
+    .PARAMETER Highlight
+    Shows the curl progress meter in green, used while downloading from a cache.
+
     .EXAMPLE
     Invoke-OSDCloudConnectedCacheCurl -ArgumentList '--version'
 
@@ -149,11 +152,31 @@ function Invoke-OSDCloudConnectedCacheCurl {
     [OutputType([int])]
     param (
         [Parameter(Mandatory)]
-        [string[]]$ArgumentList
+        [string[]]$ArgumentList,
+
+        [switch]$Highlight
     )
     $Error.Clear()
-    & curl.exe @ArgumentList | Out-Host
-    return [int]$LASTEXITCODE
+    # curl writes its progress straight to the console, so the console color is what changes it
+    $previousColor = $null
+    if ($Highlight) {
+        try {
+            $previousColor = [Console]::ForegroundColor
+            [Console]::ForegroundColor = [ConsoleColor]::Green
+        }
+        catch { Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] $($_.Exception.Message)" }
+    }
+    try {
+        & curl.exe @ArgumentList | Out-Host
+        return [int]$LASTEXITCODE
+    }
+    finally {
+        # A redirected or missing console reports a value that cannot be set back
+        if ($null -ne $previousColor -and [Enum]::IsDefined([ConsoleColor], $previousColor)) {
+            [Console]::ForegroundColor = $previousColor
+        }
+        elseif ($Highlight) { [Console]::ResetColor() }
+    }
 }
 
 function Save-OSDCloudConnectedCacheFile {
@@ -233,21 +256,21 @@ function Save-OSDCloudConnectedCacheFile {
 
     $cache = ConvertTo-OSDCloudConnectedCacheHost -Value $CacheHost
     if (-not $cache) {
-        Write-Warning "[$(Get-Date -format s)] Connected Cache host is not valid and is ignored: $CacheHost"
+        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] Microsoft Connected Cache (MCC) host is not valid and is ignored: $CacheHost"
         return
     }
     if ([string]::IsNullOrWhiteSpace($ExpectedHash)) {
-        Write-Warning "[$(Get-Date -format s)] Connected Cache is not used because the catalog has no hash for this file"
+        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] Microsoft Connected Cache (MCC) is not used because the catalog has no hash for this file"
         return
     }
     $source = $SourceUrl -as [System.Uri]
     if (-not $source -or $source.Host -notmatch '(^|\.)dl\.delivery\.mp\.microsoft\.com$') {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Source host is not served by Connected Cache: $SourceUrl"
+        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Source host is not served by Microsoft Connected Cache (MCC): $SourceUrl"
         return
     }
     if (-not (Get-Command -Name 'curl.exe' -ErrorAction Ignore)) { return }
     if (-not (Test-OSDCloudConnectedCachePort -HostName $cache.Host -Port $cache.Port)) {
-        Write-Warning "[$(Get-Date -format s)] Connected Cache did not answer, using the original source: $($cache.Authority)"
+        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] Microsoft Connected Cache (MCC) did not answer, using the original source: $($cache.Authority)"
         return
     }
 
@@ -257,7 +280,7 @@ function Save-OSDCloudConnectedCacheFile {
     # With a system proxy the original source is left to the caller, which uses WebClient
     $hasProxy = Test-OSDCloudConnectedCacheSystemProxy
     $sources = @(
-        [pscustomobject]@{ Name = "Connected Cache $($cache.Authority)"; Url = $cacheUrl; IsCache = $true }
+        [pscustomobject]@{ Name = "Microsoft Connected Cache (MCC) $($cache.Authority)"; Url = $cacheUrl; IsCache = $true }
         if (-not $hasProxy) {
             [pscustomobject]@{ Name = $source.Host; Url = $SourceUrl; IsCache = $false }
         }
@@ -279,7 +302,7 @@ function Save-OSDCloudConnectedCacheFile {
         $length = [long]0
         if (Test-Path -LiteralPath $partialPath) { $length = [long](Get-Item -LiteralPath $partialPath -Force).Length }
         if ($ExpectedSize -gt 0 -and $length -gt $ExpectedSize) {
-            Write-Warning "[$(Get-Date -format s)] Partial download is larger than expected and is removed"
+            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] Partial download is larger than expected and is removed"
             Remove-Item -LiteralPath $partialPath -Force -ErrorAction Stop
             $length = 0
         }
@@ -287,14 +310,14 @@ function Save-OSDCloudConnectedCacheFile {
         $isComplete = $ExpectedSize -gt 0 -and $length -eq $ExpectedSize
         $newLength = $length
         if (-not $isComplete) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading from $($current.Name)"
+            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Downloading from $($current.Name)"
             $arguments = @(
                 '--location', '--fail', '--continue-at', '-', '--connect-timeout', '10',
                 '--speed-limit', '102400', '--speed-time', '60',
                 '--output', $partialPath, '--url', $current.Url
             )
             if ($current.IsCache) { $arguments = @('--noproxy', '*') + $arguments }
-            $exitCode = Invoke-OSDCloudConnectedCacheCurl -ArgumentList $arguments
+            $exitCode = Invoke-OSDCloudConnectedCacheCurl -ArgumentList $arguments -Highlight:$current.IsCache
             $newLength = [long]0
             if (Test-Path -LiteralPath $partialPath) { $newLength = [long](Get-Item -LiteralPath $partialPath -Force).Length }
             $isComplete = ($ExpectedSize -gt 0 -and $newLength -eq $ExpectedSize) -or
@@ -306,16 +329,16 @@ function Save-OSDCloudConnectedCacheFile {
             $actualHash = (Get-FileHash -LiteralPath $partialPath -Algorithm $Algorithm -ErrorAction Stop).Hash
             if ($actualHash -eq $ExpectedHash.Trim()) {
                 Move-Item -LiteralPath $partialPath -Destination $DestinationPath -Force -ErrorAction Stop
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Download completed and $Algorithm verified, last source: $($current.Name)"
+                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Download completed and $Algorithm verified, last source: $($current.Name)"
                 return Get-Item -LiteralPath $DestinationPath -Force
             }
-            Write-Warning "[$(Get-Date -format s)] $Algorithm mismatch after downloading from $($current.Name), starting again"
+            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $Algorithm mismatch after downloading from $($current.Name), starting again"
             Remove-Item -LiteralPath $partialPath -Force -ErrorAction Stop
             $restartCount++
             $switchSource = $true
         }
         elseif ($exitCode -eq 33) {
-            Write-Warning "[$(Get-Date -format s)] $($current.Name) did not resume the download, starting again"
+            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $($current.Name) did not resume the download, starting again"
             Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue
             $restartCount++
             $switchSource = $true
@@ -324,7 +347,7 @@ function Save-OSDCloudConnectedCacheFile {
             $stallTimer.Restart()
         }
         else {
-            Write-Warning "[$(Get-Date -format s)] No progress from $($current.Name) (curl exit code $exitCode)"
+            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] No progress from $($current.Name) (curl exit code $exitCode)"
             Start-Sleep -Seconds 5
             $switchSource = $true
         }
@@ -332,7 +355,7 @@ function Save-OSDCloudConnectedCacheFile {
         if ($switchSource) {
             if ($hasProxy) {
                 Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue
-                Write-Warning "[$(Get-Date -format s)] Connected Cache download failed, using the original source through the system proxy"
+                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] Microsoft Connected Cache (MCC) download failed, using the original source through the system proxy"
                 return
             }
             $index++
@@ -340,7 +363,7 @@ function Save-OSDCloudConnectedCacheFile {
         if ($restartCount -gt $MaxRestart -or $stallTimer.Elapsed.TotalSeconds -ge $NoProgressTimeoutSeconds) {
             $received = [long]0
             if (Test-Path -LiteralPath $partialPath) { $received = [long](Get-Item -LiteralPath $partialPath -Force).Length }
-            throw "Download incomplete using Connected Cache $($cache.Authority) and $($source.Host): $received bytes received, $restartCount restart(s), last curl exit code $exitCode."
+            throw "Download incomplete using Microsoft Connected Cache (MCC) $($cache.Authority) and $($source.Host): $received bytes received, $restartCount restart(s), last curl exit code $exitCode."
         }
     }
 }

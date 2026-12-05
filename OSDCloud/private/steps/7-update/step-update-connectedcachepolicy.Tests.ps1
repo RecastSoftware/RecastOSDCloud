@@ -21,7 +21,7 @@ Describe 'step-update-connectedcachepolicy gating' {
         $env:OSDCLOUD_DOCACHEHOST = $null
         step-update-connectedcachepolicy
         Should -Invoke Set-OSDCloudConnectedCachePolicy -Times 0 -Exactly
-        Should -Invoke Write-Warning -Times 0 -Exactly
+        Should -Invoke Write-Host -Times 0 -Exactly
     }
 
     It 'does not change a full operating system' {

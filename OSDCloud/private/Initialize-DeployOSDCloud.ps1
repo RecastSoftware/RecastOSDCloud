@@ -399,24 +399,24 @@ function Initialize-DeployOSDCloud {
         # Check whether the selected driver pack is already present in the cache inventory.
         $DriverPackCacheObject = Get-OSDCoreDriverPackCacheObject -DriverPackCloudObject $DriverPackCloudObject
         if ($DriverPackCacheObject) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing cached DriverPack"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing DriverPack in local cache"
             # Verify cached driver pack integrity when the catalog includes an MD5 hash.
             if (-not [string]::IsNullOrWhiteSpace($expectedDriverPackHashMD5)) {
                 $actualDriverPackHashMD5 = (Get-FileHash -Path $DriverPackCacheObject.FullName -Algorithm MD5 -ErrorAction Stop).Hash
                 if ($actualDriverPackHashMD5 -ne $expectedDriverPackHashMD5.Trim()) {
                     throw "[$(Get-Date -format s)] DriverPack MD5 hash mismatch for $($DriverPackCacheObject.FullName). Expected $($expectedDriverPackHashMD5.Trim()), found $actualDriverPackHashMD5."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached (MD5 verified)"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is in local cache (MD5 verified)"
             }
             else {
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is cached"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] DriverPack is in local cache"
             }
             Write-Host -ForegroundColor DarkGray "  $($DriverPackCacheObject.FullName)"
             $global:OSDCloudDeploy.DriverPackCacheObject = $DriverPackCacheObject
             $global:OSDCloudDeploy.DriverPackCloudTest = $true
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not cached"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack is not in local cache"
             $DriverPackCacheObject = $null
         }
         # $DriverPackCloudObject | Format-List | Out-Host
@@ -577,23 +577,23 @@ function Initialize-DeployOSDCloud {
         $OperatingSystemCacheObject = Get-OSDCoreOperatingSystemCacheObject -OperatingSystemCloudObject $OperatingSystemCloudObject
         if ($OperatingSystemCacheObject) {
             $OperatingSystemCacheObject | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'OSDCoreOperatingSystemCacheObject.xml') -Force
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing cached OperatingSystem"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing OperatingSystem in local cache"
             # Verify the cached payload before treating it as ready.
             if (-not [string]::IsNullOrWhiteSpace($expectedOperatingSystemHash)) {
                 $actualOperatingSystemHash = (Get-FileHash -Path $OperatingSystemCacheObject.FullName -Algorithm $expectedOperatingSystemHashAlgorithm -ErrorAction Stop).Hash
                 if ($actualOperatingSystemHash -ne $expectedOperatingSystemHash.Trim()) {
                     throw "[$(Get-Date -format s)] OSDCoreOperatingSystemCloudObject $expectedOperatingSystemHashAlgorithm hash mismatch for $($OperatingSystemCacheObject.FullName). Expected $($expectedOperatingSystemHash.Trim()), found $actualOperatingSystemHash."
                 }
-                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is cached ($expectedOperatingSystemHashAlgorithm verified)"
+                Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] OperatingSystem is in local cache ($expectedOperatingSystemHashAlgorithm verified)"
             }
             else {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem is cached (no hash available to verify)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem is in local cache (no hash available to verify)"
             }
             Write-Host -ForegroundColor DarkGray "  $($OperatingSystemCacheObject.FullName)"
             $global:OSDCloudDeploy.OperatingSystemCacheObject = $OperatingSystemCacheObject
         }
         else {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not cached"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OperatingSystem is not in local cache"
             $global:OSDCloudDeploy.OperatingSystemCacheObject = $null
         }
 

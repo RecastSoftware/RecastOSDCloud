@@ -74,12 +74,12 @@ function step-install-downloadwindowsimage {
 
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline OperatingSystem matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is cached"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache"
         $FileInfo = $MatchingFiles | Select-Object -First 1
         $IsOffline = $true
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not cached"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not in local cache"
     }
     #=================================================
     # Nothing to do if it is unavailable online and offline
@@ -145,7 +145,7 @@ function step-install-downloadwindowsimage {
             try { $cachedDownload = & $connectedCacheDownload $USBDownloadPath }
             catch {
                 # The download helper below has no stall timeout, so a failed cache download ends here
-                Write-Warning "[$(Get-Date -format s)] $($_.Exception.Message)"
+                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $($_.Exception.Message)"
                 return
             }
             if ($cachedDownload) { return $cachedDownload }
@@ -171,7 +171,7 @@ function step-install-downloadwindowsimage {
         $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepOSDownload -CachedFilePath (Join-Path $DownloadPath $FileName) -Action {
             try { $cachedDownload = & $connectedCacheDownload $DownloadPath }
             catch {
-                Write-Warning "[$(Get-Date -format s)] $($_.Exception.Message)"
+                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $($_.Exception.Message)"
                 return
             }
             if ($cachedDownload) { return $cachedDownload }

@@ -55,7 +55,7 @@ function step-test-targetwindowsimage {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing selected cache path: $OperatingSystemCachePath"
         if (Test-Path -LiteralPath $OperatingSystemCachePath) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Cached Windows image was found."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is cached:"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache:"
             Write-Host -ForegroundColor DarkGray "  $OperatingSystemCachePath"
             return
         }
@@ -94,12 +94,12 @@ function step-test-targetwindowsimage {
     }
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline OperatingSystem matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is cached:"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache:"
         Write-Host -ForegroundColor DarkGray "  $($MatchingFiles[0].FullName)"
         return
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not cached"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not in local cache"
     }
     #=================================================
     # Can't access the file so need to bail

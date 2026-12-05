@@ -139,17 +139,17 @@ function step-Save-WindowsDriver-DriverPack {
 
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline DriverPack matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Found $(@($MatchingFiles).Count) cached DriverPack(s)"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Found $(@($MatchingFiles).Count) DriverPack(s) in local cache"
         $IsOffline = $true
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not cached"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not in local cache"
     }
     #=================================================
     # Nothing to do if it is unavailable online and offline
     if ($IsOnline -eq $false -and $IsOffline -eq $false) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPack unavailable online and offline. Skipping save."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping DriverPack. Not available online or cached."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping DriverPack. Not available online or in local cache."
         return
     }
     #=================================================
@@ -180,7 +180,7 @@ function step-Save-WindowsDriver-DriverPack {
     if (-not $IsOnline -and $MatchingFiles) {
         $ProgressPhase = 'Reusing an offline driver pack copy'
         $CachedFile = $MatchingFiles | Select-Object -First 1
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying cached DriverPack:"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying DriverPack from local cache:"
         Write-Host -ForegroundColor DarkGray "  $($CachedFile.FullName)"
         $null = Invoke-OSDCloudTimedOperation -Name stepDriverPackCopy -Action {
             Copy-Item -LiteralPath $CachedFile.FullName -Destination $DownloadPath -Force -ErrorAction Stop
@@ -204,7 +204,7 @@ function step-Save-WindowsDriver-DriverPack {
         $USBDownloadPath = "$($USBDrive.DriveLetter):\OSDCloud\DriverPacks\$Manufacturer"
         $ProgressPhase = "Using USB driver pack cache at $USBDownloadPath"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] USB cache drive selected: $($USBDrive.DriveLetter); USBDownloadPath: $USBDownloadPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] USB cache:"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Local cache (USB):"
         Write-Host -ForegroundColor DarkGray "  $USBDownloadPath"
 
         $FileInfo = $null
@@ -231,7 +231,7 @@ function step-Save-WindowsDriver-DriverPack {
             }
         }
         catch {
-            Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] USB cache failed: $($_.Exception.Message)"
+            Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Local cache (USB) failed: $($_.Exception.Message)"
         }
         if (-not $FileInfo) {
             $ProgressPhase = "Downloading driver pack to $DownloadPath"
