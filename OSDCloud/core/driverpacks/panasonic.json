@@ -63,6 +63,21 @@
        ]
       },
 	{
+      "Alias": "CFFV4-2",
+      "Product": "CFFV4-2H",
+      "DriverPacks": [
+       {
+          "OSVer": "Win11",
+          "OSRelease": "26H2",
+          "Version": "V1",
+          "URL": "https://na.panasonic.com/computer/cab/FV4S_Mk2_Win11_25H2_26H2_V1_CAB.zip",
+          "Size": "2.34GB",
+          "Hash": "0423970a6864d2a547e44d0e52792c8c8cf08b1a6b4dcaac9b5d2d717fcc8fe2",
+          "ReleaseDate": "2026-10-19"
+        }
+       ]
+      },
+	{
       "Alias": "FZ55-3",
       "Product": "FZ55-3H",
       "DriverPacks": [
