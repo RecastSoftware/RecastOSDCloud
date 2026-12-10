@@ -1,4 +1,4 @@
-<DriverPackManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" baseLocation="downloads.dell.com" dateTime="2026-11-24T05:05:54" releaseID="M2PM3" version="2026.11.04" application="OnDemandCabBuilder" schemaVersion="2.3" xsi:noNamespaceSchemaLocation="https://downloads.dell.com/catalog/clientschema/4.0/DriverPackManifest.xsd" baseLocationAccessProtocols="HTTP FTP" deltaBase="http://en.community.dell.com" xmlns="openmanage/cm/dm">
+<DriverPackManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" baseLocation="downloads.dell.com" dateTime="2026-12-08T07:25:07" releaseID="RHN6C" version="2026.12.02" application="OnDemandCabBuilder" schemaVersion="2.3" xsi:noNamespaceSchemaLocation="https://downloads.dell.com/catalog/clientschema/4.0/DriverPackManifest.xsd" baseLocationAccessProtocols="HTTP FTP" deltaBase="http://en.community.dell.com" xmlns="openmanage/cm/dm">
   <DriverPackage format="cab" hashMD5="4B4B4330EBFF3E9F353D2C3D7B4450F6" size="72429980" dateTime="2014-07-11T00:00:00" vendorVersion="1.0" dellVersion="A01" path="FOLDER02291001M/1/160-vista-A01-JFH0G.CAB" releaseID="JFH0G" delta="/techcenter/enterprise-client/w/wiki/optiplex-160-vista-driver-cab" type="win">
     <Name>
       <Display lang="en"><![CDATA[160-vista-A01-JFH0G.CAB]]></Display>
@@ -45677,51 +45677,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="5313428F90596B31D0337AF47EB8FCE3" size="2301459912" dateTime="2026-03-09T04:11:11" vendorVersion="1.0" dellVersion="A05" path="FOLDER14274805M/1/RB14250-XHT33_Win11_1.0_A05.exe" releaseID="XHT33" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[RB14250-XHT33_Win11_1.0_A05.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="61" prefix="DPRL">
-        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
-        <Model systemID="0CD9" name="Dell Pro Rugged 14 RB14250" rtsDate="2024-10-07T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Rugged 14 RB14250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=XHT33">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">5313428F90596B31D0337AF47EB8FCE3</Hash>
-      <Hash algorithm="SHA1">2D065F9D9940160D0553BF9DF5D0BC9F3BE02F81</Hash>
-      <Hash algorithm="SHA256">7C2F3B146D3C1994BE86A26364D5416EC64C68EFE42CF54C67A2C68E1856558C</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>441242</Size>
-      <path>FOLDER14274799M/1/RB14250-XHT33_Win11_1.0_A05.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">BC661A256E3746BDACC9759E6B506505</Hash>
-        <Hash algorithm="SHA1">541035464C65EBF73AC3B18A12B11BC9009A9A45</Hash>
-        <Hash algorithm="SHA256">4705D56D5EEDF072F28E3D21905105E4BFE588FEF762569DFB4936906A5C32C9</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="7F5F7F4726C059C6A8DD0336304DE6F5" size="1498067176" dateTime="2026-03-09T04:11:11" vendorVersion="1.0" dellVersion="A05" path="FOLDER14186131M/1/RA13250-PCN0G_Win10_1.0_A05.exe" releaseID="PCN0G" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[RA13250-PCN0G_Win10_1.0_A05.exe]]></Display>
@@ -45764,102 +45719,6 @@
         <Hash algorithm="MD5">2DFCF8B6B8A269E15BA8492C674A8F66</Hash>
         <Hash algorithm="SHA1">2C704803B210A9161F02CAF30FED748BA37E738B</Hash>
         <Hash algorithm="SHA256">91EC1B0381EA1BC3CE02EB218B94DE7532262BCE4BDECAF61BB3E4237E821F5D</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="9CC2108CA0CFC7FE28B2E096748803A3" size="962391864" dateTime="2026-03-09T04:05:31" vendorVersion="1.0" dellVersion="A03" path="FOLDER14169627M/1/XPS-13-9350-NMV3M_Win11_1.0_A03.exe" releaseID="NMV3M" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[XPS-13-9350-NMV3M_Win11_1.0_A03.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="72" prefix="XPSNOTEBOOK">
-        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
-        <Model systemID="0CC9" name="XPS 13 9350" rtsDate="2024-09-10T05:00:00" generation="">
-          <Display lang="en"><![CDATA[ XPS 13 9350 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="72" prefix="XPSNOTEBOOK">
-        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
-        <Model systemID="0DAB" name="XPS 13 9350" rtsDate="2024-09-10T05:00:00" generation="">
-          <Display lang="en"><![CDATA[ XPS 13 9350 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=NMV3M">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">9CC2108CA0CFC7FE28B2E096748803A3</Hash>
-      <Hash algorithm="SHA1">4C2307619437C9CECD6E4824D201C45C92964336</Hash>
-      <Hash algorithm="SHA256">FDDB7C28791367B4B3753CB0E7660E83C6F71930BCF89F8E5D48C617336AA58F</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>667436</Size>
-      <path>FOLDER14169619M/1/XPS-13-9350-NMV3M_Win11_1.0_A03.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">2E1AAFB1D00A1F9C61ED556079763B7B</Hash>
-        <Hash algorithm="SHA1">C2ED8E7AAB09553AA4B76BFD6FB2AD9314B175BF</Hash>
-        <Hash algorithm="SHA256">C339484473B82AA9843E4D0DE178A788D9C37E1FB70DD3E6E049F2A7B76021CA</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="34FD78D4AC4A2E32AC64FA6A23E62BCB" size="1515711792" dateTime="2026-03-09T04:11:11" vendorVersion="1.0" dellVersion="A05" path="FOLDER14186895M/1/RA13250-RY4PC_Win11_1.0_A05.exe" releaseID="RY4PC" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[RA13250-RY4PC_Win11_1.0_A05.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="61" prefix="DPRL">
-        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
-        <Model systemID="0CDA" name="Dell Pro Rugged 13 RA13250" rtsDate="2024-10-07T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Rugged 13 RA13250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=RY4PC">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">34FD78D4AC4A2E32AC64FA6A23E62BCB</Hash>
-      <Hash algorithm="SHA1">A19629E21D2CC072E307CBDC5EF09EF8710DA607</Hash>
-      <Hash algorithm="SHA256">63BD8D13F83B9AD49F9BE6BD6652D0D2CBC55B6EF1C8B63C6008D7E005285990</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>470158</Size>
-      <path>FOLDER14186072M/1/RA13250-RY4PC_Win11_1.0_A05.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">ED5A408A3E55196D1C85BAF84BB16D31</Hash>
-        <Hash algorithm="SHA1">7313C8F5DF23C799C5CBAE97783C9C029F315FDE</Hash>
-        <Hash algorithm="SHA256">496E90BC75A4E068A31E1DFF8CA91262CB75E265F8012F3AAD53B6EAE6541E82</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -46238,51 +46097,6 @@
         <Hash algorithm="MD5">BCF5A78E74561B834126F3F3D60209D0</Hash>
         <Hash algorithm="SHA1">A4D089A84B9E851FFDE26299DA4F1400950641DD</Hash>
         <Hash algorithm="SHA256">26963FC4B61E94FB4E73537200F5F7B9C1064E8CC6CA97AB19F9224398E2C146</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="1403B1E07BAEA6CE4C100F145547F151" size="2094564104" dateTime="2026-04-10T02:09:16" vendorVersion="1.0" dellVersion="A10" path="FOLDER14229771M/1/XPS-14-9440-49RJY_Win11_1.0_A10.exe" releaseID="49RJY" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[XPS-14-9440-49RJY_Win11_1.0_A10.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="72" prefix="XPSNOTEBOOK">
-        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
-        <Model systemID="0C6B" name="XPS 14 9440" rtsDate="2024-02-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ XPS 14 9440 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=49RJY">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">1403B1E07BAEA6CE4C100F145547F151</Hash>
-      <Hash algorithm="SHA1">B09EFFCABA9A6E2F6E929266CC080E21BE3B3F06</Hash>
-      <Hash algorithm="SHA256">66F5C1156DD117A975C5C1179809FE93E6E9D58D2AC8F808E66AB33CE8D74DCE</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>546719</Size>
-      <path>FOLDER14229691M/1/XPS-14-9440-49RJY_Win11_1.0_A10.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">C906CEED8F9FD7189EBB9A3251A52603</Hash>
-        <Hash algorithm="SHA1">84A89BA8C6BE5C7B7C6AFF5170F434BA2C10BB49</Hash>
-        <Hash algorithm="SHA256">88129367D49E2B70D99CF889C8EAD6B2C7421A4C4125832492BCB2C85A396352</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -48653,51 +48467,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="89CB75C5D8FEF6492E92345B313B66EF" size="2984962792" dateTime="2026-05-25T04:46:52" vendorVersion="1.0" dellVersion="A11" path="FOLDER14573825M/1/Precision-3590-PF09Y_Win11_1.0_A11.exe" releaseID="PF09Y" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[Precision-3590-PF09Y_Win11_1.0_A11.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="11" prefix="PRE">
-        <Display lang="en"><![CDATA[ Precision ]]></Display>
-        <Model systemID="0CBA" name="Precision 3590" rtsDate="2024-03-05T07:00:00" generation="">
-          <Display lang="en"><![CDATA[ Precision 3590 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=PF09Y">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">89CB75C5D8FEF6492E92345B313B66EF</Hash>
-      <Hash algorithm="SHA1">7239907227D187364FB2A454EA59805A6FFC9CF5</Hash>
-      <Hash algorithm="SHA256">D8CCEF4CEEC74C4D99C4219EF7E6BE7818DE2A75DCA7B07AC95B2C2F40AC4C77</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>474596</Size>
-      <path>FOLDER14573817M/1/Precision-3590-PF09Y_Win11_1.0_A11.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">537ECABE2302DF2FF31C67D2EADF02FB</Hash>
-        <Hash algorithm="SHA1">8CC9D6D4A49990943342EBE0097EAC51C6153804</Hash>
-        <Hash algorithm="SHA256">B5A7AD3AEAAA577572A77ABCB084121925BC3A5F4EEEFB69A12C424F170D9223</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="D15830640798E615C99B7A199C0ABEA3" size="1490238264" dateTime="2026-05-25T04:46:52" vendorVersion="1.0" dellVersion="A12" path="FOLDER14425684M/1/Latitude-5340-30VC2_Win11_1.0_A12.exe" releaseID="30VC2" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[Latitude-5340-30VC2_Win11_1.0_A12.exe]]></Display>
@@ -50105,126 +49874,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="6C4181F2FF8D8DA4DBAE85CBF5FE7BEA" size="4139590424" dateTime="2026-07-28T04:57:01" vendorVersion="1.0" dellVersion="A06" path="FOLDER14643760M/1/QxS1250-HJTM6_Win11_1.0_A06.exe" releaseID="HJTM6" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[QxS1250-HJTM6_Win11_1.0_A06.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0D07" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0D09" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0D1C" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0E70" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0E71" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=HJTM6">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">6C4181F2FF8D8DA4DBAE85CBF5FE7BEA</Hash>
-      <Hash algorithm="SHA1">C59888B978995C48A2B211FE4295E07641D07801</Hash>
-      <Hash algorithm="SHA256">453B12EA91D9C03CA0345F0F6CAB0E6737743EB7B04FA8504387BDED8512E256</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>2226253</Size>
-      <path>FOLDER14643732M/1/QxS1250-HJTM6_Win11_1.0_A06.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">9B1BBA20CB192FFFB287C5BE9A50E6D5</Hash>
-        <Hash algorithm="SHA1">405AEF7A7723993DED3A33788172DD97C1769141</Hash>
-        <Hash algorithm="SHA256">B5E26EFD4A5F095057184CCC0E6537C573A437C991ACFA16A086B14D32AFDFB4</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="46E076CDE55DEC5734D0F7812C89AD1D" size="4144228880" dateTime="2026-07-28T04:57:01" vendorVersion="1.0" dellVersion="A06" path="FOLDER14642733M/1/FCS1250-9V1FD_Win11_1.0_A06.exe" releaseID="9V1FD" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[FCS1250-9V1FD_Win11_1.0_A06.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="59" prefix="DPMD">
-        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
-        <Model systemID="0CFD" name="Dell Pro Max Slim FCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Max Slim FCS1250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="59" prefix="DPMD">
-        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
-        <Model systemID="0E76" name="Dell Pro Max Slim FCS1250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Max Slim FCS1250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=9V1FD">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">46E076CDE55DEC5734D0F7812C89AD1D</Hash>
-      <Hash algorithm="SHA1">7C93F7D13D1111704EF9A9F25594FC195C57B2DA</Hash>
-      <Hash algorithm="SHA256">C3E5F207CCAF51C0DDB3CDCA2F996B188034D8D0983931D93C67847E5B63D1EF</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>919272</Size>
-      <path>FOLDER14642670M/1/FCS1250-9V1FD_Win11_1.0_A06.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">EAEA78640D5D5A6E3D847C774AEBAC92</Hash>
-        <Hash algorithm="SHA1">C3BC701900532AA2A7D39637566224A570D24FAF</Hash>
-        <Hash algorithm="SHA256">83140E8C8DD4AF2E9C3558A27098649409C810AACD0C936AEF29452331610D27</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="2AFC9A222B09A1969C77C813EC68C83A" size="4090298128" dateTime="2026-07-28T04:57:01" vendorVersion="1.0" dellVersion="A07" path="FOLDER14649131M/1/FCM2250-5898M_Win10_1.0_A07.exe" releaseID="5898M" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[FCM2250-5898M_Win10_1.0_A07.exe]]></Display>
@@ -50279,63 +49928,6 @@
         <Hash algorithm="MD5">7169EDD444F9DFAFD4AFC96D0D745091</Hash>
         <Hash algorithm="SHA1">3049E5FBB71D89134824807D8A1E7611B929888E</Hash>
         <Hash algorithm="SHA256">12C9961FB9E37797118E680E24C1A7FECEAFC5B8201A1EDC77A73E506247C210</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="B4C43BE655299FAE3C07B5FD6FF0FD13" size="4123691384" dateTime="2026-07-28T04:57:01" vendorVersion="1.0" dellVersion="A07" path="FOLDER14649137M/1/FCM2250-4DK5R_Win11_1.0_A07.exe" releaseID="4DK5R" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[FCM2250-4DK5R_Win11_1.0_A07.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="59" prefix="DPMD">
-        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
-        <Model systemID="0D14" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="59" prefix="DPMD">
-        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
-        <Model systemID="0D15" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="59" prefix="DPMD">
-        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
-        <Model systemID="0E75" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="">
-          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=4DK5R">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">B4C43BE655299FAE3C07B5FD6FF0FD13</Hash>
-      <Hash algorithm="SHA1">81907D8ADD304099C1F631D94535275CA595DC9C</Hash>
-      <Hash algorithm="SHA256">D9BCCCC324A2D78E316930DE2A5A43954E01FD88671850B815C49C838E1984C9</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>1368532</Size>
-      <path>FOLDER14649048M/1/FCM2250-4DK5R_Win11_1.0_A07.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">C41A405227D342022FB3B4420A571DCF</Hash>
-        <Hash algorithm="SHA1">3B09D0850BCAE5993A60D361870BF6809A70E3D4</Hash>
-        <Hash algorithm="SHA256">8CA049F741275F2E95402BBFF68BC3D23E09C1DC921B36F3CCD11F2FBECA744F</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -50716,183 +50308,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="7F2AC401F8F5C90E7462FDC0B4B20570" size="697170728" dateTime="2026-09-08T01:20:27" vendorVersion="1.0" dellVersion="A01" path="FOLDER14857566M/1/P316265-93CMF_Win11_1.0_A01.exe" releaseID="93CMF" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P316265-93CMF_Win11_1.0_A01.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E2A" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E5E" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E68" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=93CMF">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">7F2AC401F8F5C90E7462FDC0B4B20570</Hash>
-      <Hash algorithm="SHA1">075E6E324566018909B913853E591E339CBC0EBA</Hash>
-      <Hash algorithm="SHA256">460A9F9808B56D39939B38D3CACAA7500BFD55C658EF3F68F529971CF65FD941</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>536665</Size>
-      <path>FOLDER14857560M/1/P316265-93CMF_Win11_1.0_A01.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">19202BFE7BEE0B7440D5621598D76E0E</Hash>
-        <Hash algorithm="SHA1">8DDB75FD467F8B02B20903E570C9DFB458031759</Hash>
-        <Hash algorithm="SHA256">17ED61A7162BE98EE8D2AB107411D024A4B07412EE3CF54C4C6923847DD7D15F</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="CB18FEE74F60CC5540CBFB83E41E0EB8" size="1057113800" dateTime="2026-09-08T01:20:27" vendorVersion="1.0" dellVersion="A01" path="FOLDER14857814M/1/P516265-5FJYF_Win11_1.0_A01.exe" releaseID="5FJYF" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P516265-5FJYF_Win11_1.0_A01.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E27" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E32" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E60" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E66" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E5C" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E6A" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=5FJYF">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">CB18FEE74F60CC5540CBFB83E41E0EB8</Hash>
-      <Hash algorithm="SHA1">F4210E1BFC7FC2463C60A1C75F7A9062A872F7C3</Hash>
-      <Hash algorithm="SHA256">9DA6B0D0D24835C7483A86BBE8A0E631BC44600C457B7C92AF73C8FD70194482</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>7233976</Size>
-      <path>FOLDER14857806M/1/P516265-5FJYF_Win11_1.0_A01.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">7651A20272E18E90E92A3DAC8838DDAB</Hash>
-        <Hash algorithm="SHA1">59A4CEC78410210EFD51B5690473B8AA04563AD2</Hash>
-        <Hash algorithm="SHA256">A79C6EA343781C0FC8798A1BAB69BF5A2BFC6E47426BD97D6EA85A5D8C7FCD5E</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="0593B26246C55F8E3EAB189CCF439737" size="1362005360" dateTime="2026-09-08T01:20:27" vendorVersion="1.0" dellVersion="A02" path="FOLDER14809626M/1/PW516260-KCV6V_Win11_1.0_A02.exe" releaseID="KCV6V" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PW516260-KCV6V_Win11_1.0_A02.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="60" prefix="DPML">
-        <Display lang="en"><![CDATA[ Dell Pro Max Laptops ]]></Display>
-        <Model systemID="0E20" name="Dell Pro Precision 5 16S PW516260" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Precision 5 16S PW516260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=KCV6V">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">0593B26246C55F8E3EAB189CCF439737</Hash>
-      <Hash algorithm="SHA1">415D57CDAC02664FFF3F177300AF642EBABA32D8</Hash>
-      <Hash algorithm="SHA256">1CACB2A2594C37540796962492F5B6DF7DE54F2ED9BC3B8803BE911B87C8D62B</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>1283907</Size>
-      <path>FOLDER14803316M/1/PW516260-KCV6V_Win11_1.0_A02.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">27E9507C54BED977F78974FCA575E0B8</Hash>
-        <Hash algorithm="SHA1">29807801AB659F12EECF7A3171AF1A8DC3C889B0</Hash>
-        <Hash algorithm="SHA256">BF50E79D0E3C9FE570746734B908C993C51F3B48F3705396DB7A6F46A4BA8450</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="F28E7D30276515CC1145AB79BA6D6F8A" size="1357506576" dateTime="2026-09-08T01:20:27" vendorVersion="1.0" dellVersion="A03" path="FOLDER14820696M/1/P7x4260-K5VR6_Win11_1.0_A03.exe" releaseID="K5VR6" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[P7x4260-K5VR6_Win11_1.0_A03.exe]]></Display>
@@ -51019,240 +50434,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="8F269AB52ECE68B4160B0CCB46463066" size="1055205104" dateTime="2026-09-22T02:46:29" vendorVersion="1.0" dellVersion="A01" path="FOLDER14830868M/1/P7x3265-PKJTY_Win11_1.0_A01.exe" releaseID="PKJTY" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P7x3265-PKJTY_Win11_1.0_A01.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E22" name="Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E21" name="Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=PKJTY">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">8F269AB52ECE68B4160B0CCB46463066</Hash>
-      <Hash algorithm="SHA1">C7C09535A1A1F23C3718191469CE352B64ED3569</Hash>
-      <Hash algorithm="SHA256">F3C9C7A8CFC27254290922E2E4AB3BF79009FAF9A262CB6B912599CE8B6BFDE0</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>2400946</Size>
-      <path>FOLDER14830838M/1/P7x3265-PKJTY_Win11_1.0_A01.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">905C36ABF16D970A6DB49BAD62D853EA</Hash>
-        <Hash algorithm="SHA1">B38856EFC97DF6FDE937714D89376D09ABAA4832</Hash>
-        <Hash algorithm="SHA256">D724959E5F90216381F274AA679E3DA9B56BA437DFBD4ED3CFC38896ED11933C</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="80A183167A4C61C86B369E68C02E11E1" size="1057115752" dateTime="2026-09-22T02:46:29" vendorVersion="1.0" dellVersion="A01" path="FOLDER14830112M/1/PW516265-T5RD1_Win11_1.0_A01.exe" releaseID="T5RD1" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PW516265-T5RD1_Win11_1.0_A01.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="60" prefix="DPML">
-        <Display lang="en"><![CDATA[ Dell Pro Max Laptops ]]></Display>
-        <Model systemID="0E28" name="Dell Pro Precision 5 16S PW516265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Precision 5 16S PW516265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=T5RD1">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">80A183167A4C61C86B369E68C02E11E1</Hash>
-      <Hash algorithm="SHA1">D2D4BF5004702AA071A165FC231789DC425EA8C8</Hash>
-      <Hash algorithm="SHA256">C8AC2E8D9862CC8C840BE4A7688543DF0546C949D826F32B2674742AEC0F457F</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>1216262</Size>
-      <path>FOLDER14830090M/1/PW516265-T5RD1_Win11_1.0_A01.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">039DF6868DD0B6120D12AED7AB834D08</Hash>
-        <Hash algorithm="SHA1">6A44F169C19155FCFCD500F9B67D926F0B2ED7EE</Hash>
-        <Hash algorithm="SHA256">6D336FDD0DE83A991BBE7689E30FA2B79398C3678F56D0439D050917583B8D31</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="673CC116F8A5A152B4EB4A828EF44D09" size="1980805920" dateTime="2026-09-22T02:46:29" vendorVersion="1.0" dellVersion="A10" path="FOLDER14509408M/1/Latitude-7350-4CRFW_Win11_1.0_A10.exe" releaseID="4CRFW" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[Latitude-7350-4CRFW_Win11_1.0_A10.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="4" prefix="LAT">
-        <Display lang="en"><![CDATA[ Latitude ]]></Display>
-        <Model systemID="0CBD" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="4" prefix="LAT">
-        <Display lang="en"><![CDATA[ Latitude ]]></Display>
-        <Model systemID="0CBE" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="4" prefix="LAT">
-        <Display lang="en"><![CDATA[ Latitude ]]></Display>
-        <Model systemID="0CBF" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="4" prefix="LAT">
-        <Display lang="en"><![CDATA[ Latitude ]]></Display>
-        <Model systemID="0CC0" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=4CRFW">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">673CC116F8A5A152B4EB4A828EF44D09</Hash>
-      <Hash algorithm="SHA1">0262DDC6AC756D97743F36D19C7C2A0067F9B1B3</Hash>
-      <Hash algorithm="SHA256">5E3FBCAAE0AFF9F6D9F96357399D9D9A86D586FDDF7604F8FBBBA20AD7BCC9EA</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>2155578</Size>
-      <path>FOLDER14509380M/1/Latitude-7350-4CRFW_Win11_1.0_A10.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">9A23DE2F6D0AB513EFB660C25A14388E</Hash>
-        <Hash algorithm="SHA1">A584B5623D07CEF37D5F119F11BAC75150867307</Hash>
-        <Hash algorithm="SHA256">5FAFC9DEAEB24354AF8541120C20CE137E986EF817E6222C274B5E78BF4B556E</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="A8FBEFBED69425528FC5FA8161690FFD" size="1394049776" dateTime="2026-09-08T01:20:27" vendorVersion="1.0" dellVersion="A03" path="FOLDER14931265M/1/P516260-F9WXR_Win11_1.0_A03.exe" releaseID="F9WXR" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P516260-F9WXR_Win11_1.0_A03.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E1E" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E34" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E36" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E3F" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E3D" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0EAB" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=F9WXR">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">A8FBEFBED69425528FC5FA8161690FFD</Hash>
-      <Hash algorithm="SHA1">9E05AB0DC805B0F66A2964881F3A05305CBFA049</Hash>
-      <Hash algorithm="SHA256">823A85781E8B2F35A5AE70F5100F79837A562F4A0A759F6917D2F262E6C2FA35</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>7654720</Size>
-      <path>FOLDER14931234M/1/P516260-F9WXR_Win11_1.0_A03.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">479BCC9861B65A0241955AE985A7E900</Hash>
-        <Hash algorithm="SHA1">DBB8DE5205C1A41CBC35D61808CA818670E44188</Hash>
-        <Hash algorithm="SHA256">84C57C1CCCB9971B37BA03EFC1D52EEF827EEF62B87D9A160DFE5A2D129F29E5</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="33B7093CE16279A311A5D7BDAEF6935D" size="2711777096" dateTime="2026-08-11T01:07:36" vendorVersion="1.0" dellVersion="A07" path="FOLDER14649095M/1/QxM1250-XKDPF_Win10_1.0_A07.exe" releaseID="XKDPF" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[QxM1250-XKDPF_Win10_1.0_A07.exe]]></Display>
@@ -51319,57 +50500,6 @@
         <Hash algorithm="MD5">FCB547D36FCF5238103A294E4B744F28</Hash>
         <Hash algorithm="SHA1">AE4702E7931BFF7641FA2A8B872925CFD5521D33</Hash>
         <Hash algorithm="SHA256">4D804D10723E9B0DED70A30EE1B0A8C86F97241625C4EDA91986ACA65EB6136D</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="B0EB78A0E729FD5564261CB1E71B6C6A" size="1003361656" dateTime="2026-08-11T01:07:36" vendorVersion="1.0" dellVersion="A02" path="FOLDER14873881M/1/PVM1265-T99VW_Win11_1.0_A02.exe" releaseID="T99VW" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PVM1265-T99VW_Win11_1.0_A02.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0E10" name="Dell Pro Essential Micro PVM1265" rtsDate="2026-02-19T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Essential Micro PVM1265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="57" prefix="DPD">
-        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
-        <Model systemID="0E7F" name="Dell Pro Essential Micro PVM1265" rtsDate="2026-02-19T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Essential Micro PVM1265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=T99VW">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">B0EB78A0E729FD5564261CB1E71B6C6A</Hash>
-      <Hash algorithm="SHA1">A51674EC9891777BB6AD71A19E0EA8D524FD1174</Hash>
-      <Hash algorithm="SHA256">4CD7337D724091197083F50234FFA8545187FACA9273065F72F1FE8595B08D69</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>433902</Size>
-      <path>FOLDER14873853M/1/PVM1265-T99VW_Win11_1.0_A02.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">3D0C415AED9E2D4590F09879A557B972</Hash>
-        <Hash algorithm="SHA1">FB346ABBB554F4DCDE2458386F9A1EF77892B93A</Hash>
-        <Hash algorithm="SHA256">C5901164805F7A81F2E3843613F0259ADD1A56E1B18FFD10AD97AA67CFAA94F8</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -51469,198 +50599,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="7AA01B6F80600FBD224E663216EF388C" size="2027929112" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A03" path="FOLDER14913991M/1/DT1265-0DR7C_Win11_1.0_A03.exe" releaseID="0DR7C" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[DT1265-0DR7C_Win11_1.0_A03.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="54" prefix="DD">
-        <Display lang="en"><![CDATA[ Dell Desktops ]]></Display>
-        <Model systemID="0E0D" name="Dell Tower DT1265" rtsDate="2026-02-19T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Tower DT1265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="54" prefix="DD">
-        <Display lang="en"><![CDATA[ Dell Desktops ]]></Display>
-        <Model systemID="0E7C" name="Dell Tower DT1265" rtsDate="2026-02-19T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Tower DT1265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=0DR7C">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">7AA01B6F80600FBD224E663216EF388C</Hash>
-      <Hash algorithm="SHA1">E6131E9C8E3D2EA501274FA4D111045646566887</Hash>
-      <Hash algorithm="SHA256">4081C2E23297EEFDA34AB57216424FC0698B783BC23193B17BC703C02FCE517A</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>577126</Size>
-      <path>FOLDER14913979M/1/DT1265-0DR7C_Win11_1.0_A03.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">212C503D967AE623D635AE2268DA7B6C</Hash>
-        <Hash algorithm="SHA1">B19CA8043407AB52645EE63DD862AA513D9F013E</Hash>
-        <Hash algorithm="SHA256">D2DD53CA8B9904F5BDDCD230A0A172941553C6CF1D5D743C530FA2BD1D7C8F42</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="43EDB5F9474F87DB2765A88E8325009F" size="676066376" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A03" path="FOLDER14924935M/1/PE11260-4T5DC_Win11_1.0_A03.exe" releaseID="4T5DC" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PE11260-4T5DC_Win11_1.0_A03.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="55" prefix="DEL">
-        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
-        <Model systemID="0D7D" name="Dell Pro Education 11 PE11260" rtsDate="2026-02-13T06:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Education 11 PE11260 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="55" prefix="DEL">
-        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
-        <Model systemID="0D7E" name="Dell Pro Education 11 PE11260" rtsDate="2026-02-13T06:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Education 11 PE11260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=4T5DC">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">43EDB5F9474F87DB2765A88E8325009F</Hash>
-      <Hash algorithm="SHA1">8A1653CDABA56A8EBEA0E5ED36BCC5384DD57A78</Hash>
-      <Hash algorithm="SHA256">6E09D10980DCB553A5F0E41C6BFCC9E367B90DD560E825E528F237B7676858BA</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>524738</Size>
-      <path>FOLDER14924931M/1/PE11260-4T5DC_Win11_1.0_A03.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">62E4D1F2C84CC4BCABC3FF8EA4383EFF</Hash>
-        <Hash algorithm="SHA1">61AB725EC337D993A029F18F19DD0AF6BC9B8CB7</Hash>
-        <Hash algorithm="SHA256">98B5469A0CEB32492C968A22A4A9C535971379999B6BACDC8ACB3DFDD3627C36</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="7B26E1A17315E81A201B1EA5D40AA2B2" size="676127992" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A03" path="FOLDER14927120M/1/PE14260-47WY2_Win11_1.0_A03.exe" releaseID="47WY2" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PE14260-47WY2_Win11_1.0_A03.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="55" prefix="DEL">
-        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
-        <Model systemID="0DED" name="Dell Pro Education 14 PE14260" rtsDate="2026-02-13T05:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Education 14 PE14260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=47WY2">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">7B26E1A17315E81A201B1EA5D40AA2B2</Hash>
-      <Hash algorithm="SHA1">C9AC92633CF3FF63ABBA69B0B90BE36AC0BAB364</Hash>
-      <Hash algorithm="SHA256">5B1C7E83976B454722945FCDAF89B8345F02176A730F4EA91411681262C492D7</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>262518</Size>
-      <path>FOLDER14927097M/1/PE14260-47WY2_Win11_1.0_A03.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">203B136338E8B8CE60D2F7F157B0CECA</Hash>
-        <Hash algorithm="SHA1">5B0D038F5044A85BDAB0727D7711BE8B9F3D605E</Hash>
-        <Hash algorithm="SHA256">85764595B7F241BD7BB07F8A710D7131379CC9A7AF84FAEA473368C4E63E66C4</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="8A7B2BEBB61BAD83DD713B5569CA57AC" size="1224720464" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A04" path="FOLDER14939714M/1/RA02260-45TC4_Win11_1.0_A04.exe" releaseID="45TC4" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[RA02260-45TC4_Win11_1.0_A04.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="61" prefix="DPRL">
-        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
-        <Model systemID="0D67" name="Dell Pro Rugged 12 Tablet RA02260" rtsDate="2025-10-06T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Rugged 12 Tablet RA02260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=45TC4">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">8A7B2BEBB61BAD83DD713B5569CA57AC</Hash>
-      <Hash algorithm="SHA1">B5E56BC51145E416689BDFE82312414B0F40C2BF</Hash>
-      <Hash algorithm="SHA256">E9C9DBF0B748FE35973275ED8363DFE32FB2053C64F568ECB846F357E8EF8C76</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>430838</Size>
-      <path>FOLDER14939710M/1/RA02260-45TC4_Win11_1.0_A04.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">0700662603514922424CDCC64D2E7EC6</Hash>
-        <Hash algorithm="SHA1">A7529555275CD49C835CE1EC68A6592582E05C50</Hash>
-        <Hash algorithm="SHA256">7B6BC6F0CAA2FB662599D57D1EF12787DB74415DC78088F0C6B672F4CA7AD382</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="F770F92A0D86D60D8156884FB09509BA" size="1292526280" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A04" path="FOLDER14939684M/1/RA02260-FK2XK_Win10_1.0_A04.exe" releaseID="FK2XK" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[RA02260-FK2XK_Win10_1.0_A04.exe]]></Display>
@@ -51748,102 +50686,6 @@
         <Hash algorithm="MD5">E78DB8CDA1B272EDCC53BDDF7F74FBC7</Hash>
         <Hash algorithm="SHA1">C9EE9938C00F9EC608743001F845C8E621A60E42</Hash>
         <Hash algorithm="SHA256">F45F110915E6309B9F30F76159E8C69DC2CA30EF520E28B63F524B491C34595F</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="065B3211E385806E1CAB83247763894D" size="1224242208" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A04" path="FOLDER14938928M/1/RA00260-TRC98_Win11_1.0_A04.exe" releaseID="TRC98" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[RA00260-TRC98_Win11_1.0_A04.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="61" prefix="DPRL">
-        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
-        <Model systemID="0D66" name="Dell Pro Rugged 10 Tablet RA00260" rtsDate="2025-10-06T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro Rugged 10 Tablet RA00260 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=TRC98">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">065B3211E385806E1CAB83247763894D</Hash>
-      <Hash algorithm="SHA1">5747F7946D0294BF12A8AED2A6D5F844665F77AD</Hash>
-      <Hash algorithm="SHA256">DEA07DD47144CF82D7A23C49241354136EA465B9CDCE8F9FC7B895D10448E006</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>430793</Size>
-      <path>FOLDER14938895M/1/RA00260-TRC98_Win11_1.0_A04.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">D826ADD89366E645B735D9A2806B6503</Hash>
-        <Hash algorithm="SHA1">233D03C82318552D502728A4A081BE296D0B56B1</Hash>
-        <Hash algorithm="SHA256">1A0B10290A49B9CC559A2A709F6D0DE306E6C14A47BB05F4F4B80CFAA3F8DA9B</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="DE3B87F1B08B10623E6C2E85043BFD33" size="811592352" dateTime="2026-10-13T00:53:07" vendorVersion="1.0" dellVersion="A04" path="FOLDER14938428M/1/PV14250-5KX55_Win11_1.0_A04.exe" releaseID="5KX55" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[PV14250-5KX55_Win11_1.0_A04.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0DE8" name="Dell Pro 14 Essential PV14250" rtsDate="2025-08-26T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 14 Essential PV14250 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0DE9" name="Dell Pro 14 Essential PV14250" rtsDate="2025-08-26T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 14 Essential PV14250 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=5KX55">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">DE3B87F1B08B10623E6C2E85043BFD33</Hash>
-      <Hash algorithm="SHA1">F44AC9425A8730E188BF794627951F4E9655BBAE</Hash>
-      <Hash algorithm="SHA256">A5179EA6842C46F2DF6FD5F8B0CED3ABCD411E4796353CF413B344C75E86D527</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>705154</Size>
-      <path>FOLDER14938424M/1/PV14250-5KX55_Win11_1.0_A04.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">8394A5C258B122CF07D7BAFDFF495130</Hash>
-        <Hash algorithm="SHA1">FBDB917417BF0F7A5C348438A5719F838111E683</Hash>
-        <Hash algorithm="SHA256">8DBF542CEF9A3B3D21605A2D978084871643E77EE77EBF0E9791AC21B807BB9C</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -55470,156 +54312,6 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="7F0445950FAE069F30A66B1266EF3340" size="627255232" dateTime="2026-11-23T06:38:31" vendorVersion="1.0" dellVersion="A02" path="FOLDER15180981M/1/P314265-PKT5X_Win11_1.0_A02.exe" releaseID="PKT5X" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P314265-PKT5X_Win11_1.0_A02.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E29" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E5D" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E67" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0EFD" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=PKT5X">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">7F0445950FAE069F30A66B1266EF3340</Hash>
-      <Hash algorithm="SHA1">6DE1BA540D823152C4A342AF6CC35FE12407ABEF</Hash>
-      <Hash algorithm="SHA256">21C1B340FF73AAAF08E250CFEE4C39EA135A96AB7E31A0A07648C49038305D43</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>635890</Size>
-      <path>FOLDER15180976M/1/P314265-PKT5X_Win11_1.0_A02.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">358789EC4B3503438D79CBCAEBC4B411</Hash>
-        <Hash algorithm="SHA1">4E03735B018150A45163375AB36D7725AD876CE7</Hash>
-        <Hash algorithm="SHA256">C2C8735DFB71DE08D17A54DB42D4FD702EFF0E2D892CF8CBE17990FC8270C05D</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
-  <DriverPackage format="exe" hashMD5="E6CA342ECDD667A1D9A6E0055D4DB4A0" size="973578664" dateTime="2026-11-23T06:38:31" vendorVersion="1.0" dellVersion="A02" path="FOLDER15177101M/1/P514265-VGHVD_Win11_1.0_A02.exe" releaseID="VGHVD" delta="" type="win">
-    <Name>
-      <Display lang="en"><![CDATA[P514265-VGHVD_Win11_1.0_A02.exe]]></Display>
-    </Name>
-    <Description>
-      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
-1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
-2) Create a system-level optimized deployment sequence
-3) Setup an appropriate boot control sequence.
-4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
-    </Description>
-    <SupportedOperatingSystems>
-      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
-        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
-        <SupportedLanguages>
-          <Language lang="en">English</Language>
-        </SupportedLanguages>
-      </OperatingSystem>
-    </SupportedOperatingSystems>
-    <SupportedSystems>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E25" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E31" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E5F" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E65" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E5B" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0E69" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0EFB" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-      <Brand key="58" prefix="DPL">
-        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
-        <Model systemID="0EFE" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
-          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
-        </Model>
-      </Brand>
-    </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=VGHVD">
-      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
-    </ImportantInfo>
-    <Cryptography>
-      <Hash algorithm="MD5">E6CA342ECDD667A1D9A6E0055D4DB4A0</Hash>
-      <Hash algorithm="SHA1">7491FE7B29E34EEEB85B47705E1A67CD252DF315</Hash>
-      <Hash algorithm="SHA256">9D1DA854FAD3A1DB2153D8A5FFEA79641376EC666B39581DA425C958C2B2B8C4</Hash>
-    </Cryptography>
-    <DriverPackMetadataInfo>
-      <Size>8514122</Size>
-      <path>FOLDER15177085M/1/P514265-VGHVD_Win11_1.0_A02.xml</path>
-      <Cryptography>
-        <Hash algorithm="MD5">95371929E96F202436CAE3DCA46EBDAA</Hash>
-        <Hash algorithm="SHA1">2BC19109DEF90AB664BF8FAB16A2981A1433AD43</Hash>
-        <Hash algorithm="SHA256">FDB288478553C85B7F9807E074398EAF7B8B788148741AAC3B843286C83524D5</Hash>
-      </Cryptography>
-    </DriverPackMetadataInfo>
-  </DriverPackage>
   <DriverPackage format="exe" hashMD5="1944C8DE75B88534F40891F1F8EF0961" size="970230376" dateTime="2026-11-23T06:38:31" vendorVersion="1.0" dellVersion="A02" path="FOLDER15091767M/1/PW514265-4C6VM_Win11_1.0_A02.exe" releaseID="4C6VM" delta="" type="win">
     <Name>
       <Display lang="en"><![CDATA[PW514265-4C6VM_Win11_1.0_A02.exe]]></Display>
@@ -55803,6 +54495,1320 @@
         <Hash algorithm="MD5">7EC594EF1A4F67FEC95F1B78DA446975</Hash>
         <Hash algorithm="SHA1">C7421EC3FC381815868668E0FDD10B5191653C03</Hash>
         <Hash algorithm="SHA256">3AE57DA81496F82312E79137542A403C021626BF52C3C272414683B0F8B23214</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="695E337A2DF12A1EC6FB42C85E8C473F" size="2068851664" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A04" path="FOLDER15198625M/1/DT1265-MR4HH_Win11_1.0_A04.exe" releaseID="MR4HH" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[DT1265-MR4HH_Win11_1.0_A04.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="54" prefix="DD">
+        <Display lang="en"><![CDATA[ Dell Desktops ]]></Display>
+        <Model systemID="0E0D" name="Dell Tower DT1265" rtsDate="2026-02-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Tower DT1265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="54" prefix="DD">
+        <Display lang="en"><![CDATA[ Dell Desktops ]]></Display>
+        <Model systemID="0E7C" name="Dell Tower DT1265" rtsDate="2026-02-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Tower DT1265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=MR4HH">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">695E337A2DF12A1EC6FB42C85E8C473F</Hash>
+      <Hash algorithm="SHA1">D7013A9856862479FAEB2E1D7C6C46D43179CF02</Hash>
+      <Hash algorithm="SHA256">0FF5A985822C2DC93108527E762C3C422C2DD3685FB81FEFF944FEA50CA9E5D0</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>576994</Size>
+      <path>FOLDER15198616M/1/DT1265-MR4HH_Win11_1.0_A04.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">F6111D0D0061F92C0E26418E81E494BD</Hash>
+        <Hash algorithm="SHA1">AE543AA2E191A08048958035401683F1D3C2436F</Hash>
+        <Hash algorithm="SHA256">4D101887C3F8D96FC65BAAE1E918F91BA6B7012A12AE3471ABFA03EEC264A9DD</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="4553158B9E1FD5C93AD37803FF0B37D4" size="661517224" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A04" path="FOLDER15198656M/1/PE11260-2X78R_Win11_1.0_A04.exe" releaseID="2X78R" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PE11260-2X78R_Win11_1.0_A04.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="55" prefix="DEL">
+        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
+        <Model systemID="0D7D" name="Dell Pro Education 11 PE11260" rtsDate="2026-02-13T06:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Education 11 PE11260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="55" prefix="DEL">
+        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
+        <Model systemID="0D7E" name="Dell Pro Education 11 PE11260" rtsDate="2026-02-13T06:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Education 11 PE11260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=2X78R">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">4553158B9E1FD5C93AD37803FF0B37D4</Hash>
+      <Hash algorithm="SHA1">935D89DAF5287ECA0C2E04890DE515CD94F8072A</Hash>
+      <Hash algorithm="SHA256">BFABF597C81C6CFC6AE972AD3D21FAAB6471F98342AE54BF0EC190CC203E7DCE</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>615434</Size>
+      <path>FOLDER15198653M/1/PE11260-2X78R_Win11_1.0_A04.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">BCCFE5F4DD7BDEB26BD924345A89B54A</Hash>
+        <Hash algorithm="SHA1">67D07A388E1304F651695ACEEDB9D2F24ABA5D07</Hash>
+        <Hash algorithm="SHA256">06EEFD45532A1DDB1D335244F5EB78134A570589D34CEFAC579E5BC26E98DFB6</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="3B63152D29D392E8A0B53A89586535CC" size="661460384" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A04" path="FOLDER15198669M/1/PE14260-JT0XJ_Win11_1.0_A04.exe" releaseID="JT0XJ" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PE14260-JT0XJ_Win11_1.0_A04.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="55" prefix="DEL">
+        <Display lang="en"><![CDATA[ Dell Edu Laptops ]]></Display>
+        <Model systemID="0DED" name="Dell Pro Education 14 PE14260" rtsDate="2026-02-13T05:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Education 14 PE14260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=JT0XJ">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">3B63152D29D392E8A0B53A89586535CC</Hash>
+      <Hash algorithm="SHA1">5FF33355ACFEC6A7E18652BBE3E27228FC12630E</Hash>
+      <Hash algorithm="SHA256">66E981DEBFE1431DA98FEB394F47F754E6B5932FAFED3427E8959051518C8C62</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>307866</Size>
+      <path>FOLDER15198665M/1/PE14260-JT0XJ_Win11_1.0_A04.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">3D7FD435C934EA9C27A8FE6296216C30</Hash>
+        <Hash algorithm="SHA1">07E08EAC05D78BAB931BD77C0B3250AE1102FA9C</Hash>
+        <Hash algorithm="SHA256">BCB3F37BC181F9E9673BFF8B5CC9B20048E251BC6BCCC27E4DE5A82D19ED73C0</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="62AEF919A7BA59C51DEFE81B518F10FF" size="888171376" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A03" path="FOLDER14909503M/1/PVM1265-8C3Y1_Win11_1.0_A03.exe" releaseID="8C3Y1" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PVM1265-8C3Y1_Win11_1.0_A03.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0E10" name="Dell Pro Essential Micro PVM1265" rtsDate="2026-02-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Essential Micro PVM1265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0E7F" name="Dell Pro Essential Micro PVM1265" rtsDate="2026-02-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Essential Micro PVM1265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=8C3Y1">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">62AEF919A7BA59C51DEFE81B518F10FF</Hash>
+      <Hash algorithm="SHA1">BA01227AE56C0F2770BE33F3CC24CBA1A9F8EE04</Hash>
+      <Hash algorithm="SHA256">2D0F4D09C0D99CCA4CC9F1BB79F5A669D21EC7299621D7DA97BA5AA12F609A05</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>379152</Size>
+      <path>FOLDER14909491M/1/PVM1265-8C3Y1_Win11_1.0_A03.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">1FD849916E6D7ECFCC416C8FCE9DB139</Hash>
+        <Hash algorithm="SHA1">4E3943D9297C658624697A50D5B6DF6E4CB58EBE</Hash>
+        <Hash algorithm="SHA256">BF884882C22C465893694D357AF5BBC3DA37D1DB6AF3DE5D3A8FC20F3F9FDA0F</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="30C35B912D64D42D63C3BE4750538B3A" size="1224651400" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A05" path="FOLDER15188511M/1/RA02260-28YXX_Win11_1.0_A05.exe" releaseID="28YXX" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[RA02260-28YXX_Win11_1.0_A05.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="61" prefix="DPRL">
+        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
+        <Model systemID="0D67" name="Dell Pro Rugged 12 Tablet RA02260" rtsDate="2025-10-06T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Rugged 12 Tablet RA02260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=28YXX">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">30C35B912D64D42D63C3BE4750538B3A</Hash>
+      <Hash algorithm="SHA1">96AAE469F70ED496433289166F5C3E2D4D0BBC71</Hash>
+      <Hash algorithm="SHA256">7C74EBBB2278ABE35228B12682D8213BC439B7D3200907B701670E1BB345ED9A</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>399674</Size>
+      <path>FOLDER15188496M/1/RA02260-28YXX_Win11_1.0_A05.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">0999E836A4287A34598FD1AAAD2B2664</Hash>
+        <Hash algorithm="SHA1">B7DC3CC38E4542225D5FE8CA7147B701C1B5DAB9</Hash>
+        <Hash algorithm="SHA256">A4095E9A6971D26D915D7A18933E438569526F5C7BC5019D7A45F19DB6CD2DBB</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="3296CED01530B9CF38F7CAD6FF2B107F" size="1226437312" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A05" path="FOLDER15188498M/1/RA00260-3V42D_Win11_1.0_A05.exe" releaseID="3V42D" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[RA00260-3V42D_Win11_1.0_A05.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="61" prefix="DPRL">
+        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
+        <Model systemID="0D66" name="Dell Pro Rugged 10 Tablet RA00260" rtsDate="2025-10-06T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Rugged 10 Tablet RA00260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=3V42D">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">3296CED01530B9CF38F7CAD6FF2B107F</Hash>
+      <Hash algorithm="SHA1">9D5D057697390B6DF0947105868F69A2FB613D6E</Hash>
+      <Hash algorithm="SHA256">2529CE03B2FE0D5901857F2D24FE146C09F044C590C9734BDB2B7D3C86901A04</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>400393</Size>
+      <path>FOLDER15188485M/1/RA00260-3V42D_Win11_1.0_A05.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">8EA09D455D755EAA11CC62FE69E2AE70</Hash>
+        <Hash algorithm="SHA1">BF9AC2D167C811EEFD24DE2E4387B7ADED407079</Hash>
+        <Hash algorithm="SHA256">15CE7C75F082051C382DFEFA2D6C1751B41D2B45743F203E8AA270F3A6C567EA</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="87EEC0A4560A3F2878C9A761D4AB52D1" size="816505736" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A05" path="FOLDER15188495M/1/PV14250-14Y01_Win11_1.0_A05.exe" releaseID="14Y01" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PV14250-14Y01_Win11_1.0_A05.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0DE8" name="Dell Pro 14 Essential PV14250" rtsDate="2025-08-26T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 14 Essential PV14250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0DE9" name="Dell Pro 14 Essential PV14250" rtsDate="2025-08-26T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 14 Essential PV14250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=14Y01">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">87EEC0A4560A3F2878C9A761D4AB52D1</Hash>
+      <Hash algorithm="SHA1">0334C9F74410F57EC73847B6D180A0CD29FE2591</Hash>
+      <Hash algorithm="SHA256">D3C769D38332B1B3C7F21B8CC5AB88E70DA722FA6CDDB565FFF714E986516046</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>711694</Size>
+      <path>FOLDER15188483M/1/PV14250-14Y01_Win11_1.0_A05.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">51C379951B57C6C531F35D09EA1B857F</Hash>
+        <Hash algorithm="SHA1">B497265B107D8FF2AD66829324849950EFF401F0</Hash>
+        <Hash algorithm="SHA256">6D2EBC10777329CF3911AF0B2BCAD34513F946DD69E6BD187685359B902A790A</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="D68CDFAD4EBFF31C542EACA42CC9486B" size="2210267744" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A11" path="FOLDER15202953M/1/XPS-14-9440-7506H_Win11_1.0_A11.exe" releaseID="7506H" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[XPS-14-9440-7506H_Win11_1.0_A11.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="72" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
+        <Model systemID="0C6B" name="XPS 14 9440" rtsDate="2024-02-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ XPS 14 9440 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=7506H">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">D68CDFAD4EBFF31C542EACA42CC9486B</Hash>
+      <Hash algorithm="SHA1">8802C6C88063D7EC87D11A32B307095B6183A458</Hash>
+      <Hash algorithm="SHA256">C65E5579331954F4F0CE536FBDACCB0E875B5FDC72B187F0321453AC6FC0AD00</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>599466</Size>
+      <path>FOLDER15202916M/1/XPS-14-9440-7506H_Win11_1.0_A11.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">3BA4298CAFF6F3E1A85B745123E4458E</Hash>
+        <Hash algorithm="SHA1">928218351F9E19D1468322FB3DEC4E3AC533507B</Hash>
+        <Hash algorithm="SHA256">873821C7B7D89248E5BD150FA85BAA87B07FA5B965BA98BF04848A1E6CD78E7E</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="5E50C486E121DC560608847E774BB54C" size="2502577160" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A06" path="FOLDER15260995M/1/RB14250-C9CYT_Win11_1.0_A06.exe" releaseID="C9CYT" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[RB14250-C9CYT_Win11_1.0_A06.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="61" prefix="DPRL">
+        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
+        <Model systemID="0CD9" name="Dell Pro Rugged 14 RB14250" rtsDate="2024-10-07T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Rugged 14 RB14250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=C9CYT">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">5E50C486E121DC560608847E774BB54C</Hash>
+      <Hash algorithm="SHA1">A3392C1B6FE6F2F5B9A615812763A3DAA6416B00</Hash>
+      <Hash algorithm="SHA256">1692F72F9FC25B6ECE30DCAA4ADBBBF90B6B3A1118C1C9E25F0206F0B135A995</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>468004</Size>
+      <path>FOLDER15204208M/1/RB14250-C9CYT_Win11_1.0_A06.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">23178F843A54FA8B0AFD66407653C125</Hash>
+        <Hash algorithm="SHA1">F5FA22233DFEF9DA8E2B38A7A49365EC8A6FAD36</Hash>
+        <Hash algorithm="SHA256">93A09694039A9CFFAE41D7EEB2F107B0F45AE5DB12C07102E070EF370EF81484</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="F9D9C09DE29F3EB230D227BE931E0C8C" size="1420402536" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A06" path="FOLDER15199188M/1/RA13250-V4N33_Win11_1.0_A06.exe" releaseID="V4N33" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[RA13250-V4N33_Win11_1.0_A06.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="61" prefix="DPRL">
+        <Display lang="en"><![CDATA[ Dell Pro Rugged Laptops ]]></Display>
+        <Model systemID="0CDA" name="Dell Pro Rugged 13 RA13250" rtsDate="2024-10-07T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Rugged 13 RA13250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=V4N33">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">F9D9C09DE29F3EB230D227BE931E0C8C</Hash>
+      <Hash algorithm="SHA1">43524D20661F0422685C03F50F1FC9DDFE11C8F2</Hash>
+      <Hash algorithm="SHA256">5023170A08AD48B0AD28E96988431651BE7F02760E7E284FBBEDC29679610627</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>432502</Size>
+      <path>FOLDER15199184M/1/RA13250-V4N33_Win11_1.0_A06.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">0856569283F14DED39FEBFC81BC4AE17</Hash>
+        <Hash algorithm="SHA1">C2F4B93A618AF76FBD46DBB20F85728F6E5BFBD1</Hash>
+        <Hash algorithm="SHA256">84C6005836F6DE5D25BE0E7F8C2B5DBDA944643CA2A549E1FF2A3AD536F7002E</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="EF2B309989E6540CB9D0EA2D46A49457" size="1122693328" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A04" path="FOLDER15197001M/1/XPS-13-9350-VDKX4_Win11_1.0_A04.exe" releaseID="VDKX4" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[XPS-13-9350-VDKX4_Win11_1.0_A04.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="72" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
+        <Model systemID="0CC9" name="XPS 13 9350" rtsDate="2024-09-10T05:00:00" generation="-">
+          <Display lang="en"><![CDATA[ XPS 13 9350 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="72" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[ XPS Notebook ]]></Display>
+        <Model systemID="0DAB" name="XPS 13 9350" rtsDate="2024-09-10T05:00:00" generation="-">
+          <Display lang="en"><![CDATA[ XPS 13 9350 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=VDKX4">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">EF2B309989E6540CB9D0EA2D46A49457</Hash>
+      <Hash algorithm="SHA1">A15AB81551153572B029EA80C7FBA536268132B2</Hash>
+      <Hash algorithm="SHA256">CAA624E332857472BB8D1089BA318A9E0DDF5982DD71910F4E3E931DD0C11BCF</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>907030</Size>
+      <path>FOLDER15196996M/1/XPS-13-9350-VDKX4_Win11_1.0_A04.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">EF21D12FA7F103F48501ED5DB476B775</Hash>
+        <Hash algorithm="SHA1">1C69ADAD76B852E68700FBE9816F533E767ADB89</Hash>
+        <Hash algorithm="SHA256">1E739D3036AF748C06BDE2B29A0281F09765A281ED497E31355DC3C0903B6DA5</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="EFDFC6D26C2C8AF4AD4B89ACBD27F69A" size="3017860744" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A12" path="FOLDER15309545M/1/Precision-3590-JKF8N_Win11_1.0_A12.exe" releaseID="JKF8N" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[Precision-3590-JKF8N_Win11_1.0_A12.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="11" prefix="PRE">
+        <Display lang="en"><![CDATA[ Precision ]]></Display>
+        <Model systemID="0CBA" name="Precision 3590" rtsDate="2024-03-05T07:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Precision 3590 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=JKF8N">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">EFDFC6D26C2C8AF4AD4B89ACBD27F69A</Hash>
+      <Hash algorithm="SHA1">FC5874AF3364C8DD917102B34BAE1B3175CCAC99</Hash>
+      <Hash algorithm="SHA256">73A37631F147480963FA9B408C983E701DE138127E8C857193F30C02F76D4D16</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>590590</Size>
+      <path>FOLDER15309533M/1/Precision-3590-JKF8N_Win11_1.0_A12.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">D9E77476F7406F92AD521D4B9B279F60</Hash>
+        <Hash algorithm="SHA1">2D7FC9FA52B2F157C97A1C0102C2120CC4338A4F</Hash>
+        <Hash algorithm="SHA256">9529B3EF210BEC755EE28B91E10CFF92F6CD8E5F61208E143F991607BBEB7758</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="629E016D6F54F5468F1A99F9C4E6B8EB" size="2841897864" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A07" path="FOLDER15065235M/1/QxS1250-PX3R1_Win11_1.0_A07.exe" releaseID="PX3R1" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[QxS1250-PX3R1_Win11_1.0_A07.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0D07" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0D09" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0D1C" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0E70" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="57" prefix="DPD">
+        <Display lang="en"><![CDATA[ Dell Pro Desktops ]]></Display>
+        <Model systemID="0E71" name="Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Slim Plus QBS1250/Dell Pro Slim QCS1250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=PX3R1">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">629E016D6F54F5468F1A99F9C4E6B8EB</Hash>
+      <Hash algorithm="SHA1">7A0AE862CE0971485293277A8A57E44D6AA93722</Hash>
+      <Hash algorithm="SHA256">675027E90646C59E527CA369B707B8845DCB478962888A10F1A5F2E429DA3E87</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>2055298</Size>
+      <path>FOLDER15065217M/1/QxS1250-PX3R1_Win11_1.0_A07.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">C0F43BDFD3964A9618DB49B133497FB3</Hash>
+        <Hash algorithm="SHA1">7FAA383D9CF40EF73E89B05ED5FCB157613001FF</Hash>
+        <Hash algorithm="SHA256">B36585031A2AB8A614C2BFA3C07893971B742E214FC0CE4D17CC11BD3F8481C8</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="CA76CE03B26B318294B67D3A74314224" size="2813407600" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A07" path="FOLDER15065765M/1/FCS1250-233KT_Win11_1.0_A07.exe" releaseID="233KT" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[FCS1250-233KT_Win11_1.0_A07.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="59" prefix="DPMD">
+        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
+        <Model systemID="0CFD" name="Dell Pro Max Slim FCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Max Slim FCS1250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="59" prefix="DPMD">
+        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
+        <Model systemID="0E76" name="Dell Pro Max Slim FCS1250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Max Slim FCS1250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=233KT">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">CA76CE03B26B318294B67D3A74314224</Hash>
+      <Hash algorithm="SHA1">618D270D206ED1664636EBAD73148E60452215F2</Hash>
+      <Hash algorithm="SHA256">51681A00FFDCF4C3E8657AA9D56E5339E24C9EB6FC1475A35CE0A1093269952A</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>853564</Size>
+      <path>FOLDER15065738M/1/FCS1250-233KT_Win11_1.0_A07.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">CC51CF226B96EDEEBD6D2C0AA7FE8234</Hash>
+        <Hash algorithm="SHA1">FF024792B714B616A09FC06916C9FBDE7A1D0B41</Hash>
+        <Hash algorithm="SHA256">1FF2A12C924AF51641AF19C5706A3A294A852B952F0E9CCD408A27A5A102F5EA</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="77D30D6EEB1F9638FC9A7B067AFF959E" size="2907922536" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A08" path="FOLDER15269068M/1/FCM2250-F7G1T_Win11_1.0_A08.exe" releaseID="F7G1T" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[FCM2250-F7G1T_Win11_1.0_A08.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="59" prefix="DPMD">
+        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
+        <Model systemID="0D14" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="59" prefix="DPMD">
+        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
+        <Model systemID="0D15" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="59" prefix="DPMD">
+        <Display lang="en"><![CDATA[ Dell Pro Max Desktops ]]></Display>
+        <Model systemID="0E75" name="Dell Pro Max Micro FCM2250" rtsDate="2025-03-19T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Max Micro FCM2250 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=F7G1T">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">77D30D6EEB1F9638FC9A7B067AFF959E</Hash>
+      <Hash algorithm="SHA1">28DAD3C4D40C590751965C94C0266E767B7A66A8</Hash>
+      <Hash algorithm="SHA256">E83EBD62F35B7D1D04E245DFE2232BCA45A303A9BBA39C338AA571822FE646B3</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>1429696</Size>
+      <path>FOLDER15269057M/1/FCM2250-F7G1T_Win11_1.0_A08.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">107D7EFE23D42623E4A7DFD846E0CEF4</Hash>
+        <Hash algorithm="SHA1">01FB2A938118653D230C69241A198BA4ACD59D4D</Hash>
+        <Hash algorithm="SHA256">14FA41154F083D032923E85C37890FAC3039095CB68A7F3EE7DB59E900C7770E</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="613E1F29DB10DCB204F230B75E299ED3" size="1394786752" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A03" path="FOLDER15094228M/1/PW516260-RCCMD_Win11_1.0_A03.exe" releaseID="RCCMD" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PW516260-RCCMD_Win11_1.0_A03.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="60" prefix="DPML">
+        <Display lang="en"><![CDATA[ Dell Pro Max Laptops ]]></Display>
+        <Model systemID="0E20" name="Dell Pro Precision 5 16S PW516260" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Precision 5 16S PW516260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=RCCMD">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">613E1F29DB10DCB204F230B75E299ED3</Hash>
+      <Hash algorithm="SHA1">764F135FEF7242CD2A1DFF5EE6F1B288BDA91889</Hash>
+      <Hash algorithm="SHA256">CCA84CA21B3DF771434E4747366C965BBDE997FA818AD6DCBC97D4FE61680DAE</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>1035220</Size>
+      <path>FOLDER15094212M/1/PW516260-RCCMD_Win11_1.0_A03.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">5408B0295DAC86286974C99B400ECDA5</Hash>
+        <Hash algorithm="SHA1">18E81CA6E56C3BD701C4FA4884BBC63880D9A21D</Hash>
+        <Hash algorithm="SHA256">61516F7237D1DF4228BC33BB57F201E25BC6978AC47197430899A552656673B0</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="CBDE9CE96B213B99D5EA9524341BB296" size="627277824" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15180980M/1/P316265-7D86W_Win11_1.0_A02.exe" releaseID="7D86W" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P316265-7D86W_Win11_1.0_A02.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E2A" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E5E" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E68" name="Dell Pro 3 16 P316265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 16 P316265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=7D86W">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">CBDE9CE96B213B99D5EA9524341BB296</Hash>
+      <Hash algorithm="SHA1">E57470C2C12C6D680DB40F9EC64BB9E465F9A105</Hash>
+      <Hash algorithm="SHA256">ACAA37008895DB1196A8A224A95CC55D3FBA8C627F3813C7807873DC4B6227BA</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>476992</Size>
+      <path>FOLDER15180975M/1/P316265-7D86W_Win11_1.0_A02.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">20B79ECB422FD3B2024A5684BEFBB80F</Hash>
+        <Hash algorithm="SHA1">94B952E1BA9BDC4D0734C4B941AD8E341A8E1CBA</Hash>
+        <Hash algorithm="SHA256">81C975BD1FD8DC9FC009510817C48004041F2C650705E9D84A9662AD8CC3D9D3</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="5403C4363422144B727A44E2F33313BD" size="973326232" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A03" path="FOLDER15093529M/1/P514265-7HM3C_Win11_1.0_A03.exe" releaseID="7HM3C" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P514265-7HM3C_Win11_1.0_A03.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E25" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E31" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E5F" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E65" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E5B" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E69" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0EFB" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0EFE" name="Dell Pro 5 14 P514265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 14 P514265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=7HM3C">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">5403C4363422144B727A44E2F33313BD</Hash>
+      <Hash algorithm="SHA1">5477A37CE8A7AC2F1140CCAD224CC964B734682C</Hash>
+      <Hash algorithm="SHA256">C290C91E9B11917B27D75314942CD03455B2ACF30B45115055CCD4675DE9784D</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>7436314</Size>
+      <path>FOLDER15093520M/1/P514265-7HM3C_Win11_1.0_A03.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">6F585AF8394ECA69BFB3152CF5C499DD</Hash>
+        <Hash algorithm="SHA1">62217E2446E5FF669A67F7136F8FC0AD53694B77</Hash>
+        <Hash algorithm="SHA256">B425EBF48051B6A19E5006E32F6AEEF8FF84429281437A0A6E3FF316D3255883</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="D540E8BF6D5FE19866EC090A0D23D5B9" size="973734360" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15177203M/1/P516265-FDN5Y_Win11_1.0_A02.exe" releaseID="FDN5Y" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P516265-FDN5Y_Win11_1.0_A02.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E27" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E32" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E60" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E66" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E5C" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E6A" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0EFC" name="Dell Pro 5 16 P516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=FDN5Y">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">D540E8BF6D5FE19866EC090A0D23D5B9</Hash>
+      <Hash algorithm="SHA1">CFD178343763528DBB3E415F548CF32A268AB280</Hash>
+      <Hash algorithm="SHA256">C5A5EA558AB2F40FD797681DD6CFD5C83675CA022028E3FA8A5B6C12AB19E99C</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>7449894</Size>
+      <path>FOLDER15177191M/1/P516265-FDN5Y_Win11_1.0_A02.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">AFA8E2A6E68FC44AE3155F95D30C901B</Hash>
+        <Hash algorithm="SHA1">8162B9BBE3B0DE1244058268520D5CF81C426024</Hash>
+        <Hash algorithm="SHA256">6CBA45BBFE276FC1401E5D628CC763855E0FA0EA2D4AE72C696E7771C113FC9B</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="8B850C6F715B7911A88D6587ED070156" size="970231152" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15096479M/1/PW516265-NF85X_Win11_1.0_A02.exe" releaseID="NF85X" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[PW516265-NF85X_Win11_1.0_A02.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="60" prefix="DPML">
+        <Display lang="en"><![CDATA[ Dell Pro Max Laptops ]]></Display>
+        <Model systemID="0E28" name="Dell Pro Precision 5 16S PW516265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro Precision 5 16S PW516265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=NF85X">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">8B850C6F715B7911A88D6587ED070156</Hash>
+      <Hash algorithm="SHA1">37DBCB1DC217356C4027ACDD77995C84BCE0E643</Hash>
+      <Hash algorithm="SHA256">9224DD7A852C5073FE8F8B03A6B5940ED01CC5E1A25AFDB749BC32F4514E2C67</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>1071769</Size>
+      <path>FOLDER15096467M/1/PW516265-NF85X_Win11_1.0_A02.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">923191E92328564147A95CE61D5B2716</Hash>
+        <Hash algorithm="SHA1">0EE07FE4C4F3CFB60B91BE06A2CB2B815B5DD651</Hash>
+        <Hash algorithm="SHA256">4F96AEC0CAF81AB32BA30098A9E073D70FE5A9A5D628FB0A9FC5FB0938CCC56F</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="FB27BE00ED456D5B9A90A9741E84A0E7" size="1438458096" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A04" path="FOLDER15095092M/1/P516260-YKJMM_Win11_1.0_A04.exe" releaseID="YKJMM" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P516260-YKJMM_Win11_1.0_A04.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E1E" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E34" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E36" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E3F" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E3D" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0EAB" name="Dell Pro 5 16 P516260" rtsDate="2026-04-29T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 5 16 P516260 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=YKJMM">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">FB27BE00ED456D5B9A90A9741E84A0E7</Hash>
+      <Hash algorithm="SHA1">AAD3D880708A34B384430706B4DCB010FFCB973F</Hash>
+      <Hash algorithm="SHA256">FFC85710562862BE71D2C83F7D2D25F202B10B7DEB8B12FA733FA9061A57012E</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>6161596</Size>
+      <path>FOLDER15095067M/1/P516260-YKJMM_Win11_1.0_A04.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">2082E5FFF766016FCA2576BC48DE8433</Hash>
+        <Hash algorithm="SHA1">D454756728C6CB27DB5F3C995A76A49F4D06D0B6</Hash>
+        <Hash algorithm="SHA256">86EFDBD20AC396B5E444242C52C120463A53E8B71B0BB85A50811A6DD2A9A2AA</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="4227BCF6CB0A9FB6B4144559AC32B1CD" size="964863008" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15096500M/1/P7x3265-DV50V_Win11_1.0_A02.exe" releaseID="DV50V" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P7x3265-DV50V_Win11_1.0_A02.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E22" name="Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E21" name="Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 7 13 P713265/Dell Pro 7 13 2-in-1 P703265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=DV50V">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">4227BCF6CB0A9FB6B4144559AC32B1CD</Hash>
+      <Hash algorithm="SHA1">FEBA97D1C5262B5BEC0CD4BE66AC3917258D8D0F</Hash>
+      <Hash algorithm="SHA256">6D6DFB021699240676A170087B62EE539B080812919BFF083536DADCCF38942B</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>2114296</Size>
+      <path>FOLDER15096489M/1/P7x3265-DV50V_Win11_1.0_A02.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">0DE96B86DA09A9AC938772E4FDCD97B8</Hash>
+        <Hash algorithm="SHA1">CFE5E2F9FA53220D0409B61136B9EAD5433A733B</Hash>
+        <Hash algorithm="SHA256">CC882A68B2276EC9D3A66B0937B74EB2AF0E41FD6F3EFC6AE5FFF0916490215B</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="5132F2D0C6B07084796F585D3937AA79" size="2034217728" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A11" path="FOLDER15096564M/1/Latitude-7350-R5T9V_Win11_1.0_A11.exe" releaseID="R5T9V" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[Latitude-7350-R5T9V_Win11_1.0_A11.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"><![CDATA[ Latitude ]]></Display>
+        <Model systemID="0CBD" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"><![CDATA[ Latitude ]]></Display>
+        <Model systemID="0CBE" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"><![CDATA[ Latitude ]]></Display>
+        <Model systemID="0CBF" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"><![CDATA[ Latitude ]]></Display>
+        <Model systemID="0CC0" name="Latitude 7350" rtsDate="2024-03-04T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Latitude 7350 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=R5T9V">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">5132F2D0C6B07084796F585D3937AA79</Hash>
+      <Hash algorithm="SHA1">A567106D3C3ECCC2D5BFFC4D45666A06D73D0096</Hash>
+      <Hash algorithm="SHA256">9F497AE729E2818433B9DAB08F3BADB64E82AA8FFADDBABF4C1FB5E834C051CD</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>2280566</Size>
+      <path>FOLDER15096547M/1/Latitude-7350-R5T9V_Win11_1.0_A11.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">E1098B84D064557916FA722E0BC73C95</Hash>
+        <Hash algorithm="SHA1">16E729C58FE5D8C60B3FF88DFFD12ACACB86258A</Hash>
+        <Hash algorithm="SHA256">4DC6773F5F83B5D4B6E748C1E425CCDE1628AC321ECFDC04699EC1B74B323F7D</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="6D496EEDFEACC45CD1D797D16A2E3540" size="658213640" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A03" path="FOLDER15094118M/1/P314265-R9KG0_Win11_1.0_A03.exe" releaseID="R9KG0" delta="" type="win">
+    <Name>
+      <Display lang="en"><![CDATA[P314265-R9KG0_Win11_1.0_A03.exe]]></Display>
+    </Name>
+    <Description>
+      <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
+1) Use Microsoft Windows OS-based PnP enumeration capabilities to install drivers for applicable devices
+2) Create a system-level optimized deployment sequence
+3) Setup an appropriate boot control sequence.
+4) Optimize the deployment of targeted system-specific driver packages.]]></Display>
+    </Description>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[ Windows 11 x64 ]]></Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E29" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E5D" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0E67" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
+        </Model>
+      </Brand>
+      <Brand key="58" prefix="DPL">
+        <Display lang="en"><![CDATA[ Dell Pro Laptops ]]></Display>
+        <Model systemID="0EFD" name="Dell Pro 3 14 P314265" rtsDate="2026-05-27T16:00:00" generation="-">
+          <Display lang="en"><![CDATA[ Dell Pro 3 14 P314265 ]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=R9KG0">
+      <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">6D496EEDFEACC45CD1D797D16A2E3540</Hash>
+      <Hash algorithm="SHA1">4084312CC5B40CB2A96482017788648DD6740716</Hash>
+      <Hash algorithm="SHA256">E2492C77A1D9C4F82AF8F7D194CF7C7EF21B79D5C2FEABB42CD02942EB2257F1</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>495337</Size>
+      <path>FOLDER15094097M/1/P314265-R9KG0_Win11_1.0_A03.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">6854AD81D6E6CD0B7F2E63FA1BB146A2</Hash>
+        <Hash algorithm="SHA1">56222A721A5DBF0D036ACD6661C078E247B843E6</Hash>
+        <Hash algorithm="SHA256">A4D62A0058AE303D5FDE7457593D63A8825C05A80C3A77AE387340230152C23E</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
