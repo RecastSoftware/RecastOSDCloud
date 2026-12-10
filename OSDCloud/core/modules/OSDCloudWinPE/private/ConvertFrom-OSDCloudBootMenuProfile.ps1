@@ -14,9 +14,7 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         environment variables. A disabled startup, main, or shutdown command section
         returns an empty command list.
 
-        When osdcloudBootMenu is enabled, its command and parameters are appended to
-        the main command list. Boolean parameters become switches when true and are
-        omitted when false. Other values are single-quoted. Deployment commands are
+        The retired osdcloudBootMenu section is ignored. Deployment commands are
         configured directly in osdcloudBootStartup.main.commands.
 
         Environment variables OSDCLOUDBOOTMENU_PROFILE and OSDCLOUDBOOT_AUTHOR are set from
@@ -122,27 +120,7 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         }
     }
 
-    foreach ($Key in 'osdcloudBootMenu') {
-        $Section = $profileData.$Key
-        if (-not $Section -or -not $Section.enabled -or -not $Section.command) { continue }
-        $Parts = [System.Collections.Generic.List[string]]::new()
-        $Parts.Add($Section.command)
-        foreach ($Parameter in $Section.parameters.PSObject.Properties) {
-            if ($Parameter.Value -is [System.Boolean]) {
-                if ($Parameter.Value) { $Parts.Add("-$($Parameter.Name)") }
-            }
-            elseif ($Parameter.Value -is [System.String]) {
-                $Parts.Add("-$($Parameter.Name) '$($Parameter.Value.Replace("'", "''"))'")
-            }
-            else {
-                $Value = [System.Convert]::ToString($Parameter.Value, [System.Globalization.CultureInfo]::InvariantCulture)
-                $Parts.Add("-$($Parameter.Name) $Value")
-            }
-        }
-        $MainCommands.Add($Parts -join ' ')
-    }
-
-    if ($StartupEnabled -or $MainCommands.Count -gt 0) {
+    if ($StartupEnabled) {
         $Result['Invoke-OSDCloudBootMenu:InvokeMainCommand'] = @($MainCommands)
     }
     return $Result

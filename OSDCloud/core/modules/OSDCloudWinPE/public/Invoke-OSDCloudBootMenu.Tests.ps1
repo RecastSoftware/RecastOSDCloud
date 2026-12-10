@@ -35,6 +35,30 @@ AfterAll {
 }
 
 Describe 'OSDCloud BootMenu schema conversion' {
+    It 'rejects raw duplicate plaintext environment names' -ForEach @(
+        @{ Json = '{"schemaVersion":1,"env":{"A":"first","A":"second"}}' }
+        @{ Json = '{"schemaVersion":1,"env":{"A":"first","\u0041":"second"}}' }
+        @{ Json = '{"schemaVersion":1,"env":{},"env":{}}' }
+    ) {
+        $file = Join-Path $TestDrive 'duplicate-env.json'
+        $Json | Set-Content -LiteralPath $file
+        { Assert-OSDCloudBootMenuProfile -Path $file } | Should -Throw '*uplicate*'
+    }
+
+    It 'preserves guided multiline command entries and omitted startup options without executing' {
+        $file = Join-Path $TestDrive 'guided.json'
+        $commands = @("`$x = 'a\b'`nWrite-Output `$x", 'https://example.invalid/script.ps1')
+        @{ schemaVersion = 1; env = @{ EMPTY = '' }; osdcloudBootStartup = @{ wifi = $false; main = @{ commands = $commands; noExit = $true; errorAction = 'Stop' } } } |
+            ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $file
+        $settings = ConvertFrom-OSDCloudBootMenuProfile -Path $file
+        $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'].Count | Should -Be 2
+        $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'][0] | Should -BeExactly $commands[0]
+        $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'][1] | Should -BeExactly $commands[1]
+        $settings['Invoke-OSDCloudBootMenu:SkipWiFi'] | Should -BeTrue
+        $settings.Contains('Invoke-OSDCloudBootMenu:SkipIPConfig') | Should -BeFalse
+        $settings['env']['EMPTY'] | Should -BeExactly ''
+    }
+
     It 'retains encryptedEnv as ciphertext without prompting or decrypting' {
         Mock Read-Host { throw 'Unexpected prompt' }
         Mock Invoke-OSDCloudBootStringCrypto { throw 'Unexpected decryption' }
@@ -62,7 +86,7 @@ Describe 'OSDCloud BootMenu schema conversion' {
         { Assert-OSDCloudBootMenuProfile -Path $file } | Should -Throw
     }
 
-    It 'validates and renders the new schema without running commands' {
+    It 'renders startup commands without appending the retired post-Main command' {
         $file = Join-Path $TestDrive 'conversion.json'
         @'
 {
@@ -82,7 +106,7 @@ Describe 'OSDCloud BootMenu schema conversion' {
       "noExit": true, "errorAction": "Stop"
     }
   },
-  "osdcloudBootMenu": { "enabled": false, "command": "Invoke-OSDCloudBootMenu" }
+  "osdcloudBootMenu": { "enabled": true, "command": "Invoke-OSDCloudBootMenu", "parameters": { "CLI": true } }
 }
 '@ | Set-Content -LiteralPath $file
         $settings = ConvertFrom-OSDCloudBootMenuProfile -Path $file

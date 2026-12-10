@@ -14,11 +14,6 @@
     "requireWinRE": false,
     "installModule": []
   },
-  "osdcloudBootMenu": {
-    "enabled": false,
-    "command": "Invoke-OSDCloudBootMenu",
-    "parameters": {}
-  },
   "osdcloudBootStartup": {
     "enabled": true,
     "onScreenKeyboard": true,

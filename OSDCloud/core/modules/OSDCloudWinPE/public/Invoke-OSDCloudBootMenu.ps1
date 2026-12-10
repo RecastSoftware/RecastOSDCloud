@@ -17,8 +17,7 @@ function Invoke-OSDCloudBootMenu {
         drives. Each folder name matches info.id; info.name is the display name.
         osdcloudBoot contains build-time
         requirements and module injection settings; osdcloudBootStartup controls
-        runtime checks and startup/main/shutdown commands. Enabled osdcloudBootMenu
-        commands are appended to the main phase. Deployment can be configured
+        runtime checks and startup/main/shutdown commands. Deployment can be configured
         directly in osdcloudBootStartup.main.commands. With no profiles,
         Deploy-OSDCloud runs after the standard startup checks.
         Legacy winpestartup.json and Invoke-WinpeStartup remain separate.

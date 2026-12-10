@@ -115,30 +115,6 @@ function Assert-OSDCloudBootMenuProfile {
             & $Fail "'${Name}errorAction' must be 'Continue' or 'Stop'."
         }
     }
-    $AssertRunSection = {
-        param ($Root, $Key)
-        $Section = & $AssertSection $Root $Key
-        if (-not $Section) { return }
-        $Name = "$Key."
-        & $AssertKeys $Section $Name @('enabled', 'command', 'parameters')
-        & $AssertBoolean $Section $Name 'enabled'
-        & $AssertString $Section $Name 'command'
-        if ($Section.enabled -and -not $Section.command) { & $Fail "'${Name}command' is required when enabled." }
-        $Parameters = $Section.PSObject.Properties['parameters']
-        if ($Parameters) {
-            if (-not (& $IsObject $Parameters.Value)) { & $Fail "'${Name}parameters' must be a JSON object." }
-            foreach ($Parameter in $Parameters.Value.PSObject.Properties) {
-                if ($Parameter.Name -notmatch '^[A-Za-z][A-Za-z0-9]*$') {
-                    & $Fail "'${Name}parameters' contains an invalid parameter name '$($Parameter.Name)'."
-                }
-                if ($Parameter.Value -isnot [System.Boolean] -and $Parameter.Value -isnot [System.String] -and
-                    $Parameter.Value -isnot [System.ValueType]) {
-                    & $Fail "'${Name}parameters.$($Parameter.Name)' must be a string, number, or boolean."
-                }
-            }
-        }
-    }
-
     if (-not (& $IsObject $profileData)) { & $Fail 'The profile must contain one JSON object.' }
     & $AssertKeys $profileData '' @('schemaVersion', 'info', 'env', 'encryptedEnv', 'password', 'osdcloudBoot', 'osdcloudBootStartup', 'osdcloudBootMenu')
 
@@ -161,6 +137,34 @@ function Assert-OSDCloudBootMenuProfile {
         }
     }
 
+    # Inspect raw keys before ConvertFrom-Json can discard duplicate variables.
+    $Depth = 0
+    $EnvironmentDepth = -1
+    $PendingEnvironment = $false
+    $SeenEnvironment = $false
+    $EnvironmentNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($Match in [regex]::Matches($Raw, '"(?:\\.|[^"\\])*"\s*:?|[{}]')) {
+        $Lexeme = $Match.Value.Trim()
+        if ($Lexeme -eq '{') {
+            $Depth++
+            if ($PendingEnvironment) { $EnvironmentDepth = $Depth; $PendingEnvironment = $false }
+        }
+        elseif ($Lexeme -eq '}') {
+            if ($Depth -eq $EnvironmentDepth) { $EnvironmentDepth = -1 }
+            $Depth--
+        }
+        elseif ($Lexeme.EndsWith(':')) {
+            $Key = ConvertFrom-Json -InputObject $Lexeme.Substring(0, $Lexeme.Length - 1)
+            if ($Depth -eq 1 -and $Key -eq 'env') {
+                if ($SeenEnvironment) { & $Fail 'Duplicate env section.' }
+                $SeenEnvironment = $true
+                $PendingEnvironment = $true
+            }
+            elseif ($Depth -eq $EnvironmentDepth -and -not $EnvironmentNames.Add($Key)) {
+                & $Fail 'env contains duplicate environment variable names.'
+            }
+        }
+    }
     $Env = & $AssertSection $profileData 'env'
     if ($Env) {
         foreach ($Property in $Env.PSObject.Properties) {
@@ -271,5 +275,4 @@ function Assert-OSDCloudBootMenuProfile {
         foreach ($Key in 'startup', 'main', 'shutdown') { & $AssertCommandSection $WinpeStartup $Key }
     }
 
-    & $AssertRunSection $profileData 'osdcloudBootMenu'
 }
