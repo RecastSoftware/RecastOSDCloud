@@ -9,7 +9,14 @@ BeforeAll {
     $script:encryptedBytes = New-Object byte[] 97
     $script:encryptedBytes[0] = 1
     $script:syntheticToken = 'OSDBS1:' + [Convert]::ToBase64String($script:encryptedBytes)
-    function New-OSDCloudBootMenuChildCommand { param ($Command) $Command }
+    function New-OSDCloudBootMenuChildCommand { param ($Command, $StatusPath, $NoExit) $Command }
+    function Get-TestOSDCloudBootMenuCommands {
+        param ([string]$Script)
+        $match = [regex]::Match($Script, "FromBase64String\('(?<payload>[A-Za-z0-9+/=]+)'")
+        if (-not $match.Success) { return }
+        $json = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($match.Groups['payload'].Value))
+        return ,@(ConvertFrom-Json -InputObject $json)
+    }
     function Initialize-WinpeStartupEnvironment { }
     function Initialize-WinpeStartupDrivers { }
     function Initialize-WinpeStartupFiles { }
@@ -157,11 +164,12 @@ Describe 'OSDCloud BootMenu runtime' {
         Mock Write-Warning { }
         Mock Start-Process {
             $encoded = $ArgumentList[-1]
-            $script:commands.Add([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded)))
+            $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded))
+            foreach ($command in (Get-TestOSDCloudBootMenuCommands $childScript)) { $script:commands.Add($command) }
             [pscustomobject]@{ ExitCode = 0 }
         }
         @'
-{"schemaVersion":1,"info":{"name":"Menu","author":"Test"},"env":{"BOOTMENU_TEST_SITE":"Lab"},"osdcloudBootStartup":{"wifi":false,"onScreenKeyboard":false,"ipConfig":false,"updateOSDCloud":false,"main":{"commands":["Write-Output 'Menu'"],"noExit":true}}}
+{"schemaVersion":1,"info":{"name":"Menu","author":"Test"},"env":{"BOOTMENU_TEST_SITE":"Lab"},"osdcloudBootStartup":{"wifi":false,"onScreenKeyboard":false,"ipConfig":false,"updateOSDCloud":false,"main":{"commands":["Write-Output 'Menu'"],"noExit":false}}}
 '@ | Set-Content -LiteralPath $file
     }
 
@@ -172,8 +180,35 @@ Describe 'OSDCloud BootMenu runtime' {
         $script:commands.ToArray() | Should -Be @("Write-Output 'Menu'")
         Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly
         Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly
-        Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -contains '-NoExit' }
+        Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -notcontains '-NoExit' }
         Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'stops after the first failed command when the phase error action is Stop' {
+        $marker = Join-Path $TestDrive 'stop-continued.txt'
+        Mock Start-Process {
+            $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1]))
+            & ([scriptblock]::Create($childScript)) 2>$null
+            [pscustomobject]@{ ExitCode = 0 }
+        }
+        {
+            Invoke-OSDCloudBootMenu -InvokeMainCommand @("throw 'Synthetic failure'", "Set-Content -LiteralPath '$marker' -Value continued") `
+                -InvokeMainCommandEA Stop -InvokeMainCommandNoExit:$false
+        } | Should -Throw '*InvokeMainCommand*failed commands*'
+        Test-Path -LiteralPath $marker | Should -BeFalse
+    }
+
+    It 'continues to later commands and phases when the phase error action is Continue' {
+        $marker = Join-Path $TestDrive 'continue-after-failure.txt'
+        Mock Start-Process {
+            $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1]))
+            & ([scriptblock]::Create($childScript)) 2>$null
+            [pscustomobject]@{ ExitCode = 0 }
+        }
+        Invoke-OSDCloudBootMenu -InvokeMainCommand @("throw 'Synthetic failure'", "Set-Content -LiteralPath '$marker' -Value continued") `
+            -InvokeMainCommandEA Continue -InvokeMainCommandNoExit:$false
+        Get-Content -LiteralPath $marker | Should -BeExactly 'continued'
+        Should -Invoke Write-Warning -Times 1 -Exactly
     }
 
     It 'requires profile authentication before env unlock or selected-profile side effects' -ForEach @(
@@ -274,7 +309,7 @@ Describe 'OSDCloud BootMenu runtime' {
     It 'runs deployment when there are no profiles' {
         Mock Get-OSDCloudBootMenuProfileCandidates { }
         Invoke-OSDCloudBootMenu
-        $script:commands.ToArray() | Should -Be @("Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop`r`nDeploy-OSDCloud")
+        $script:commands.ToArray() | Should -Be @('Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop', 'Deploy-OSDCloud')
     }
 
     It 'does not run startup checks or commands when the startup section is disabled' {

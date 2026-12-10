@@ -13,13 +13,18 @@ function Assert-OSDCloudBootMenuProfile {
         schemaVersion (must be 1), info, env, encryptedEnv, password, osdcloudBoot, osdcloudBootStartup,
         and osdcloudBootMenu. osdcloudBoot.buildPacks and
         osdcloudBoot.importPacks contain objects with a GUID id and an optional name that
-        reference OSDCloud BootPacks. Stored commands are not executed. Invalid content produces a
+        reference OSDCloud BootPacks. Active profiles require at least one Main command; a
+        legacy-disabled startup section or Main phase remains valid. Stored commands are not executed. Invalid content produces a
         terminating error that identifies the file. encryptedEnv maps environment names
         to OSDBS1 encrypted tokens. Validation never prompts or decrypts values.
         The optional password token gates starting the selected profile, not reading its JSON.
 
     .PARAMETER Path
         Specifies the osdcloudbootmenu.json file to validate.
+    .PARAMETER AllowIncompleteMain
+        Allows an empty or missing active Main command list while loading the
+        guided editor so its default command can repair the profile. Do not use
+        this switch when validating a profile for build or runtime use.
 
     .EXAMPLE
         PS> Assert-OSDCloudBootMenuProfile -Path 'C:\ProgramData\OSDeployCore\boot-assets\bootmenu-profiles\Deploy\osdcloudbootmenu.json'
@@ -45,7 +50,9 @@ function Assert-OSDCloudBootMenuProfile {
     param (
         [Parameter(Mandatory)]
         [System.String]
-        $Path
+        $Path,
+
+        [switch]$AllowIncompleteMain
     )
     if ((Get-Variable -Name OSDTraceLogSession -Scope Script -ValueOnly -ErrorAction Ignore) -and (Get-Command -Name Write-OSDTraceLog -ErrorAction SilentlyContinue)) {
         Write-OSDTraceLog -Component $script:OSDTraceLogSession.CommandName -Message 'Calling private function: Assert-OSDCloudBootMenuProfile' -Parameters $PSBoundParameters
@@ -273,6 +280,15 @@ function Assert-OSDCloudBootMenuProfile {
         }
         & $AssertStringArray $WinpeStartup $Name 'installModules'
         foreach ($Key in 'startup', 'main', 'shutdown') { & $AssertCommandSection $WinpeStartup $Key }
+        if (-not $AllowIncompleteMain -and $WinpeStartup.enabled -ne $false) {
+            $Main = $WinpeStartup.PSObject.Properties['main']
+            if (-not $Main) {
+                & $Fail "'osdcloudBootStartup.main.commands' must contain at least one command."
+            }
+            elseif ($Main.Value.enabled -ne $false -and @($Main.Value.commands).Count -eq 0) {
+                & $Fail "'osdcloudBootStartup.main.commands' must contain at least one command."
+            }
+        }
     }
 
 }

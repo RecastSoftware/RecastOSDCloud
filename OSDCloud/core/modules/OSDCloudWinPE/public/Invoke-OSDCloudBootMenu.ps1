@@ -16,9 +16,10 @@ function Invoke-OSDCloudBootMenu {
         Discovers only OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json on attached
         drives. Each folder name matches info.id; info.name is the display name.
         osdcloudBoot contains build-time
-        requirements and module injection settings; osdcloudBootStartup controls
-        runtime checks and startup/main/shutdown commands. Deployment can be configured
-        directly in osdcloudBootStartup.main.commands. With no profiles,
+        requirements and module injection settings;         osdcloudBootStartup controls
+        runtime checks and startup/main/shutdown commands. Active profiles require
+        at least one Main command; empty Startup and Shutdown phases are skipped.
+        Deployment can be configured directly in osdcloudBootStartup.main.commands. With no profiles,
         Deploy-OSDCloud runs after the standard startup checks.
         Legacy winpestartup.json and Invoke-WinpeStartup remain separate.
 
@@ -128,48 +129,53 @@ function Invoke-OSDCloudBootMenu {
         One or more PowerShell command lines or URLs to execute during startup in a
         single child PowerShell process. Entries beginning with 'http://' or 'https://'
         are automatically wrapped as 'Invoke-RestMethod -Uri <url> | Invoke-Expression'.
-        All entries are joined and executed together in one child process.
+        Each nonblank entry runs in order in the phase's child process. Profile
+        editor lines become separate entries; legacy multiline entries remain one block.
 
     .PARAMETER InvokeStartupCommandNoExit
-        When specified, the child PowerShell window launched for InvokeStartupCommand
-        remains open after the script completes (-NoExit).
+        When specified, the child PowerShell window remains at an interactive prompt
+        after commands complete. This pauses later phases until the window closes;
+        the original command result is retained.
 
     .PARAMETER InvokeStartupCommandEA
-        Controls error handling when the InvokeStartupCommand child process fails or exits
-        with a non-zero code. 'Continue' writes a warning and proceeds; 'Stop' throws
-        a terminating error. Default is 'Continue'.
+        Controls command failure handling. 'Continue' reports the error, runs remaining
+        commands, and proceeds to later phases. 'Stop' stops remaining commands and
+        terminates the profile before later phases. Default is 'Continue'.
 
     .PARAMETER InvokeMainCommand
         One or more PowerShell command lines or URLs to execute during the main phase
         in a single child PowerShell process. Entries beginning with 'http://' or
         'https://' are automatically wrapped as
-        'Invoke-RestMethod -Uri <url> | Invoke-Expression'. All entries are joined
-        and executed together in one child process.
+        'Invoke-RestMethod -Uri <url> | Invoke-Expression'. Each nonblank entry runs
+        in order in one child process. Profile editor lines become separate entries;
+        legacy multiline entries remain one block.
 
     .PARAMETER InvokeMainCommandNoExit
-        When specified, the child PowerShell window launched for InvokeMainCommand
-        remains open after the script completes (-NoExit).
+        When specified, the child PowerShell window remains at an interactive prompt
+        after commands complete. This pauses later phases until the window closes;
+        the original command result is retained.
 
     .PARAMETER InvokeMainCommandEA
-        Controls error handling when the InvokeMainCommand child process fails or exits
-        with a non-zero code. 'Continue' writes a warning and proceeds; 'Stop' throws
-        a terminating error. Default is 'Continue'.
+        Controls command failure handling. 'Continue' reports the error, runs remaining
+        commands, and proceeds to later phases. 'Stop' stops remaining commands and
+        terminates the profile before later phases. Default is 'Continue'.
 
     .PARAMETER InvokeShutdownCommand
         One or more PowerShell command lines or URLs to execute during the shutdown
         phase in a single child PowerShell process. Entries beginning with 'http://'
-        or 'https://' are automatically wrapped as
-        'Invoke-RestMethod -Uri <url> | Invoke-Expression'. All entries are joined
-        and executed together in one child process.
+        or         'https://' are automatically wrapped as
+        'Invoke-RestMethod -Uri <url> | Invoke-Expression'. Each nonblank entry runs
+        in order in one child process. Profile editor lines become separate entries;
+        legacy multiline entries remain one block.
 
     .PARAMETER InvokeShutdownCommandNoExit
-        When specified, the child PowerShell window launched for InvokeShutdownCommand
-        remains open after the script completes (-NoExit).
+        When specified, the child PowerShell window remains at an interactive prompt
+        after commands complete. This pauses profile completion until the window closes;
+        the original command result is retained.
 
     .PARAMETER InvokeShutdownCommandEA
-        Controls error handling when the InvokeShutdownCommand child process fails or exits
-        with a non-zero code. 'Continue' writes a warning and proceeds; 'Stop' throws
-        a terminating error. Default is 'Continue'.
+        Controls command failure handling. 'Continue' reports the error and runs remaining
+        commands. 'Stop' stops the remaining Shutdown commands. Default is 'Continue'.
 
     .PARAMETER EnvironmentPassword
         Supplies a SecureString password for the selected profile's encryptedEnv.
@@ -848,159 +854,105 @@ function Invoke-OSDCloudBootMenu {
             Invoke-WinpeStartupManager UpdateModule -Value OSDCloud
         }
 
-        if ($InvokeStartupCommand) {
-            $startupCommandList = $InvokeStartupCommand | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+        $newChildCommand = ${function:New-OSDCloudBootMenuChildCommand}
+        $runCommandPhase = {
+            param (
+                [string]$StepName,
+                [int]$StepNumber,
+                [string[]]$Commands,
+                [bool]$NoExit,
+                [string]$ErrorAction,
+                [scriptblock]$ChildCommandFactory
+            )
+            $commandList = @($Commands | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            if (-not $commandList.Count) { return }
 
-            if ($startupCommandList) {
-                $commandFailed = $null
-                try {
-                    $scriptLines = foreach ($entry in $startupCommandList) {
-                        if ($entry -match '^https?://') {
-                            $escapedUrl = $entry.Replace("'", "''")
-                            "Invoke-RestMethod -Uri '$escapedUrl' | Invoke-Expression"
-                        }
-                        else {
-                            $entry
-                        }
-                    }
-                    $invokeCommand = New-OSDCloudBootMenuChildCommand -Command ($scriptLines -join [Environment]::NewLine)
-                    $encodedCommand = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($invokeCommand))
-                    $psArgs = [System.Collections.Generic.List[string]]::new()
-                    [void]$psArgs.Add('-NoLogo')
-                    [void]$psArgs.Add('-NoProfile')
-                    [void]$psArgs.Add('-ExecutionPolicy')
-                    [void]$psArgs.Add('Bypass')
-                    if ($InvokeStartupCommandNoExit) { [void]$psArgs.Add('-NoExit') }
-                    [void]$psArgs.Add('-EncodedCommand')
-                    [void]$psArgs.Add($encodedCommand)
-                    $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $psArgs -PassThru -Wait -ErrorAction Stop
+            $statusPath = Join-Path $env:TEMP ('OSDCloudBootMenu-' + [guid]::NewGuid().ToString('N') + '.status')
+            $commandPayload = ConvertTo-Json -InputObject @($commandList) -Compress
+            $encodedPayload = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($commandPayload))
+            $escapedStatusPath = $statusPath.Replace("'", "''")
+            $phaseScript = @"
+`$ErrorActionPreference = 'Stop'
+`$commandJson = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('$encodedPayload'))
+`$phaseCommands = [string[]](ConvertFrom-Json -InputObject `$commandJson)
+`$phaseFailed = `$false
+foreach (`$phaseCommand in `$phaseCommands) {
+    try {
+        `$commandText = [string]`$phaseCommand
+        if (`$commandText -match '^https?://') {
+            `$escapedUrl = `$commandText.Replace("'", "''")
+            `$commandText = "Invoke-RestMethod -Uri '`$escapedUrl' | Invoke-Expression"
+        }
+        `$global:LASTEXITCODE = `$null
+        Invoke-Expression -Command `$commandText -ErrorAction Stop
+        if (`$null -ne `$global:LASTEXITCODE -and `$global:LASTEXITCODE -ne 0) {
+            throw "Native command exited with code `$global:LASTEXITCODE."
+        }
+    }
+    catch {
+        `$phaseFailed = `$true
+        Write-Error -ErrorRecord `$_ -ErrorAction Continue
+        if ('$ErrorAction' -eq 'Stop') { break }
+    }
+}
+[IO.File]::WriteAllText('$escapedStatusPath', [string][int]`$phaseFailed)
+"@
+            $commandFailed = $null
+            try {
+                $invokeCommand = & $ChildCommandFactory -Command $phaseScript -StatusPath $statusPath -NoExit:$NoExit
+                $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($invokeCommand))
+                $psArgs = [System.Collections.Generic.List[string]]::new()
+                [void]$psArgs.Add('-NoLogo')
+                [void]$psArgs.Add('-NoProfile')
+                [void]$psArgs.Add('-ExecutionPolicy')
+                [void]$psArgs.Add('Bypass')
+                if ($NoExit) { [void]$psArgs.Add('-NoExit') }
+                [void]$psArgs.Add('-EncodedCommand')
+                [void]$psArgs.Add($encodedCommand)
+                $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $psArgs -PassThru -Wait -ErrorAction Stop
 
-                    if ($process.ExitCode -ne 0) {
-                        $commandFailed = "Step 11: InvokeStartupCommand session exited with code $($process.ExitCode)."
+                if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
+                    $phaseStatus = [IO.File]::ReadAllText($statusPath)
+                    if ($phaseStatus -ne '0') {
+                        $commandFailed = "Step ${StepNumber}: $StepName reported one or more failed commands."
                     }
                 }
-                catch {
-                    $commandFailed = "Step 11: Failed InvokeStartupCommand session. $_"
-                }
-
-                if ($commandFailed) {
-                    if ($InvokeStartupCommandEA -eq 'Stop') {
-                        $errorRecord = [System.Management.Automation.ErrorRecord]::new(
-                            [System.Exception]::new($commandFailed),
-                            'InvokeStartupCommandFailed',
-                            [System.Management.Automation.ErrorCategory]::InvalidOperation,
-                            $startupCommandList
-                        )
-                        $PSCmdlet.ThrowTerminatingError($errorRecord)
-                    }
-                    else {
-                        Write-Warning "$commandFailed Continuing."
-                    }
+                elseif ($process.ExitCode -ne 0) {
+                    $commandFailed = "Step ${StepNumber}: $StepName child session exited with code $($process.ExitCode)."
                 }
             }
-        }
-
-        if ($InvokeMainCommand) {
-            $mainCommandList = $InvokeMainCommand | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-
-            if ($mainCommandList) {
-                $commandFailed = $null
-                try {
-                    $scriptLines = foreach ($entry in $mainCommandList) {
-                        if ($entry -match '^https?://') {
-                            $escapedUrl = $entry.Replace("'", "''")
-                            "Invoke-RestMethod -Uri '$escapedUrl' | Invoke-Expression"
-                        }
-                        else {
-                            $entry
-                        }
-                    }
-                    $invokeCommand = New-OSDCloudBootMenuChildCommand -Command ($scriptLines -join [Environment]::NewLine)
-                    $encodedCommand = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($invokeCommand))
-                    $psArgs = [System.Collections.Generic.List[string]]::new()
-                    [void]$psArgs.Add('-NoLogo')
-                    [void]$psArgs.Add('-NoProfile')
-                    [void]$psArgs.Add('-ExecutionPolicy')
-                    [void]$psArgs.Add('Bypass')
-                    if ($InvokeMainCommandNoExit) { [void]$psArgs.Add('-NoExit') }
-                    [void]$psArgs.Add('-EncodedCommand')
-                    [void]$psArgs.Add($encodedCommand)
-                    $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $psArgs -PassThru -Wait -ErrorAction Stop
-
-                    if ($process.ExitCode -ne 0) {
-                        $commandFailed = "Step 15: InvokeMainCommand session exited with code $($process.ExitCode)."
-                    }
-                }
-                catch {
-                    $commandFailed = "Step 15: Failed InvokeMainCommand session. $_"
-                }
-
-                if ($commandFailed) {
-                    if ($InvokeMainCommandEA -eq 'Stop') {
-                        $errorRecord = [System.Management.Automation.ErrorRecord]::new(
-                            [System.Exception]::new($commandFailed),
-                            'InvokeMainCommandFailed',
-                            [System.Management.Automation.ErrorCategory]::InvalidOperation,
-                            $mainCommandList
-                        )
-                        $PSCmdlet.ThrowTerminatingError($errorRecord)
-                    }
-                    else {
-                        Write-Warning "$commandFailed Continuing."
-                    }
+            catch {
+                $commandFailed = "Step ${StepNumber}: Failed $StepName child session. $_"
+            }
+            finally {
+                if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
+                    Remove-Item -LiteralPath $statusPath -Force -ErrorAction Stop
                 }
             }
+            return $commandFailed
         }
 
-        if ($InvokeShutdownCommand) {
-            $shutdownCommandList = $InvokeShutdownCommand | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-
-            if ($shutdownCommandList) {
-                $commandFailed = $null
-                try {
-                    $scriptLines = foreach ($entry in $shutdownCommandList) {
-                        if ($entry -match '^https?://') {
-                            $escapedUrl = $entry.Replace("'", "''")
-                            "Invoke-RestMethod -Uri '$escapedUrl' | Invoke-Expression"
-                        }
-                        else {
-                            $entry
-                        }
-                    }
-                    $invokeCommand = New-OSDCloudBootMenuChildCommand -Command ($scriptLines -join [Environment]::NewLine)
-                    $encodedCommand = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($invokeCommand))
-                    $psArgs = [System.Collections.Generic.List[string]]::new()
-                    [void]$psArgs.Add('-NoLogo')
-                    [void]$psArgs.Add('-NoProfile')
-                    [void]$psArgs.Add('-ExecutionPolicy')
-                    [void]$psArgs.Add('Bypass')
-                    if ($InvokeShutdownCommandNoExit) { [void]$psArgs.Add('-NoExit') }
-                    [void]$psArgs.Add('-EncodedCommand')
-                    [void]$psArgs.Add($encodedCommand)
-                    $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $psArgs -PassThru -Wait -ErrorAction Stop
-
-                    if ($process.ExitCode -ne 0) {
-                        $commandFailed = "Step 20: InvokeShutdownCommand session exited with code $($process.ExitCode)."
-                    }
+        foreach ($phase in @(
+            @{ Name = 'InvokeStartupCommand'; Number = 11; Commands = $InvokeStartupCommand; NoExit = [bool]$InvokeStartupCommandNoExit; ErrorAction = $InvokeStartupCommandEA },
+            @{ Name = 'InvokeMainCommand'; Number = 15; Commands = $InvokeMainCommand; NoExit = [bool]$InvokeMainCommandNoExit; ErrorAction = $InvokeMainCommandEA },
+            @{ Name = 'InvokeShutdownCommand'; Number = 20; Commands = $InvokeShutdownCommand; NoExit = [bool]$InvokeShutdownCommandNoExit; ErrorAction = $InvokeShutdownCommandEA }
+        )) {
+            $commandList = @($phase.Commands | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            if (-not $commandList.Count) { continue }
+            $commandFailed = & $runCommandPhase -StepName $phase.Name -StepNumber $phase.Number `
+                -Commands $commandList -NoExit $phase.NoExit -ErrorAction $phase.ErrorAction `
+                -ChildCommandFactory $newChildCommand
+            if ($commandFailed) {
+                if ($phase.ErrorAction -eq 'Stop') {
+                    $errorRecord = [System.Management.Automation.ErrorRecord]::new(
+                        [System.Exception]::new($commandFailed),
+                        "$($phase.Name)Failed",
+                        [System.Management.Automation.ErrorCategory]::InvalidOperation,
+                        $commandList
+                    )
+                    $PSCmdlet.ThrowTerminatingError($errorRecord)
                 }
-                catch {
-                    $commandFailed = "Step 20: Failed InvokeShutdownCommand session. $_"
-                }
-
-                if ($commandFailed) {
-                    if ($InvokeShutdownCommandEA -eq 'Stop') {
-                        $errorRecord = [System.Management.Automation.ErrorRecord]::new(
-                            [System.Exception]::new($commandFailed),
-                            'InvokeShutdownCommandFailed',
-                            [System.Management.Automation.ErrorCategory]::InvalidOperation,
-                            $shutdownCommandList
-                        )
-                        $PSCmdlet.ThrowTerminatingError($errorRecord)
-                    }
-                    else {
-                        Write-Warning "$commandFailed Continuing."
-                    }
-                }
+                Write-Warning "$commandFailed Continuing."
             }
         }
         if (-not $skipExecution) {

@@ -24,13 +24,11 @@
     "updateOSDCloud": true,
     "installModules": [],
     "startup": {
-      "enabled": false,
       "commands": [],
       "noExit": false,
       "errorAction": "Continue"
     },
     "main": {
-      "enabled": true,
       "commands": [
         "Deploy-OSDCloud"
       ],
@@ -38,7 +36,6 @@
       "errorAction": "Continue"
     },
     "shutdown": {
-      "enabled": false,
       "commands": [],
       "noExit": false,
       "errorAction": "Continue"
