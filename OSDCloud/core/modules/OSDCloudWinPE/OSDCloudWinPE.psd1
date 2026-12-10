@@ -35,6 +35,7 @@
         'private\Get-OSDCloudBootMenuProfileCandidates.ps1'
         'private\Get-OSDCoreLicense.ps1'
         'private\Import-WinpeStartupAssets.ps1'
+        'private\Import-WinpeStartupWifiProfiles.ps1'
         'private\Initialize-WinpeStartupDrivers.ps1'
         'private\Initialize-WinpeStartupEnvironment.ps1'
         'private\Initialize-WinpeStartupFiles.ps1'

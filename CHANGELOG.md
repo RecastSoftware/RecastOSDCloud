@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- OSDCloudWinPE imports Wi-Fi profiles staged by OSDCloud Boot. When the startup Wi-Fi step finds no connection, `Import-WinpeStartupWifiProfiles` adds every `X:\WinpeStartup\core\<name>\wifi-profiles\*.xml` (in `order.json` order) with `netsh wlan add profile`, connects to the automatic profiles in order until the internet is reachable, and otherwise opens the Wi-Fi selector as before. Profiles are also added when already connected. Requires a Recast license.
 - Microsoft Connected Cache support. When `OSDCLOUD_DOCACHEHOST` (`host` or `host:port`) is set in WinPE, the Windows image is downloaded from the cache as `http://<cache><path>?cacheHostOrigin=<original host>`. The download resumes from the original Microsoft host when the cache makes no progress, and the catalog hash is verified. Without the variable, downloads are unchanged.
 - New `step-update-connectedcachepolicy` step in every workflow task. It sets a temporary Delivery Optimization `DOCacheHost` policy in the applied Windows image (cache on port 80 only). `SetupComplete.cmd` removes it; a scheduled task registered from the `specialize` pass also removes it after MDM enrollment, after Windows Setup finishes or after 12 hours. The step adds a `RunSynchronous` command to `Windows\Panther\Unattend.xml`.
 

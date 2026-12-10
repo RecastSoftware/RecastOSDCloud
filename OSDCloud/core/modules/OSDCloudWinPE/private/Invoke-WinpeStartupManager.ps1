@@ -45,6 +45,9 @@
     Invoke-WinpeStartupManager -Id WiFi
 
     Starts Wi-Fi connection workflow when network connectivity is not detected.
+    Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wifi-profiles) are
+    added first, and profiles set to connect automatically are tried before the
+    Wi-Fi selector opens.
 
 .EXAMPLE
     Invoke-WinpeStartupManager -Id UpdateModule -Value OSDCloud
@@ -140,7 +143,12 @@ function Invoke-WinpeStartupManager {
                 $isConnected = Test-OSDCloudInternetConnection
             }
             if ($isConnected) {
+                # Add the Wi-Fi profiles from the boot image so they are available later, without connecting
+                $null = Import-WinpeStartupWifiProfiles
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: Network connected. Wi-Fi not started."
+            }
+            elseif ((Import-WinpeStartupWifiProfiles -Connect).Connected) {
+                Write-Host "[$(Get-Date -format s)] Wi-Fi: Connected with a Wi-Fi profile from the boot image. Wi-Fi selector not started."
             }
             else {
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: No network connection. Starting Wi-Fi."

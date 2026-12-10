@@ -1,0 +1,180 @@
+#requires -Version 5.1
+
+function Import-WinpeStartupWifiProfiles {
+    <#
+    .SYNOPSIS
+        Adds WLAN profiles that OSDCloud Boot placed in the boot image and connects with them.
+
+    .DESCRIPTION
+        Finds wifi-profiles folders in the immediate subfolders of the WinpeStartup
+        Core folder (X:\WinpeStartup\core\*\wifi-profiles), such as the one OSDCloud
+        Boot writes to core\osdcloudboot\wifi-profiles. Each folder may contain
+        order.json ({ "schemaVersion": 1, "profiles": [ "<file>.xml" ] }) with the
+        connection preference order. Files that order.json does not list follow in
+        name order.
+
+        Starts the WLAN AutoConfig service (WlanSvc) and adds each profile for all
+        users with netsh wlan add profile. With -Connect, tries each added profile
+        whose connectionMode is auto, in order, with netsh wlan connect, and waits
+        up to -TimeoutSeconds for an internet connection before trying the next one.
+
+        Profile XML is read with DTD processing prohibited. Keys and netsh output
+        are never written to the console or log. Failures warn and continue.
+        Requires a valid Recast license (Test-WinpeStartupAssetLicense). Without
+        one, nothing is imported and no message is shown.
+
+    .PARAMETER Path
+        WinpeStartup Core folder. Defaults to <SystemDrive>\WinpeStartup\core.
+
+    .PARAMETER Connect
+        Connect with the first profile set to connect automatically that reaches the internet.
+
+    .PARAMETER TimeoutSeconds
+        Seconds to wait for an internet connection after each connection attempt.
+
+    .EXAMPLE
+        PS> Import-WinpeStartupWifiProfiles -Connect
+
+        Adds the Wi-Fi profiles in the boot image and connects with the first one that works.
+
+    .INPUTS
+        None. This function does not accept pipeline input.
+
+    .OUTPUTS
+        System.Management.Automation.PSCustomObject. Imported (profile names) and
+        Connected (the profile name that connected, or an empty string).
+
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-14
+        Module:  OSDCloudWinPE
+        Requires WinPE with the wireless components (WinRE based), netsh.exe and WlanSvc.
+
+    .LINK
+        https://learn.microsoft.com/en-us/windows/win32/nativewifi/wireless-profile-samples
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param (
+        [Parameter()]
+        [string]$Path = (Join-Path -Path $env:SystemDrive -ChildPath 'WinpeStartup\core'),
+
+        [Parameter()]
+        [switch]$Connect,
+
+        [Parameter()]
+        [ValidateRange(1, 300)]
+        [int]$TimeoutSeconds = 20
+    )
+
+    $result = [pscustomobject]@{ Imported = @(); Connected = '' }
+    if (-not (Test-WinpeStartupAssetLicense)) {
+        return $result
+    }
+
+    $profileFiles = @(
+        try {
+            if (Test-Path -LiteralPath $Path -PathType Container -ErrorAction Stop) {
+                foreach ($coreFolder in @(Get-ChildItem -LiteralPath $Path -Directory -Force -ErrorAction Stop | Sort-Object FullName)) {
+                    $folder = Join-Path -Path $coreFolder.FullName -ChildPath 'wifi-profiles'
+                    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+                    $files = @(Get-ChildItem -LiteralPath $folder -File -Filter '*.xml' -Force -ErrorAction Stop | Where-Object { $_.Name -like '*.xml' } | Sort-Object Name)
+                    $order = @()
+                    $orderPath = Join-Path -Path $folder -ChildPath 'order.json'
+                    if (Test-Path -LiteralPath $orderPath -PathType Leaf) {
+                        try { $order = @((Get-Content -LiteralPath $orderPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).profiles | Where-Object { $_ }) }
+                        catch { Write-Warning "Import-WinpeStartupWifiProfiles: '$orderPath' is not valid. Profiles are added in name order." }
+                    }
+                    foreach ($name in $order) {
+                        $files | Where-Object { $_.Name -eq [string]$name }
+                    }
+                    $files | Where-Object { $order -notcontains $_.Name }
+                }
+            }
+        }
+        catch {
+            Write-Warning "Import-WinpeStartupWifiProfiles: Failed to discover Wi-Fi profiles in '$Path'."
+        }
+    )
+    if (-not $profileFiles.Count) {
+        return $result
+    }
+
+    try {
+        $service = Get-Service -Name 'WlanSvc' -ErrorAction Stop
+        if ($service.Status -ne [System.ServiceProcess.ServiceControllerStatus]::Running) {
+            Start-Service -Name 'WlanSvc' -ErrorAction Stop
+            $service.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, [TimeSpan]::FromSeconds(30))
+        }
+    }
+    catch {
+        Write-Warning "Import-WinpeStartupWifiProfiles: The WLAN AutoConfig service (WlanSvc) did not start. Wi-Fi profiles were not added: $($_.Exception.Message)"
+        return $result
+    }
+
+    $imported = [System.Collections.Generic.List[object]]::new()
+    $allSucceeded = $true
+    foreach ($file in $profileFiles) {
+        $profileName = ''
+        $connectionMode = 'auto'
+        try {
+            $settings = [System.Xml.XmlReaderSettings]::new()
+            $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+            $settings.XmlResolver = $null
+            $reader = [System.Xml.XmlReader]::Create($file.FullName, $settings)
+            try {
+                $document = [System.Xml.XmlDocument]::new()
+                $document.Load($reader)
+            }
+            finally { $reader.Dispose() }
+            $manager = [System.Xml.XmlNamespaceManager]::new($document.NameTable)
+            $manager.AddNamespace('w', 'http://www.microsoft.com/networking/WLAN/profile/v1')
+            $nameNode = $document.SelectSingleNode('/w:WLANProfile/w:name', $manager)
+            $modeNode = $document.SelectSingleNode('/w:WLANProfile/w:connectionMode', $manager)
+            if ($nameNode) { $profileName = $nameNode.InnerText.Trim() }
+            if ($modeNode) { $connectionMode = $modeNode.InnerText.Trim() }
+            if (-not $profileName) { throw 'The file is not a WLAN profile.' }
+        }
+        catch {
+            $allSucceeded = $false
+            Write-Warning "Import-WinpeStartupWifiProfiles: '$($file.FullName)' is not a valid WLAN profile."
+            continue
+        }
+
+        $null = netsh wlan add profile filename="$($file.FullName)" user=all 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $allSucceeded = $false
+            Write-Warning "Import-WinpeStartupWifiProfiles: netsh could not add Wi-Fi profile '$profileName' (exit code $LASTEXITCODE)."
+            continue
+        }
+        $imported.Add([pscustomobject]@{ Name = $profileName; ConnectionMode = $connectionMode })
+    }
+    $result.Imported = @($imported | ForEach-Object { $_.Name })
+    $status = if ($allSucceeded) { 'PASS' } else { 'FAIL' }
+    Write-Host "[$(Get-Date -format s)] [$status] Initialize Wi-Fi profiles ($($imported.Count) of $($profileFiles.Count))"
+
+    if (-not $Connect) {
+        return $result
+    }
+    foreach ($wifiProfile in @($imported | Where-Object { $_.ConnectionMode -ne 'manual' })) {
+        Write-Host "[$(Get-Date -format s)] Wi-Fi: Connecting with profile $($wifiProfile.Name)"
+        $null = netsh wlan connect name="$($wifiProfile.Name)" 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Import-WinpeStartupWifiProfiles: netsh could not connect with Wi-Fi profile '$($wifiProfile.Name)' (exit code $LASTEXITCODE)."
+            continue
+        }
+        $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
+        do {
+            Start-Sleep -Seconds 2
+            if (Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt') {
+                $result.Connected = $wifiProfile.Name
+                Write-Host "[$(Get-Date -format s)] Wi-Fi: Connected with profile $($wifiProfile.Name)"
+                return $result
+            }
+        } while ([datetime]::UtcNow -lt $deadline)
+        Write-Warning "Import-WinpeStartupWifiProfiles: No internet connection with Wi-Fi profile '$($wifiProfile.Name)' after $TimeoutSeconds seconds."
+    }
+    $result
+}
