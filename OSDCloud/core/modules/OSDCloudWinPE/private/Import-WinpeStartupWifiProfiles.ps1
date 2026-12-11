@@ -17,6 +17,8 @@ function Import-WinpeStartupWifiProfiles {
         users with netsh wlan add profile. With -Connect, tries each added profile
         whose connectionMode is auto, in order, with netsh wlan connect, and waits
         up to -TimeoutSeconds for an internet connection before trying the next one.
+        The console shows how long it waits. Pressing Esc cancels the wait and
+        skips the remaining profiles.
 
         Profile XML is read with DTD processing prohibited. Keys and netsh output
         are never written to the console or log. Failures warn and continue.
@@ -41,8 +43,9 @@ function Import-WinpeStartupWifiProfiles {
         None. This function does not accept pipeline input.
 
     .OUTPUTS
-        System.Management.Automation.PSCustomObject. Imported (profile names) and
-        Connected (the profile name that connected, or an empty string).
+        System.Management.Automation.PSCustomObject. Found (number of profile files),
+        Imported (profile names), Connected (the profile name that connected, or an
+        empty string), and Cancelled (Esc was pressed while waiting).
 
     .NOTES
         Author:  David Segura
@@ -66,10 +69,10 @@ function Import-WinpeStartupWifiProfiles {
 
         [Parameter()]
         [ValidateRange(1, 300)]
-        [int]$TimeoutSeconds = 20
+        [int]$TimeoutSeconds = 30
     )
 
-    $result = [pscustomobject]@{ Imported = @(); Connected = '' }
+    $result = [pscustomobject]@{ Found = 0; Imported = @(); Connected = ''; Cancelled = $false }
     if (-not (Test-WinpeStartupAssetLicense)) {
         return $result
     }
@@ -98,6 +101,7 @@ function Import-WinpeStartupWifiProfiles {
             Write-Warning "Import-WinpeStartupWifiProfiles: Failed to discover Wi-Fi profiles in '$Path'."
         }
     )
+    $result.Found = $profileFiles.Count
     if (-not $profileFiles.Count) {
         return $result
     }
@@ -160,6 +164,7 @@ function Import-WinpeStartupWifiProfiles {
     }
     foreach ($wifiProfile in @($imported | Where-Object { $_.ConnectionMode -ne 'manual' })) {
         Write-Host "[$(Get-Date -format s)] Wi-Fi: Connecting with profile $($wifiProfile.Name)"
+        Write-Host "[$(Get-Date -format s)] Wi-Fi: Waiting up to $TimeoutSeconds seconds (press Esc to cancel)"
         $null = netsh wlan connect name="$($wifiProfile.Name)" 2>&1
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "Import-WinpeStartupWifiProfiles: netsh could not connect with Wi-Fi profile '$($wifiProfile.Name)' (exit code $LASTEXITCODE)."
@@ -167,7 +172,14 @@ function Import-WinpeStartupWifiProfiles {
         }
         $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
         do {
-            Start-Sleep -Seconds 2
+            for ($tick = 0; $tick -lt 8; $tick++) {
+                Start-Sleep -Milliseconds 250
+                if (Test-WinpeStartupEscapeKey) {
+                    $result.Cancelled = $true
+                    Write-Host "[$(Get-Date -format s)] Wi-Fi: Connection wait cancelled"
+                    return $result
+                }
+            }
             if (Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt') {
                 $result.Connected = $wifiProfile.Name
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: Connected with profile $($wifiProfile.Name)"
@@ -177,4 +189,32 @@ function Import-WinpeStartupWifiProfiles {
         Write-Warning "Import-WinpeStartupWifiProfiles: No internet connection with Wi-Fi profile '$($wifiProfile.Name)' after $TimeoutSeconds seconds."
     }
     $result
+}
+
+function Test-WinpeStartupEscapeKey {
+    <#
+    .SYNOPSIS
+        Returns $true when Esc was pressed in the console.
+
+    .DESCRIPTION
+        Reads pending console keys without echoing them. Returns $false when there
+        is no interactive console, for example when input is redirected.
+
+    .OUTPUTS
+        System.Boolean
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param ()
+
+    $escapePressed = $false
+    try {
+        while ([Console]::KeyAvailable) {
+            if ([Console]::ReadKey($true).Key -eq [ConsoleKey]::Escape) { $escapePressed = $true }
+        }
+    }
+    catch {
+        Write-Verbose 'Test-WinpeStartupEscapeKey: Console input is not available.'
+    }
+    $escapePressed
 }

@@ -44,10 +44,10 @@
 .EXAMPLE
     Invoke-WinpeStartupManager -Id WiFi
 
-    Starts Wi-Fi connection workflow when network connectivity is not detected.
-    Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wifi-profiles) are
-    added first, and profiles set to connect automatically are tried before the
-    Wi-Fi selector opens.
+    Opens the console Wi-Fi selector when Wi-Fi is available and no network
+    connection is detected. Invoke-OSDCloudBootMenu uses it with -CLI or when
+    the BootMenu window cannot be shown. Wi-Fi profiles in the boot image are
+    tried earlier, during Initialize network (Initialize-WinpeStartupWifi).
 
 .EXAMPLE
     Invoke-WinpeStartupManager -Id UpdateModule -Value OSDCloud
@@ -112,43 +112,12 @@ function Invoke-WinpeStartupManager {
         }
         'WiFi' {
             # Nothing for Wi-Fi to do without the wireless components or wireless hardware (e.g. a virtual machine)
-            $missingWifiDlls = @('dmcmnutils.dll', 'mdmpostprocessevaluator.dll', 'mdmregistration.dll', 'raschap.dll', 'raschapext.dll', 'rastls.dll', 'rastlsext.dll') |
-                Where-Object { -not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$_")) }
-            if ($missingWifiDlls) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. Wireless components are not in this WinPE: $($missingWifiDlls -join ', ')"
+            if (-not (Test-WinpeStartupWifiAvailable -ShowReason)) {
                 return
             }
-            $wifiAdapters = @()
-            $wifiQueried = $true
-            try {
-                $wifiAdapters = @(Get-CimInstance -ClassName Win32_NetworkAdapter -ErrorAction Stop | Where-Object { $_.PhysicalAdapter -and $_.Name -match 'Wireless|Wi-?Fi|WLAN|802\.11' })
-            }
-            catch { $wifiQueried = $false }  # Hardware could not be queried; do not block Wi-Fi
-            if ($wifiQueried -and $wifiAdapters.Count -eq 0) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. No wireless network adapter was found."
-                return
-            }
-
-            # Wait a few seconds for the network stack to initialize before checking for connectivity
-            Start-Sleep -Seconds 2
-
-            # Primary check: raw TCP socket to 1.1.1.1:80 — Test-NetConnection is not available in WinPE
-            $isConnected = try { $tcp = [System.Net.Sockets.TcpClient]::new('1.1.1.1', 80); $tcp.Close(); $true } catch { $false }
-            # Secondary check: Microsoft NCSI endpoint — plain HTTP, no TLS, what Windows uses natively
-            if (-not $isConnected) {
-                $isConnected = Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt'
-            }
-            # Final check: generic HTTP via Test-OSDCloudInternetConnection
-            if (-not $isConnected) {
-                $isConnected = Test-OSDCloudInternetConnection
-            }
-            if ($isConnected) {
-                # Add the Wi-Fi profiles from the boot image so they are available later, without connecting
-                $null = Import-WinpeStartupWifiProfiles
+            # Wi-Fi profiles in the boot image were already tried by Initialize-WinpeStartupWifi
+            if (Test-WinpeStartupNetworkConnected) {
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: Network connected. Wi-Fi not started."
-            }
-            elseif ((Import-WinpeStartupWifiProfiles -Connect).Connected) {
-                Write-Host "[$(Get-Date -format s)] Wi-Fi: Connected with a Wi-Fi profile from the boot image. Wi-Fi selector not started."
             }
             else {
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: No network connection. Starting Wi-Fi."
@@ -163,16 +132,7 @@ function Invoke-WinpeStartupManager {
             # Value must be specified for this function to work
             if ($Value) {
                 # Make sure we are online before attempting to update
-                # Primary check: raw TCP socket to 1.1.1.1:80 — Test-NetConnection is not available in WinPE
-                $isConnected = try { $tcp = [System.Net.Sockets.TcpClient]::new('1.1.1.1', 80); $tcp.Close(); $true } catch { $false }
-                # Secondary check: Microsoft NCSI endpoint — plain HTTP, no TLS, what Windows uses natively
-                if (-not $isConnected) {
-                    $isConnected = Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt'
-                }
-                # Final check: generic HTTP via Test-OSDCloudInternetConnection
-                if (-not $isConnected) {
-                    $isConnected = Test-OSDCloudInternetConnection
-                }
+                $isConnected = Test-WinpeStartupNetworkConnected
                 if (-not $isConnected) {
                     Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UpdateModule: No internet connection"
                     return

@@ -8,8 +8,9 @@ function ConvertFrom-OSDCloudBootMenuProfile {
     .DESCRIPTION
         Reads an osdcloudbootmenu.json file and returns the flat settings consumed by
         Invoke-OSDCloudBootMenu in the boot image. Settings that are omitted stay omitted
-        so runtime defaults apply. Positive menu settings such as wifi map
-        to the Skip* settings. A disabled osdcloudBootStartup section skips the
+        so runtime defaults apply. Positive menu settings such as ipConfig map
+        to the Skip* settings. The legacy wifi setting is ignored: Wi-Fi profiles in
+        the boot image connect before the BootMenu opens. A disabled osdcloudBootStartup section skips the
         startup checks and command stages, but retains
         environment variables. A disabled startup, main, or shutdown command section
         returns an empty command list.
@@ -86,7 +87,6 @@ function ConvertFrom-OSDCloudBootMenuProfile {
     if ($StartupEnabled) {
         $Inverted = [ordered]@{
             onScreenKeyboard = 'SkipOnScreenKeyboard'
-            wifi             = 'SkipWiFi'
             ipConfig         = 'SkipIPConfig'
             updateOSDCloud   = 'SkipUpdateOSDCloud'
         }
@@ -110,7 +110,7 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         }
     }
     elseif ($Startup) {
-        foreach ($Key in 'SkipOnScreenKeyboard', 'SkipWiFi', 'SkipIPConfig', 'SkipUpdateOSDCloud') {
+        foreach ($Key in 'SkipOnScreenKeyboard', 'SkipIPConfig', 'SkipUpdateOSDCloud') {
             $Result["Invoke-OSDCloudBootMenu:$Key"] = $true
         }
         foreach ($Key in 'ShowPnpDevices', 'ShowPnpErrors') { $Result["Invoke-OSDCloudBootMenu:$Key"] = $false }

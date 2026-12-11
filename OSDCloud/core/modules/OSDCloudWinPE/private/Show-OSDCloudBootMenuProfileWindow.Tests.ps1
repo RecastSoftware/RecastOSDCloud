@@ -1,16 +1,37 @@
 BeforeAll {
     Add-Type -AssemblyName PresentationFramework
     . "$PSScriptRoot\Show-OSDCloudBootMenuProfileWindow.ps1"
+    function Get-WinpeStartupWifiNetwork {
+        [pscustomobject]@{ SSID = 'Nearby network'; Authentication = 'Open'; Encryption = 'None'; Signal = 99 }
+        [pscustomobject]@{ SSID = 'Synthetic network'; Authentication = 'Open'; Encryption = 'None'; Signal = 76 }
+    }
+    function Get-WinpeStartupWifiConnection {
+        [pscustomobject]@{
+            InterfaceNames = @('Synthetic Wi-Fi')
+            ConnectedSSIDs = @('Synthetic network')
+            ConnectionInformation = 'SSID: Synthetic network; State: connected; Signal: 99%'
+            IPInformation = 'IPv4: 192.0.2.10; Gateway: 192.0.2.1; DNS: 192.0.2.53'
+        }
+    }
+    function Disconnect-WinpeStartupWifiNetwork { throw 'Preview must not disconnect an adapter' }
     function Invoke-ProfileWindowTest {
-        param ([scriptblock]$Action, [switch]$TestMode)
-        $state = @{ Error = $null }
+        param ([scriptblock]$Action, [switch]$TestMode, [switch]$WifiAvailable, [switch]$Disconnect)
+        $state = @{ Error = $null; DisconnectStarted = $false }
+        $deadline = [datetime]::UtcNow.AddSeconds(10)
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [TimeSpan]::FromMilliseconds(100)
         $tick = {
-            $timer.Stop()
             $window = @([System.Windows.PresentationSource]::CurrentSources |
                 ForEach-Object { $_.RootVisual } |
-                Where-Object { $_ -is [System.Windows.Window] -and $_.Title -like 'Recast Software - OSDCloud BootMenu*' })[0]
+                Where-Object { $_ -is [System.Windows.Window] -and $_.Title -like 'OSDCloud BootMenu*' })[0]
+            if ($WifiAvailable -and -not $window.FindName('WifiRefreshButton').IsEnabled -and [datetime]::UtcNow -lt $deadline) { return }
+            if ($Disconnect -and -not $state.DisconnectStarted) {
+                $state.DisconnectStarted = $true
+                $window.FindName('WifiDisconnectButton').RaiseEvent(
+                    [System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+                return
+            }
+            $timer.Stop()
             try { & $Action $window }
             catch { $state.Error = $_ }
             finally {
@@ -24,7 +45,7 @@ BeforeAll {
         $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudbootmenu.json'; AssetPath = $null }
         try {
             $timer.Start()
-            $result = Show-OSDCloudBootMenuProfileWindow -Profiles @($candidate) -TestMode:$TestMode
+            $result = Show-OSDCloudBootMenuProfileWindow -Profiles @($candidate) -TestMode:$TestMode -WifiAvailable:$WifiAvailable
             if ($state.Error) { throw $state.Error }
             $result
         }
@@ -36,9 +57,18 @@ BeforeAll {
 }
 
 Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
+    BeforeEach {
+        Mock Set-OSDCloudBootMenuConsoleWindowState {}
+    }
+
     It 'blocks closing and Escape until Start selects a profile' {
         $result = Invoke-ProfileWindowTest -Action {
             param ($window)
+            $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud BootMenu'
+            [System.Windows.Automation.AutomationProperties]::GetName($window.FindName('WindowHeading')) | Should -Be 'OSDCloud BootMenu'
+            $window.Title | Should -BeLike 'OSDCloud BootMenu *'
+            Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Minimized' }
+            Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 0 -Exactly -ParameterFilter { $State -eq 'Restored' }
             $window.FindName('CancelButton') | Should -BeNullOrEmpty
             $window.FindName('TitleBarClose').Visibility | Should -Be 'Collapsed'
             $window.Close()
@@ -55,6 +85,35 @@ Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::Curren
             $window.IsVisible | Should -BeFalse
         }
         $result.Profile | Should -Be 'Synthetic profile'
+        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
+    }
+
+    It 'restores the console if opening the window fails' {
+        Mock Set-OSDCloudBootMenuConsoleWindowState {
+            if ($State -eq 'Minimized') { throw 'Synthetic window preparation failure' }
+        }
+        $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudbootmenu.json' }
+        { Show-OSDCloudBootMenuProfileWindow -Profiles @($candidate) } | Should -Throw '*Synthetic window preparation failure*'
+        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
+    }
+
+    It 'hides Wi-Fi unless it is available' {
+        Invoke-ProfileWindowTest -TestMode -Action {
+            param ($window)
+            $window.FindName('WifiNavigationItem').Visibility | Should -Be 'Collapsed'
+            $window.FindName('WifiPage').Visibility | Should -Be 'Collapsed'
+        } | Out-Null
+    }
+
+    It 'opens on the Wi-Fi page when Wi-Fi is available and the device is offline' {
+        Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
+            param ($window)
+            $window.FindName('WifiNavigationItem').Visibility | Should -Be 'Visible'
+            $window.FindName('WifiNavigationItem').IsSelected | Should -BeTrue
+            $window.FindName('WifiPage').Visibility | Should -Be 'Visible'
+            $window.FindName('StartButton').IsDefault | Should -BeFalse
+            $window.FindName('WifiConnectButton').IsDefault | Should -BeTrue
+        } | Out-Null
     }
 
     It 'still allows the inert test preview to close without selecting a profile' {
@@ -64,5 +123,96 @@ Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::Curren
             $window.Close()
             $window.IsVisible | Should -BeFalse
         } | Should -BeNullOrEmpty
+        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 0 -Exactly
+    }
+
+    It 'shows connection and IP details and returns to the networks list' {
+        Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
+            param ($window)
+            $connectionStatus = $window.FindName('WifiConnectionStatusText')
+            $window.FindName('WifiNetworkList').SelectedItem.Tag.SSID | Should -Be 'Nearby network'
+            $connectionStatus.IsVisible | Should -BeTrue
+            $connectionStatus.Text | Should -Be 'Connected to: Synthetic network'
+            $details = $window.FindName('WifiDetailsText')
+            $button = $window.FindName('WifiDetailsButton')
+            $button.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+
+            $details.Visibility | Should -Be 'Visible'
+            $details.IsReadOnly | Should -BeTrue
+            $details.Text | Should -BeLike '*SSID: Synthetic network*Signal: 99%*IPv4: 192.0.2.10*Gateway: 192.0.2.1*DNS: 192.0.2.53*'
+            $window.FindName('WifiNetworkList').Visibility | Should -Be 'Collapsed'
+            $window.FindName('WifiConnectButton').IsEnabled | Should -BeFalse
+            $connectionStatus.IsVisible | Should -BeTrue
+            $button.Content | Should -Be 'Networks'
+
+            $button.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+            $details.Visibility | Should -Be 'Collapsed'
+            $window.FindName('WifiNetworkList').Visibility | Should -Be 'Visible'
+            $window.FindName('WifiConnectButton').IsEnabled | Should -BeTrue
+        } | Out-Null
+    }
+
+    It 'keeps the connected SSID visible if the network scan fails' {
+        function Get-WinpeStartupWifiNetwork { throw 'Synthetic scan failure' }
+        Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
+            param ($window)
+            $window.FindName('WifiConnectionStatusText').Text | Should -Be 'Connected to: Synthetic network'
+            $window.FindName('WifiStatusText').Text | Should -BeLike '*Synthetic scan failure*'
+        } | Out-Null
+    }
+
+    It 'reports disconnect in test mode without disconnecting the adapter' {
+        Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
+            param ($window)
+            $disconnect = $window.FindName('WifiDisconnectButton')
+            $disconnect.IsEnabled | Should -BeTrue
+            $disconnect.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+            $window.FindName('WifiStatusText').Text | Should -BeLike 'Test mode: would disconnect Wi-Fi (Synthetic Wi-Fi).*'
+            $disconnect.IsEnabled | Should -BeTrue
+        } | Out-Null
+    }
+
+    It 'keeps details scrollable and actions reachable at the minimum window size' {
+        Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
+            param ($window)
+            $window.Width = 480
+            $window.Height = 360
+            $window.UpdateLayout()
+            $scroller = $window.FindName('WifiPageScroller')
+            $scroller.ScrollableHeight | Should -BeGreaterThan 0
+            $details = $window.FindName('WifiDetailsButton')
+            $details.BringIntoView()
+            $window.UpdateLayout()
+            $details.ActualWidth | Should -BeGreaterThan 0
+            $details.ActualHeight | Should -BeGreaterThan 0
+            $point = $details.TransformToAncestor($scroller).Transform([Windows.Point]::new(0, 0))
+            $point.Y | Should -BeGreaterOrEqual 0
+            ($point.Y + $details.ActualHeight) | Should -BeLessOrEqual $scroller.ActualHeight
+        } | Out-Null
+    }
+
+    It 'refreshes connection details and disables disconnect after disconnecting' {
+        $marker = (Join-Path $TestDrive 'disconnected.txt').Replace("'", "''")
+        Set-Item Function:Disconnect-WinpeStartupWifiNetwork -Value ([scriptblock]::Create(@"
+param (`$InterfaceName)
+if (`$InterfaceName -ne 'Synthetic Wi-Fi') { throw 'Unexpected interface' }
+[IO.File]::WriteAllText('$marker', 'disconnected')
+"@))
+        Set-Item Function:Get-WinpeStartupWifiConnection -Value ([scriptblock]::Create(@"
+if ([IO.File]::Exists('$marker')) {
+    [pscustomobject]@{ InterfaceNames = @(); ConnectedSSIDs = @(); ConnectionInformation = 'State: disconnected'; IPInformation = 'Media disconnected' }
+}
+else {
+    [pscustomobject]@{ InterfaceNames = @('Synthetic Wi-Fi'); ConnectedSSIDs = @('Synthetic network'); ConnectionInformation = 'State: connected'; IPInformation = 'IPv4: 192.0.2.10' }
+}
+"@))
+        Invoke-ProfileWindowTest -WifiAvailable -Disconnect -Action {
+            param ($window)
+            $window.FindName('WifiDisconnectButton').IsEnabled | Should -BeFalse
+            $window.FindName('WifiConnectionStatusText').Text | Should -Be 'Not connected to Wi-Fi.'
+            $window.FindName('WifiDetailsText').Text | Should -BeLike '*State: disconnected*Media disconnected*'
+            $window.FindName('FooterStatusText').Text | Should -Be 'Wi-Fi disconnected.'
+        } | Out-Null
+        Test-Path -LiteralPath $marker | Should -BeTrue
     }
 }

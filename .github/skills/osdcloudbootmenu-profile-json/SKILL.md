@@ -40,7 +40,7 @@ examples. Do not execute stored commands during authoring or validation.
 | `encryptedEnv` | Map of environment names to password-encrypted `OSDBS1:` string tokens |
 | `password` | Optional `OSDBS1:` profile access token, not a plaintext password |
 | `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `installModule`, `buildPacks`, `importPacks` |
-| `osdcloudBootStartup` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi`, `ipConfig`, `updateOSDCloud`, `installModules`, `startup`, `main`, `shutdown` |
+| `osdcloudBootStartup` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the BootMenu opens), `ipConfig`, `updateOSDCloud`, `installModules`, `startup`, `main`, `shutdown` |
 | `osdcloudBootMenu` | `enabled`, `command` (`Invoke-OSDCloudBootMenu`), `parameters` object |
 
 - Keep native JSON types: `schemaVersion: 1`, booleans, string arrays, and objects.

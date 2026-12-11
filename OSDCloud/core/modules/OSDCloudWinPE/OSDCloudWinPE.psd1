@@ -1,6 +1,6 @@
 @{
     RootModule           = 'OSDCloudWinPE.psm1'
-    ModuleVersion        = '26.11.3'
+    ModuleVersion        = '26.12.3'
     GUID                 = 'bcd062a1-829c-4230-a7d1-ab28d8f41f44'
     Author               = 'David Segura'
     CompanyName          = 'Recast Software'
@@ -40,6 +40,7 @@
         'private\Initialize-WinpeStartupEnvironment.ps1'
         'private\Initialize-WinpeStartupFiles.ps1'
         'private\Initialize-WinpeStartupMain.ps1'
+        'private\Initialize-WinpeStartupWifi.ps1'
         'private\Invoke-DrvLoad.ps1'
         'private\Invoke-OSDCloudWifi.ps1'
         'private\Invoke-PEStartupCommand.ps1'
@@ -61,6 +62,9 @@
         'private\Test-OSDCloudInternetConnection.ps1'
         'private\Test-OSDCoreLicense.ps1'
         'private\Test-WinpeStartupAssetLicense.ps1'
+        'private\Test-WinpeStartupNetworkConnected.ps1'
+        'private\Test-WinpeStartupWifiAvailable.ps1'
         'private\Update-WinpeStartupModule.ps1'
+        'private\WinpeStartupWifiNetwork.ps1'
     )
 }

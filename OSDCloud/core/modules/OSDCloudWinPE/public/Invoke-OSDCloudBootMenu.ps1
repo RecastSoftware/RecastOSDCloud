@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 
 function Invoke-OSDCloudBootMenu {
     <#
@@ -32,6 +32,16 @@ function Invoke-OSDCloudBootMenu {
         When more than one profile is found, a profile selection window is
         shown. Use -CLI to select from a numbered console prompt instead. A
         single profile is selected automatically.
+
+        Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wifi-profiles)
+        connect automatically during Initialize network, before the BootMenu
+        opens. Wi-Fi requires a WinRE based boot image with the wireless
+        components and a wireless adapter. When the device is still offline, the
+        profile selection window opens on its Wi-Fi page. The Wi-Fi page also
+        disconnects wireless adapters (saved profiles are kept) and shows
+        connection and IP information. With -CLI, when the
+        window cannot be shown, or when no window is shown (no or one profile),
+        the console Wi-Fi selector opens instead.
         A profile with a password token requires a successful masked password
         prompt before its assets or commands run, including single-profile startup.
         The WPF password dialog retries incorrect entries; -CLI uses console entry.
@@ -113,8 +123,6 @@ function Invoke-OSDCloudBootMenu {
     .PARAMETER ShowPnpErrors
         Shows the Plug and Play device error window (`Show-WinpeStartupDeviceErrors`). By default this window is not displayed.
 
-    .PARAMETER SkipWiFi
-        Skips Wi-Fi startup and connection checks.
 
     .PARAMETER SkipIPConfig
         Skips displaying IP configuration details.
@@ -199,9 +207,9 @@ function Invoke-OSDCloudBootMenu {
         Runs the startup workflow and writes verbose progress details.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootMenu -SkipWiFi -SkipIPConfig
+        PS> Invoke-OSDCloudBootMenu -SkipIPConfig
 
-        Runs startup but skips Wi-Fi and IP configuration display steps.
+        Runs startup but skips the IP configuration display step.
 
     .EXAMPLE
         PS> Invoke-OSDCloudBootMenu -CLI
@@ -238,8 +246,6 @@ function Invoke-OSDCloudBootMenu {
         [Parameter()]
         [switch]$ShowPnpErrors,
 
-        [Parameter()]
-        [switch]$SkipWiFi,
 
         [Parameter()]
         [switch]$SkipIPConfig,
@@ -319,7 +325,6 @@ function Invoke-OSDCloudBootMenu {
             'SkipOnScreenKeyboard',
             'ShowPnpDevices',
             'ShowPnpErrors',
-            'SkipWiFi',
             'SkipIPConfig',
             'SkipUpdateOSDCloud',
             'InvokeStartupCommandNoExit',
@@ -605,6 +610,7 @@ function Invoke-OSDCloudBootMenu {
             return
         }
         $useConsolePrompt = $false
+        $wifiOffered = $false
 
         if ($candidateProfiles.Count -gt 0) {
             # Force array semantics so .Count and indexing behave reliably on PS 5.1 even with a single item.
@@ -621,10 +627,20 @@ function Invoke-OSDCloudBootMenu {
                 Write-Verbose "Invoke-OSDCloudBootMenu: Auto-selected only available profile '$($selectedProfile.Path)'"
             }
             $useConsolePrompt = [bool]$CLI
+            $windowWifi = $null
             do {
                 if (-not $selectedProfile -and -not $useConsolePrompt) {
                     try {
-                        $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles -ErrorAction Stop
+                        if ($null -eq $windowWifi) {
+                            # The Wi-Fi page is shown only on WinRE with the wireless components and a wireless adapter
+                            $windowWifiAvailable = [bool](Test-WinpeStartupWifiAvailable)
+                            $windowWifi = @{
+                                WifiAvailable    = $windowWifiAvailable
+                                NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
+                            }
+                        }
+                        $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles @windowWifi -ErrorAction Stop
+                        $wifiOffered = $true
                         if (-not $selectedProfile) {
                             Write-Warning 'Invoke-OSDCloudBootMenu: Select a profile to continue.'
                             continue
@@ -636,6 +652,10 @@ function Invoke-OSDCloudBootMenu {
                     }
                 }
                 if (-not $selectedProfile -and $useConsolePrompt) {
+                    if (-not $wifiOffered) {
+                        Invoke-WinpeStartupManager WiFi
+                        $wifiOffered = $true
+                    }
                     Write-Host ''
                     Write-Host -ForegroundColor Cyan 'OSDCloud BootMenu Profiles:'
                     $orderedProfiles |
@@ -737,9 +757,7 @@ function Invoke-OSDCloudBootMenu {
                 'ShowPnpErrors' {
                     $ShowPnpErrors = ConvertTo-WinpeStartupBoolean -Value $parameterValue
                 }
-                'SkipWiFi' {
-                    $SkipWiFi = ConvertTo-WinpeStartupBoolean -Value $parameterValue
-                }
+
                 'SkipIPConfig' {
                     $SkipIPConfig = ConvertTo-WinpeStartupBoolean -Value $parameterValue
                 }
@@ -836,7 +854,8 @@ function Invoke-OSDCloudBootMenu {
             Invoke-WinpeStartupManager DeviceErrors
         }
 
-        if (-not $SkipWiFi) {
+        # Without the BootMenu window (no or one profile), offer the console Wi-Fi selector when offline
+        if (-not $wifiOffered) {
             Invoke-WinpeStartupManager WiFi
         }
 

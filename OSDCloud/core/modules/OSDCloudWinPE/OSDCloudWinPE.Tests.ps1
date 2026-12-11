@@ -166,13 +166,14 @@ Describe 'Module-owned BootMenu runtime' {
             Mock New-Item { }
             Mock Start-Process { throw 'Unexpected child launch' }
             Mock Import-Module { throw 'Unexpected parent module import' }
+            Mock Invoke-WinpeStartupManager { } -ParameterFilter { $Step -eq 'WiFi' }
         }
         AfterEach {
             $env:SystemDrive = $script:savedSystemDrive
         }
 
         It 'runs standalone startup without importing OSDCloud' {
-            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipWiFi -SkipIPConfig -SkipUpdateOSDCloud -InvokeMainCommand @()
+            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud -InvokeMainCommand @()
             Should -Invoke Initialize-WinpeStartupEnvironment -Times 1 -Exactly
             Should -Invoke Initialize-WinpeStartupDrivers -Times 1 -Exactly
             Should -Invoke Initialize-WinpeStartupFiles -Times 1 -Exactly
@@ -198,7 +199,7 @@ Describe 'Module-owned BootMenu runtime' {
                 $script:phaseCommands.Add([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1])))
                 [pscustomobject]@{ ExitCode = 0 }
             }
-            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipWiFi -SkipIPConfig -SkipUpdateOSDCloud `
+            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud `
                 -InvokeStartupCommand "'startup'" -InvokeMainCommand "'main'" -InvokeShutdownCommand "'shutdown'"
             $script:phaseCommands.Count | Should -Be 3
             foreach ($command in $script:phaseCommands) {

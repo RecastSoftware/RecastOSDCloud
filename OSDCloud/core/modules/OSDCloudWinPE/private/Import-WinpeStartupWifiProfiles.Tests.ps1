@@ -24,6 +24,7 @@ Describe 'Import-WinpeStartupWifiProfiles' {
         Mock Get-Service { [pscustomobject]@{ Status = [System.ServiceProcess.ServiceControllerStatus]::Running } }
         Mock Start-Sleep { }
         Mock Write-Host { }
+        Mock Test-WinpeStartupEscapeKey { $false }
         Mock netsh {
             $script:netsh.Add(($args -join ' '))
             $global:LASTEXITCODE = 0
@@ -33,8 +34,10 @@ Describe 'Import-WinpeStartupWifiProfiles' {
     It 'adds the profiles for all users in order.json order, then unlisted profiles by name' {
         $result = Import-WinpeStartupWifiProfiles -Path $script:core
 
+        $result.Found | Should -Be 3
         $result.Imported | Should -Be @('Lab', 'Guest', 'Office')
         $result.Connected | Should -BeExactly ''
+        $result.Cancelled | Should -BeFalse
         $script:netsh.Count | Should -Be 3
         $script:netsh[0] | Should -BeExactly "wlan add profile filename=$(Join-Path $script:folder 'Lab.xml') user=all"
         $script:netsh[2] | Should -BeLike '*Office.xml user=all'
@@ -48,6 +51,17 @@ Describe 'Import-WinpeStartupWifiProfiles' {
         $result.Connected | Should -BeExactly 'Office'
         @($script:netsh | Where-Object { $_ -like 'wlan connect*' }) | Should -Be @('wlan connect name=Lab', 'wlan connect name=Office')
         $warnings.Message | Should -BeLike "*'Lab' after 1 seconds*"
+    }
+
+    It 'stops waiting and tries no further profiles when Esc is pressed' {
+        Mock Test-OSDCloudInternetConnection { $false }
+        Mock Test-WinpeStartupEscapeKey { $true }
+        $result = Import-WinpeStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 30 3>$null
+
+        $result.Cancelled | Should -BeTrue
+        $result.Connected | Should -BeExactly ''
+        @($script:netsh | Where-Object { $_ -like 'wlan connect*' }) | Should -Be @('wlan connect name=Lab')
+        Should -Invoke Test-OSDCloudInternetConnection -Times 0 -Exactly
     }
 
     It 'warns and continues when netsh cannot add a profile' {

@@ -19,7 +19,6 @@
     "onScreenKeyboard": true,
     "showPnpDevices": false,
     "showPnpErrors": false,
-    "wifi": true,
     "ipConfig": true,
     "updateOSDCloud": true,
     "installModules": [],

@@ -23,7 +23,9 @@ BeforeAll {
     function Initialize-WinpeStartupMain { }
     function Import-WinpeStartupAssets { param ($Path, $SystemDrive) }
     function Invoke-WinpeStartupManager { param ($Step, $Value) }
-    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles) }
+    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles, [switch]$WifiAvailable, [switch]$NetworkConnected) }
+    function Test-WinpeStartupWifiAvailable { $false }
+    function Test-WinpeStartupNetworkConnected { $true }
     function Expand-WinpeStartupBootPack { param ($Path, $Destination, $Prefix, $SystemDrive) }
     function Invoke-WinpeStartupBootPackScripts { param ($Path) }
     $script:originalDrive = $env:SystemDrive
@@ -61,7 +63,8 @@ Describe 'OSDCloud BootMenu schema conversion' {
         $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'].Count | Should -Be 2
         $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'][0] | Should -BeExactly $commands[0]
         $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'][1] | Should -BeExactly $commands[1]
-        $settings['Invoke-OSDCloudBootMenu:SkipWiFi'] | Should -BeTrue
+        # The legacy wifi setting is accepted but ignored
+        $settings.Contains('Invoke-OSDCloudBootMenu:SkipWiFi') | Should -BeFalse
         $settings.Contains('Invoke-OSDCloudBootMenu:SkipIPConfig') | Should -BeFalse
         $settings['env']['EMPTY'] | Should -BeExactly ''
     }
@@ -118,7 +121,8 @@ Describe 'OSDCloud BootMenu schema conversion' {
 '@ | Set-Content -LiteralPath $file
         $settings = ConvertFrom-OSDCloudBootMenuProfile -Path $file
         $settings['env']['BOOTMENU_TEST_SITE'] | Should -Be 'Lab'
-        $settings['Invoke-OSDCloudBootMenu:SkipWiFi'] | Should -BeTrue
+        # The legacy wifi setting is accepted but ignored
+        $settings.Contains('Invoke-OSDCloudBootMenu:SkipWiFi') | Should -BeFalse
         $settings['Invoke-OSDCloudBootMenu:ShowPnpDevices'] | Should -BeTrue
         $settings['Invoke-OSDCloudBootMenu:InvokeStartupCommand'] | Should -BeNullOrEmpty
         $settings['Invoke-OSDCloudBootMenu:InvokeMainCommand'] | Should -Be @(
@@ -178,7 +182,7 @@ Describe 'OSDCloud BootMenu runtime' {
         $env:BOOTMENU_TEST_SITE | Should -Be 'Lab'
         $env:OSDCLOUDBOOTMENU_PROFILE | Should -Be 'Menu'
         $script:commands.ToArray() | Should -Be @("Write-Output 'Menu'")
-        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly
+        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
         Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -notcontains '-NoExit' }
         Should -Invoke Write-Warning -Times 0 -Exactly
@@ -301,9 +305,38 @@ Describe 'OSDCloud BootMenu runtime' {
     }
 
     It 'allows explicit arguments to override JSON' {
-        Invoke-OSDCloudBootMenu -SkipWiFi:$false -InvokeMainCommand @('Explicit')
-        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+        Invoke-OSDCloudBootMenu -SkipIPConfig:$false -InvokeMainCommand @('Explicit')
+        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'IPConfig' }
         $script:commands.ToArray() | Should -Be @('Explicit')
+    }
+
+    It 'offers the console Wi-Fi selector once when no window is shown' -ForEach @(
+        @{ Profiles = 0 }, @{ Profiles = 1 }
+    ) {
+        if ($Profiles -eq 0) { Mock Get-OSDCloudBootMenuProfileCandidates { } }
+        Mock Show-OSDCloudBootMenuProfileWindow { throw 'Must not open a window' }
+        Invoke-OSDCloudBootMenu
+        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+        Should -Invoke Show-OSDCloudBootMenuProfileWindow -Times 0 -Exactly
+    }
+
+    It 'passes the Wi-Fi state to the window instead of opening the console Wi-Fi selector' {
+        Mock Get-OSDCloudBootMenuProfileCandidates { $script:candidate; $script:candidate.PSObject.Copy() }
+        Mock Test-WinpeStartupWifiAvailable { $true }
+        Mock Test-WinpeStartupNetworkConnected { $false }
+        Mock Show-OSDCloudBootMenuProfileWindow { $script:candidate }
+        Invoke-OSDCloudBootMenu
+        Should -Invoke Show-OSDCloudBootMenuProfileWindow -Times 1 -Exactly -ParameterFilter { $WifiAvailable -and -not $NetworkConnected }
+        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+    }
+
+    It 'treats the network as connected when Wi-Fi is unavailable' {
+        Mock Get-OSDCloudBootMenuProfileCandidates { $script:candidate; $script:candidate.PSObject.Copy() }
+        Mock Test-WinpeStartupNetworkConnected { throw 'Must not test the network' }
+        Mock Show-OSDCloudBootMenuProfileWindow { $script:candidate }
+        Invoke-OSDCloudBootMenu
+        Should -Invoke Show-OSDCloudBootMenuProfileWindow -Times 1 -Exactly -ParameterFilter { -not $WifiAvailable -and $NetworkConnected }
+        Should -Invoke Test-WinpeStartupNetworkConnected -Times 0 -Exactly
     }
 
     It 'runs deployment when there are no profiles' {
@@ -317,7 +350,7 @@ Describe 'OSDCloud BootMenu runtime' {
             Set-Content -LiteralPath $script:candidate.Path
         Invoke-OSDCloudBootMenu
         $script:commands.Count | Should -Be 0
-        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly
+        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
     }
 
     It 'stops on malformed selected JSON without running deployment' {
@@ -356,6 +389,7 @@ Describe 'OSDCloud BootMenu runtime' {
         $script:commands.ToArray() | Should -Be @('Other-Command')
         Should -Invoke Show-OSDCloudBootMenuProfileWindow -Times 0 -Exactly
         Should -Invoke Read-Host -Times 3 -Exactly
+        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
     }
 
     It 'lists profiles by name, not by path' {

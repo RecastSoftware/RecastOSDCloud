@@ -274,6 +274,7 @@ function Assert-OSDCloudBootMenuProfile {
     $WinpeStartup = & $AssertSection $profileData 'osdcloudBootStartup'
     if ($WinpeStartup) {
         $Name = 'osdcloudBootStartup.'
+        # wifi is accepted for older profiles but ignored; Wi-Fi connects before the BootMenu opens.
         & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'installModules', 'startup', 'main', 'shutdown')
         foreach ($Key in 'enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud') {
             & $AssertBoolean $WinpeStartup $Name $Key

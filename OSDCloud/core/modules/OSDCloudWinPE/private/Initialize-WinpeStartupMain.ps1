@@ -9,7 +9,9 @@ function Initialize-WinpeStartupMain {
         Executes wpeinit.exe for hardware initialization, then runs
         wpeutil DisableFirewall and wpeutil UpdateBootInfo. This is the
         PowerShell equivalent of the wpeinit/wpeutil block in
-        startnet.cmd / ReStartnet.cmd.
+        startnet.cmd / ReStartnet.cmd. During Initialize network, renews the
+        DHCP lease and then connects with Wi-Fi profiles in the boot image
+        (Initialize-WinpeStartupWifi) before the BootMenu opens.
 
     .EXAMPLE
         Initialize-WinpeStartupMain
@@ -68,6 +70,9 @@ function Initialize-WinpeStartupMain {
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Initialize network"
         ipconfig /release | Out-Null
         ipconfig /renew  | Out-Null
+
+        # Connect with Wi-Fi profiles in the boot image before the BootMenu opens.
+        Initialize-WinpeStartupWifi
 
         # Open a new powershell session minimized with no logo
         Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoLogo', '-WindowStyle', 'Minimized'

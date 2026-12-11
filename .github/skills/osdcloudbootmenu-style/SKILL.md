@@ -62,11 +62,14 @@ authority if the theme is deliberately changed.
 
 ## Window and Navigation
 
-- Preserve the title `Recast Software - OSDCloud BootMenu`, centered startup,
+- Preserve the title `OSDCloud BootMenu`, centered startup,
   and topmost behavior. Initial size is 640 by 480 DIPs; minimum size is
   480 by 360 DIPs before work-area clamping. Retain the runtime clamping and
   monitor/DPI-aware maximize correction so the window stays within the usable
   desktop rather than covering the taskbar.
+- Minimize the hosting console while the runtime selector is displayed and
+  restore it in a finally block when the selector closes or fails. Test mode
+  leaves the console unchanged.
 - Retain the custom `WindowChrome`: 48-DIP caption height, no glass frame,
   system resize border, and no Aero caption buttons.
 - Keep the custom pane toggle, minimize, maximize/restore, and close actions
@@ -76,8 +79,10 @@ authority if the theme is deliberately changed.
   columns. The pane starts compact at 56 DIPs and expands to 200 DIPs.
   Keep the sidebar vertically scrollable and its compact mode usable.
 - Keep the existing navigation entries and semantics: **Profiles**,
-  **Keyboard Layout**, and **OSDCloud Explorer**. Explorer is a separate launch,
-  not a profile selection or a deployment action.
+  **Keyboard Layout**, **Wi-Fi**, and **OSDCloud Explorer**. Explorer is a
+  separate launch, not a profile selection or a deployment action. **Wi-Fi** is
+  collapsed unless `-WifiAvailable` is passed (WinRE with the wireless components
+  and a wireless adapter); the window opens on it when `-NetworkConnected` is not set.
 - Navigation remains single-select. Preserve the muted selected surface,
   3-DIP accent indicator, 6-DIP row corners, hover feedback, and keyboard focus.
   Use `SidebarNavigationItemStyle`, `SidebarNavigationIconStyle`,
@@ -115,7 +120,7 @@ authority if the theme is deliberately changed.
   hover/drag feedback through `ScrollBarThumbStyle` and
   `ScrollBarPageButtonStyle`. Lists must scroll without hiding page actions.
 - Retain the existing glyph vocabulary: Profiles `E77B`, Keyboard Layout
-  `E765`, Explorer `EC50`, pane toggle `E700`, minimize `E921`, maximize `E922`,
+  `E765`, Wi-Fi `E701`, Explorer `EC50`, pane toggle `E700`, minimize `E921`, maximize `E922`,
   restore `E923`, and close `E8BB`.
 
 ## Accessibility and Behavior
@@ -140,6 +145,18 @@ authority if the theme is deliberately changed.
   introduce duplicate handlers or delayed updates against a closed window.
   Preserve test mode, which reports the intended keyboard command without
   applying it, and keep Start non-default while browsing keyboard layouts.
+- Scan and connect Wi-Fi in background runspaces polled by a dispatcher timer;
+  never block the UI thread on netsh. Scan lazily on the first Wi-Fi visit, keep
+  **Connect** as the default button on the Wi-Fi page (Start is not default
+  there), stop the timer and running jobs when the window closes, and in test
+  mode only report the network it would connect to.
+- **Disconnect** is enabled only while a wireless adapter is connected; it runs
+  `netsh wlan disconnect` per adapter without deleting saved profiles, then
+  rescans. In test mode it only reports the adapters. **Details** toggles the
+  network list with a read-only, scrollable text box of `netsh wlan show
+  interfaces` and `ipconfig /all` output (the button becomes **Networks**);
+  Connect and the password box are disabled while details are shown. Refresh
+  and successful connect/disconnect update both views.
 - Keep Explorer launch and cleanup paths intact; surface failures through
   existing error/status behavior rather than silently ignoring them.
 - Do not alter profile discovery, zero/one/multiple-profile routing, CLI

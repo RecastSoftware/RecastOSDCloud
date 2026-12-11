@@ -11,6 +11,10 @@ function Test-OSDCloudBootMenu {
         - Start returns the selected profile object; the profile is not run.
         - Keyboard Layout lists the installed layouts, but selecting one only
           reports the wpeutil SetKeyboardLayout command it would run.
+        - Wi-Fi is shown when this computer has the wireless components and a
+          wireless adapter. It lists the networks in range, but Connect only
+          reports the network it would connect to. The window opens on Wi-Fi
+          when no internet connection is detected.
         - OSDCloud Explorer opens Start-OSDCloudExplorer in a separate window.
 
         By default, profiles are discovered the same way as in WinPE, from
@@ -110,7 +114,10 @@ function Test-OSDCloudBootMenu {
         $orderedProfiles[$i].Index = $i + 1
     }
 
-    $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles -TestMode -ErrorAction Stop
+    $wifiAvailable = [bool](Test-WinpeStartupWifiAvailable)
+    $networkConnected = (-not $wifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
+    $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles -TestMode -WifiAvailable:$wifiAvailable `
+        -NetworkConnected:$networkConnected -ErrorAction Stop
     if ($selectedProfile) {
         Write-Verbose "Test-OSDCloudBootMenu: Selected profile '$($selectedProfile.Profile)' at '$($selectedProfile.Path)'. The profile was not run."
         $selectedProfile

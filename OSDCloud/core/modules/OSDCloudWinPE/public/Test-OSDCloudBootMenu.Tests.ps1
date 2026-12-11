@@ -1,7 +1,9 @@
 BeforeAll {
     . "$PSScriptRoot\Test-OSDCloudBootMenu.ps1"
     function Get-OSDCloudBootMenuProfileCandidates { }
-    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles, [switch]$TestMode) }
+    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles, [switch]$TestMode, [switch]$WifiAvailable, [switch]$NetworkConnected) }
+    function Test-WinpeStartupWifiAvailable { $false }
+    function Test-WinpeStartupNetworkConnected { $true }
 }
 
 Describe 'Test-OSDCloudBootMenu' {
