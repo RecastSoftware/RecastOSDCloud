@@ -12,11 +12,11 @@ AfterAll {
     Remove-Module OSDCloudWinPE -Force -ErrorAction SilentlyContinue
 }
 
-Describe 'Standalone BootMenu process isolation' {
+Describe 'Standalone OSDCloud WinPE process isolation' {
     It 'keeps command ownership out of the parent manifest and all runtime files in the payload inventory' {
         $parentManifest = Import-PowerShellDataFile (Join-Path $moduleRoot '..\..\..\OSDCloud.psd1') -ErrorAction Stop
-        $parentManifest.FunctionsToExport | Should -Not -Contain 'Invoke-OSDCloudBootMenu'
-        $parentManifest.FunctionsToExport | Should -Not -Contain 'Test-OSDCloudBootMenu'
+        $parentManifest.FunctionsToExport | Should -Not -Contain 'Invoke-OSDCloudWinPE'
+        $parentManifest.FunctionsToExport | Should -Not -Contain 'Test-OSDCloudWinPE'
         $manifest = Import-PowerShellDataFile (Join-Path $moduleRoot 'OSDCloudWinPE.psd1')
         foreach ($file in @(Get-ChildItem (Join-Path $moduleRoot 'private'), (Join-Path $moduleRoot 'public') -Filter '*.ps1' -File |
                     Where-Object { $_.Name -notlike '*.Tests.ps1' })) {
@@ -40,7 +40,7 @@ function global:Start-Transcript { throw 'Unexpected startup during import' }
 if (Get-Module OSDCloud) { throw 'OSDCloud was loaded' }
 `$commands = @(Get-Command -Module OSDCloudWinPE)
 if (`$commands.Count -ne 4) { throw 'Unexpected exports' }
-`$scriptText = & `$module { New-OSDCloudBootMenuChildCommand -Command '(Get-Command Initialize-WinpeStartupEnvironment).ModuleName' -Private }
+`$scriptText = & `$module { New-OSDCloudWinPEChildCommand -Command '(Get-Command Initialize-WinpeStartupEnvironment).ModuleName' -Private }
 `$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes(`$scriptText))
 `$result = & '$windowsPowerShell' -NoProfile -EncodedCommand `$encoded
 if (`$LASTEXITCODE -ne 0 -or `$result -ne 'OSDCloudWinPE') { throw 'Private child helper did not resolve' }
@@ -52,20 +52,20 @@ if (`$LASTEXITCODE -ne 0 -or `$result -ne 'OSDCloudWinPE') { throw 'Private chil
         $result | Should -Be 'isolated-import-and-child-ok'
     }
 
-    Describe 'Standalone BootMenu bundled profiles' {
+    Describe 'Standalone OSDCloud WinPE bundled profiles' {
         InModuleScope OSDCloudWinPE {
             It 'validates every bundled profile without changing command or environment types' {
-                $moduleRoot = Split-Path $script:OSDCloudBootMenuModulePath -Parent
+                $moduleRoot = Split-Path $script:OSDCloudWinPEModulePath -Parent
                 $roots = @(
-                    (Join-Path $moduleRoot 'core\bootmenu-profiles'),
-                    (Join-Path $moduleRoot '..\..\bootmenu-profiles')
+                    (Join-Path $moduleRoot 'core\osdcloudwinpe-profiles'),
+                    (Join-Path $moduleRoot '..\..\osdcloudwinpe-profiles')
                 )
                 foreach ($root in $roots) {
-                    foreach ($file in @(Get-ChildItem $root -Filter osdcloudbootmenu.json -Recurse -File)) {
-                        { Assert-OSDCloudBootMenuProfile -Path $file.FullName } | Should -Not -Throw
+                    foreach ($file in @(Get-ChildItem $root -Filter osdcloudwinpeprofile.json -Recurse -File)) {
+                        { Assert-OSDCloudWinPEProfile -Path $file.FullName } | Should -Not -Throw
                         $testProfile = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
                         (Split-Path -Path $file.DirectoryName -Leaf) | Should -BeExactly $testProfile.info.id
-                        ConvertFrom-OSDCloudBootMenuProfile -Path $file.FullName |
+                        ConvertFrom-OSDCloudWinPEProfile -Path $file.FullName |
                             Should -BeOfType ([System.Collections.Specialized.OrderedDictionary])
                     }
                 }
@@ -73,7 +73,7 @@ if (`$LASTEXITCODE -ne 0 -or `$result -ne 'OSDCloudWinPE') { throw 'Private chil
         }
     }
 
-    Describe 'Standalone BootMenu shell initialization' {
+    Describe 'Standalone OSDCloud WinPE shell initialization' {
         InModuleScope OSDCloudWinPE {
             It 'keeps ungated shell setup without discovering licensed assets' {
                 $savedEnvironment = @{}
@@ -105,8 +105,8 @@ if (`$LASTEXITCODE -ne 0 -or `$result -ne 'OSDCloudWinPE') { throw 'Private chil
 
     It 'reports a missing OSDCloud action dependency as a child failure' {
         $command = & (Get-Module OSDCloudWinPE) {
-            New-OSDCloudBootMenuChildCommand -Command @'
-$env:PSModulePath = Join-Path $env:TEMP ('BootMenuAbsent-' + [guid]::NewGuid().ToString('N'))
+            New-OSDCloudWinPEChildCommand -Command @'
+$env:PSModulePath = Join-Path $env:TEMP ('OSDCloudWinPEAbsent-' + [guid]::NewGuid().ToString('N'))
 Import-Module -Name OSDCloud -ErrorAction Stop
 'unexpected-action-ran'
 '@
@@ -134,7 +134,7 @@ function script:Test-OSDCloudInternetConnection { `$false }
 function script:Test-Path { `$true }
 function script:Start-Sleep { }
 function script:Invoke-OSDCloudWifi { Add-Content -LiteralPath '$escapedPath' -Value 'wifi-ok' }
-function script:hostname { 'BootMenuTest' }
+function script:hostname { 'OSDCloudWinPETest' }
 function script:Test-Connection { [pscustomobject]@{ IPV4Address = [ipaddress]'192.0.2.1' } }
 Show-WinpeStartupIpconfig
 Show-WinpeStartupWifi
@@ -149,7 +149,7 @@ if (Get-Module OSDCloud) { throw 'Unexpected OSDCloud dependency' }
     }
 }
 
-Describe 'Module-owned BootMenu runtime' {
+Describe 'Module-owned OSDCloud WinPE runtime' {
     InModuleScope OSDCloudWinPE {
         BeforeEach {
             $script:savedSystemDrive = $env:SystemDrive
@@ -159,7 +159,7 @@ Describe 'Module-owned BootMenu runtime' {
             Mock Initialize-WinpeStartupFiles { }
             Mock Initialize-WinpeStartupMain { }
             Mock Test-WinpeStartupAssetLicense { $false }
-            Mock Get-OSDCloudBootMenuProfileCandidates { }
+            Mock Get-OSDCloudWinPEProfileCandidates { }
             Mock Start-Sleep { }
             Mock Start-Transcript { }
             Mock Stop-Transcript { }
@@ -173,7 +173,7 @@ Describe 'Module-owned BootMenu runtime' {
         }
 
         It 'runs standalone startup without importing OSDCloud' {
-            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud -InvokeMainCommand @()
+            Invoke-OSDCloudWinPE -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud -InvokeMainCommand @()
             Should -Invoke Initialize-WinpeStartupEnvironment -Times 1 -Exactly
             Should -Invoke Initialize-WinpeStartupDrivers -Times 1 -Exactly
             Should -Invoke Initialize-WinpeStartupFiles -Times 1 -Exactly
@@ -198,11 +198,11 @@ Describe 'Module-owned BootMenu runtime' {
                 $script:phaseCommands.Add([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1])))
                 [pscustomobject]@{ ExitCode = 0 }
             }
-            Invoke-OSDCloudBootMenu -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud `
+            Invoke-OSDCloudWinPE -SkipOnScreenKeyboard -SkipIPConfig -SkipUpdateOSDCloud `
                 -InvokeStartupCommand "'startup'" -InvokeMainCommand "'main'" -InvokeShutdownCommand "'shutdown'"
             $script:phaseCommands.Count | Should -Be 3
             foreach ($command in $script:phaseCommands) {
-                $command | Should -Match ([regex]::Escape($script:OSDCloudBootMenuModulePath))
+                $command | Should -Match ([regex]::Escape($script:OSDCloudWinPEModulePath))
                 $command | Should -Match 'Import-Module.*-PassThru -ErrorAction Stop'
             }
             $script:phaseCommands[0] | Should -Match "'startup'"
@@ -224,9 +224,9 @@ Describe 'Module-owned BootMenu runtime' {
 
             Invoke-PEStartupCommand -Command $Command -WindowStyle $Style -Run $Run -NoExit:$NoExit -Wait:$Wait
 
-            $script:utilityCommand | Should -Match '& \$bootMenuModule'
+            $script:utilityCommand | Should -Match '& \$winPEModule'
             $script:utilityCommand | Should -Match ([regex]::Escape($Command))
-            $script:utilityCommand | Should -Match ([regex]::Escape($script:OSDCloudBootMenuModulePath))
+            $script:utilityCommand | Should -Match ([regex]::Escape($script:OSDCloudWinPEModulePath))
             Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter {
                 $FilePath -eq (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -and
                 $WindowStyle -eq $Style -and [bool]$Wait -eq $ExpectedWait -and [bool]$PassThru -eq $ExpectedWait -and

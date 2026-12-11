@@ -1,34 +1,34 @@
 #Requires -Version 5.1
 
-function Assert-OSDCloudBootMenuProfile {
+function Assert-OSDCloudWinPEProfile {
     <#
     .SYNOPSIS
-        Validates a standalone OSDCloud BootMenu profile JSON file
+        Validates a standalone OSDCloud WinPE profile JSON file
 
     .DESCRIPTION
-        Parses one osdcloudbootmenu.json file and verifies that the supported
+        Parses one osdcloudwinpeprofile.json file and verifies that the supported
         sections and properties use valid value types. Unknown sections and properties are
         ignored without a warning so profiles written by newer OSDCloudBoot versions still
         load. Supported top-level sections are
-        schemaVersion (must be 1), info, env, encryptedEnv, password, osdcloudBoot, osdcloudBootStartup,
-        and osdcloudBootMenu. osdcloudBoot.buildPacks and osdcloudBoot.importPacks are
+        schemaVersion (must be 1), info, env, encryptedEnv, password, osdcloudBoot, and
+        osdcloudWinPE. osdcloudBoot.buildPacks and osdcloudBoot.importPacks are
         rejected because BootPacks were removed. Active profiles require at least one Main command; a
         legacy-disabled startup section or Main phase remains valid. Stored commands are not executed. Invalid content produces a
         terminating error that identifies the file. encryptedEnv maps environment names
-        to OSDBS1 encrypted tokens. Validation never prompts or decrypts values.
+        to OSDWS1 encrypted tokens. Validation never prompts or decrypts values.
         The optional password token gates starting the selected profile, not reading its JSON.
 
     .PARAMETER Path
-        Specifies the osdcloudbootmenu.json file to validate.
+        Specifies the osdcloudwinpeprofile.json file to validate.
     .PARAMETER AllowIncompleteMain
         Allows an empty or missing active Main command list while loading the
         guided editor so its default command can repair the profile. Do not use
         this switch when validating a profile for build or runtime use.
 
     .EXAMPLE
-        PS> Assert-OSDCloudBootMenuProfile -Path 'C:\ProgramData\OSDeployCore\boot-assets\bootmenu-profiles\Deploy\osdcloudbootmenu.json'
+        PS> Assert-OSDCloudWinPEProfile -Path 'C:\ProgramData\OSDeployCore\boot-assets\osdcloudwinpe-profiles\Deploy\osdcloudwinpeprofile.json'
 
-        Validates the selected BootMenu profile without executing its commands.
+        Validates the selected OSDCloud WinPE profile without executing its commands.
 
     .INPUTS
         None. This function does not accept pipeline input.
@@ -43,7 +43,7 @@ function Assert-OSDCloudBootMenuProfile {
         Date:    2026-10-28
 
     .LINK
-        ConvertFrom-OSDCloudBootMenuProfile
+        ConvertFrom-OSDCloudWinPEProfile
     #>
     [CmdletBinding()]
     param (
@@ -54,11 +54,11 @@ function Assert-OSDCloudBootMenuProfile {
         [switch]$AllowIncompleteMain
     )
     if ((Get-Variable -Name OSDTraceLogSession -Scope Script -ValueOnly -ErrorAction Ignore) -and (Get-Command -Name Write-OSDTraceLog -ErrorAction SilentlyContinue)) {
-        Write-OSDTraceLog -Component $script:OSDTraceLogSession.CommandName -Message 'Calling private function: Assert-OSDCloudBootMenuProfile' -Parameters $PSBoundParameters
+        Write-OSDTraceLog -Component $script:OSDTraceLogSession.CommandName -Message 'Calling private function: Assert-OSDCloudWinPEProfile' -Parameters $PSBoundParameters
     }
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        throw "OSDCloud BootMenu profile was not found: $Path"
+        throw "OSDCloud WinPE profile was not found: $Path"
     }
 
     try {
@@ -67,10 +67,10 @@ function Assert-OSDCloudBootMenuProfile {
         $profileData = ConvertFrom-Json -InputObject $Raw -ErrorAction Stop
     }
     catch {
-        throw "Invalid OSDCloud BootMenu profile JSON '$Path': $($_.Exception.Message) Backslashes in JSON strings must be escaped as '\\'."
+        throw "Invalid OSDCloud WinPE profile JSON '$Path': $($_.Exception.Message) Backslashes in JSON strings must be escaped as '\\'."
     }
 
-    $Fail = { param ($Message) throw "Invalid OSDCloud BootMenu profile '$Path': $Message" }
+    $Fail = { param ($Message) throw "Invalid OSDCloud WinPE profile '$Path': $Message" }
     $IsObject = { param ($Value) $Value -is [System.Management.Automation.PSCustomObject] }
     # Forward compatibility: newer OSDCloudBoot versions may add properties this module version does not
     # know. Unknown properties are silently ignored (no error, no warning); only the known ones are validated.
@@ -109,7 +109,7 @@ function Assert-OSDCloudBootMenuProfile {
     }
     $AssertCommandSection = {
         param ($Section, $Key)
-        $Name = "osdcloudBootStartup.$Key."
+        $Name = "osdcloudWinPE.$Key."
         $Command = & $AssertSection $Section $Key
         if (-not $Command) { return }
         & $AssertKeys $Command $Name @('enabled', 'commands', 'noExit', 'errorAction')
@@ -122,7 +122,7 @@ function Assert-OSDCloudBootMenuProfile {
         }
     }
     if (-not (& $IsObject $profileData)) { & $Fail 'The profile must contain one JSON object.' }
-    & $AssertKeys $profileData '' @('schemaVersion', 'info', 'env', 'encryptedEnv', 'password', 'osdcloudBoot', 'osdcloudBootStartup', 'osdcloudBootMenu')
+    & $AssertKeys $profileData '' @('schemaVersion', 'info', 'env', 'encryptedEnv', 'password', 'osdcloudBoot', 'osdcloudWinPE')
 
     $SchemaVersion = $profileData.PSObject.Properties['schemaVersion']
     if (-not $SchemaVersion -or $SchemaVersion.Value -isnot [System.Int64] -and $SchemaVersion.Value -isnot [System.Int32] -or $SchemaVersion.Value -ne 1) {
@@ -181,7 +181,7 @@ function Assert-OSDCloudBootMenuProfile {
 
     $AssertEncryptedToken = {
         param ($Token)
-        if ($Token -isnot [string] -or $Token.Length -gt 1398262 -or $Token -notmatch '^OSDBS1:[A-Za-z0-9+/]+={0,2}$') {
+        if ($Token -isnot [string] -or $Token.Length -gt 1398262 -or $Token -notmatch '^OSDWS1:[A-Za-z0-9+/]+={0,2}$') {
             & $Fail 'Expected a supported encrypted string token.'
         }
         try { $Bytes = [Convert]::FromBase64String($Token.Substring(7)) }
@@ -259,10 +259,10 @@ function Assert-OSDCloudBootMenuProfile {
         }
     }
 
-    $WinpeStartup = & $AssertSection $profileData 'osdcloudBootStartup'
+    $WinpeStartup = & $AssertSection $profileData 'osdcloudWinPE'
     if ($WinpeStartup) {
-        $Name = 'osdcloudBootStartup.'
-        # wifi is accepted for older profiles but ignored; Wi-Fi connects before the BootMenu opens.
+        $Name = 'osdcloudWinPE.'
+        # wifi is accepted for older profiles but ignored; Wi-Fi connects before the OSDCloud WinPE opens.
         & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'installModules', 'startup', 'main', 'shutdown')
         foreach ($Key in 'enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud') {
             & $AssertBoolean $WinpeStartup $Name $Key
@@ -272,10 +272,10 @@ function Assert-OSDCloudBootMenuProfile {
         if (-not $AllowIncompleteMain -and $WinpeStartup.enabled -ne $false) {
             $Main = $WinpeStartup.PSObject.Properties['main']
             if (-not $Main) {
-                & $Fail "'osdcloudBootStartup.main.commands' must contain at least one command."
+                & $Fail "'osdcloudWinPE.main.commands' must contain at least one command."
             }
             elseif ($Main.Value.enabled -ne $false -and @($Main.Value.commands).Count -eq 0) {
-                & $Fail "'osdcloudBootStartup.main.commands' must contain at least one command."
+                & $Fail "'osdcloudWinPE.main.commands' must contain at least one command."
             }
         }
     }

@@ -8,13 +8,13 @@
   },
   "env": {
     "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
-    "OSDCLOUDBOOTMENU_PROFILE": "Recovery Environment"
+    "OSDCLOUDWINPE_PROFILE": "Recovery Environment"
   },
   "osdcloudBoot": {
     "requireWinRE": true,
     "installModule": []
   },
-  "osdcloudBootStartup": {
+  "osdcloudWinPE": {
     "enabled": true,
     "onScreenKeyboard": true,
     "showPnpDevices": false,

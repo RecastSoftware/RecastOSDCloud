@@ -1,6 +1,6 @@
 BeforeAll {
     Add-Type -AssemblyName PresentationFramework
-    . "$PSScriptRoot\Show-OSDCloudBootMenuProfileWindow.ps1"
+    . "$PSScriptRoot\Show-OSDCloudWinPEProfileWindow.ps1"
     . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
     function Get-WinpeStartupWifiNetwork {
         [pscustomobject]@{ SSID = 'Nearby network'; Authentication = 'Open'; Encryption = 'None'; Signal = 99 }
@@ -30,7 +30,7 @@ BeforeAll {
         $tick = {
             $window = @([System.Windows.PresentationSource]::CurrentSources |
                 ForEach-Object { $_.RootVisual } |
-                Where-Object { $_ -is [System.Windows.Window] -and $_.Title -like 'OSDCloud BootMenu*' })[0]
+                Where-Object { $_ -is [System.Windows.Window] -and $_.Title -like 'OSDCloud WinPE*' })[0]
             if ($WifiAvailable -and -not $window.FindName('WifiRefreshButton').IsEnabled -and [datetime]::UtcNow -lt $deadline) { return }
             if ($Disconnect -and -not $state.DisconnectStarted) {
                 $state.DisconnectStarted = $true
@@ -49,11 +49,11 @@ BeforeAll {
             }
         }.GetNewClosure()
         $timer.Add_Tick($tick)
-        $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudbootmenu.json'; AssetPath = $null }
+        $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudwinpeprofile.json'; AssetPath = $null }
         try {
             $timer.Start()
             $startupStopwatch = if ($MeasureStartup) { [System.Diagnostics.Stopwatch]::StartNew() } else { $null }
-            $result = Show-OSDCloudBootMenuProfileWindow -Profiles @($candidate) -TestMode:$TestMode `
+            $result = Show-OSDCloudWinPEProfileWindow -Profiles @($candidate) -TestMode:$TestMode `
                 -WifiAvailable:$WifiAvailable -StartupStopwatch $startupStopwatch
             if ($state.Error) { throw $state.Error }
             $result
@@ -65,20 +65,20 @@ BeforeAll {
     }
 }
 
-Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
+Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     BeforeEach {
-        Mock Set-OSDCloudBootMenuConsoleWindowState {}
+        Mock Set-OSDCloudWinPEConsoleWindowState {}
         Mock Write-WinpeStartupStatus {}
     }
 
     It 'blocks closing and Escape until Start selects a profile' {
         $result = Invoke-ProfileWindowTest -Action {
             param ($window)
-            $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud BootMenu'
-            [System.Windows.Automation.AutomationProperties]::GetName($window.FindName('WindowHeading')) | Should -Be 'OSDCloud BootMenu'
-            $window.Title | Should -BeLike 'OSDCloud BootMenu *'
-            Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Minimized' }
-            Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 0 -Exactly -ParameterFilter { $State -eq 'Restored' }
+            $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud WinPE'
+            [System.Windows.Automation.AutomationProperties]::GetName($window.FindName('WindowHeading')) | Should -Be 'OSDCloud WinPE'
+            $window.Title | Should -BeLike 'OSDCloud WinPE *'
+            Should -Invoke Set-OSDCloudWinPEConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Minimized' }
+            Should -Invoke Set-OSDCloudWinPEConsoleWindowState -Times 0 -Exactly -ParameterFilter { $State -eq 'Restored' }
             $window.FindName('CancelButton') | Should -BeNullOrEmpty
             $window.FindName('TitleBarClose').Visibility | Should -Be 'Collapsed'
             $window.Close()
@@ -95,16 +95,16 @@ Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::Curren
             $window.IsVisible | Should -BeFalse
         }
         $result.Profile | Should -Be 'Synthetic profile'
-        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
+        Should -Invoke Set-OSDCloudWinPEConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
     }
 
     It 'restores the console if opening the window fails' {
-        Mock Set-OSDCloudBootMenuConsoleWindowState {
+        Mock Set-OSDCloudWinPEConsoleWindowState {
             if ($State -eq 'Minimized') { throw 'Synthetic window preparation failure' }
         }
-        $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudbootmenu.json' }
-        { Show-OSDCloudBootMenuProfileWindow -Profiles @($candidate) } | Should -Throw '*Synthetic window preparation failure*'
-        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
+        $candidate = [pscustomobject]@{ Profile = 'Synthetic profile'; Path = 'X:\Synthetic\osdcloudwinpeprofile.json' }
+        { Show-OSDCloudWinPEProfileWindow -Profiles @($candidate) } | Should -Throw '*Synthetic window preparation failure*'
+        Should -Invoke Set-OSDCloudWinPEConsoleWindowState -Times 1 -Exactly -ParameterFilter { $State -eq 'Restored' }
     }
 
     It 'hides Wi-Fi unless it is available' {
@@ -129,11 +129,11 @@ Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::Curren
     It 'reports when the selector first renders during startup' {
         Invoke-ProfileWindowTest -TestMode -MeasureStartup -Action {
             param ($window)
-            $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud BootMenu'
+            $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud WinPE'
         } | Out-Null
 
         Should -Invoke Write-WinpeStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'PASS' -and $Stage -eq 'BootMenu' -and $Message -like 'Selector ready (*s)'
+            $Status -eq 'PASS' -and $Stage -eq 'OSDCloud WinPE' -and $Message -like 'Selector ready (*s)'
         }
     }
 
@@ -144,7 +144,7 @@ Describe 'BootMenu required profile selection' -Skip:([Threading.Thread]::Curren
             $window.Close()
             $window.IsVisible | Should -BeFalse
         } | Should -BeNullOrEmpty
-        Should -Invoke Set-OSDCloudBootMenuConsoleWindowState -Times 0 -Exactly
+        Should -Invoke Set-OSDCloudWinPEConsoleWindowState -Times 0 -Exactly
     }
 
     It 'shows connection and IP details and returns to the networks list' {

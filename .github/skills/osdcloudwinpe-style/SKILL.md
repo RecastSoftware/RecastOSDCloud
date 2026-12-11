@@ -1,9 +1,9 @@
 ---
-name: osdcloudbootmenu-style
-description: 'Apply the OSDCloud BootMenu WPF visual style. Use whenever adding, editing, or reviewing Invoke-OSDCloudBootMenu profile selection, Keyboard Layout, OSDCloud Explorer navigation, window chrome, cards, icons, typography, colors, buttons, lists, spacing, resizing, keyboard focus, or accessibility. Covers the runtime BootMenu, not Invoke-OSDCloudBoot image-building pages or Deploy-OSDCloud deployment settings.'
+name: osdcloudwinpe-style
+description: 'Apply the OSDCloud WinPE WPF visual style. Use whenever adding, editing, or reviewing Invoke-OSDCloudWinPE profile selection, Keyboard Layout, OSDCloud Explorer navigation, window chrome, cards, icons, typography, colors, buttons, lists, spacing, resizing, keyboard focus, or accessibility. Covers the runtime OSDCloud WinPE, not Invoke-OSDCloudBoot image-building pages or Deploy-OSDCloud deployment settings.'
 ---
 
-# OSDCloud BootMenu Style
+# OSDCloud WinPE Style
 
 ## Scope and References
 
@@ -11,12 +11,12 @@ Keep the dark, Windows Settings-inspired runtime profile selector consistent.
 Use its existing WPF window and local shared resources; do not introduce a web
 UI, WinUI, external theme, icon package, or new dependency.
 
-- Public entry point: [Invoke-OSDCloudBootMenu.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudBootMenu.ps1)
+- Public entry point: [Invoke-OSDCloudWinPE.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudWinPE.ps1)
 - Executable inline XAML, resources, dynamic controls, and events:
-  [Show-OSDCloudBootMenuProfileWindow.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/private/Show-OSDCloudBootMenuProfileWindow.ps1)
-- Runtime behavior tests: [Invoke-OSDCloudBootMenu.Tests.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudBootMenu.Tests.ps1)
+  [Show-OSDCloudWinPEProfileWindow.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/private/Show-OSDCloudWinPEProfileWindow.ps1)
+- Runtime behavior tests: [Invoke-OSDCloudWinPE.Tests.ps1](../../../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudWinPE.Tests.ps1)
 - Profile schema and command lifecycle:
-  [osdcloudbootmenu-profile-json](../osdcloudbootmenu-profile-json/SKILL.md)
+  [osdcloudwinpe-profile-json](../osdcloudwinpe-profile-json/SKILL.md)
 
 Read the relevant executable XAML and event handlers before changing appearance.
 The public command orchestrates startup and selected-profile execution; the
@@ -25,7 +25,7 @@ restyling the interface.
 
 This is not the OSDCloud Boot image builder. Do not copy its Home card heights,
 Build/Task prefixes, Build button, workspace selectors, or branding layout into
-BootMenu. It is also not the light, workflow-specific Deploy-OSDCloud settings
+OSDCloud WinPE. It is also not the light, workflow-specific Deploy-OSDCloud settings
 window. Use the profile JSON skill when changing profile schema or semantics,
 rather than treating that work as styling.
 
@@ -62,7 +62,7 @@ authority if the theme is deliberately changed.
 
 ## Window and Navigation
 
-- Preserve the title `OSDCloud BootMenu`, centered startup,
+- Preserve the title `OSDCloud WinPE`, centered startup,
   and topmost behavior. Initial size is 640 by 480 DIPs; minimum size is
   480 by 360 DIPs before work-area clamping. Retain the runtime clamping and
   monitor/DPI-aware maximize correction so the window stays within the usable
@@ -187,7 +187,7 @@ authority if the theme is deliberately changed.
    layout. Do not invoke the public startup command merely to show the UI.
    The standalone module imports its commands on full Windows, but the runtime
    Invoke command still refuses startup outside WinPE. Import its manifest
-   explicitly; use Test-OSDCloudBootMenu for the inert preview.
+   explicitly; use Test-OSDCloudWinPE for the inert preview.
 
 ## Acceptance Scenarios
 

@@ -2,7 +2,7 @@ BeforeAll {
     . "$PSScriptRoot\WinpeStartupWifiNetwork.ps1"
 }
 
-Describe 'BootMenu wireless connection information' {
+Describe 'OSDCloud WinPE wireless connection information' {
     BeforeEach {
         Mock netsh {
             $global:LASTEXITCODE = 0
@@ -70,7 +70,7 @@ Describe 'BootMenu wireless connection information' {
     }
 }
 
-Describe 'BootMenu wireless disconnect' {
+Describe 'OSDCloud WinPE wireless disconnect' {
     It 'disconnects only the named wireless interface and preserves profiles' {
         Mock netsh { $global:LASTEXITCODE = 0 }
 

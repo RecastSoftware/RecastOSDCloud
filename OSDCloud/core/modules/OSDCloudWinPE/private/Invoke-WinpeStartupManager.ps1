@@ -45,8 +45,8 @@
     Invoke-WinpeStartupManager -Id WiFi
 
     Opens the console Wi-Fi selector when Wi-Fi is available and no network
-    connection is detected. Invoke-OSDCloudBootMenu uses it with -CLI or when
-    the BootMenu window cannot be shown. Wi-Fi profiles in the boot image are
+    connection is detected. Invoke-OSDCloudWinPE uses it with -CLI or when
+    the OSDCloud WinPE window cannot be shown. Wi-Fi profiles in the boot image are
     tried earlier, during Initialize network (Initialize-WinpeStartupWifi).
 
 .EXAMPLE

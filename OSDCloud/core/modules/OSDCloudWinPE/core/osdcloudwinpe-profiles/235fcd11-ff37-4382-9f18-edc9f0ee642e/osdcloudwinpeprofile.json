@@ -8,13 +8,13 @@
   },
   "env": {
     "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
-    "OSDCLOUDBOOTMENU_PROFILE": "OSDCloud"
+    "OSDCLOUDWINPE_PROFILE": "OSDCloud"
   },
   "osdcloudBoot": {
     "requireWinRE": false,
     "installModule": []
   },
-  "osdcloudBootStartup": {
+  "osdcloudWinPE": {
     "enabled": true,
     "onScreenKeyboard": true,
     "showPnpDevices": false,

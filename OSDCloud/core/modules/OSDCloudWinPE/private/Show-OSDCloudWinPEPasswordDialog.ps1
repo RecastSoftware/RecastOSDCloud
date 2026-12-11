@@ -1,10 +1,10 @@
-function Show-OSDCloudBootPasswordDialog {
+function Show-OSDCloudWinPEPasswordDialog {
     <#
     .SYNOPSIS
         Requests a masked profile password
 
     .DESCRIPTION
-        Shows a dark WPF PasswordBox dialog with BootMenu's custom title bar.
+        Shows a dark WPF PasswordBox dialog with OSDCloud WinPE's custom title bar.
         Creation requires confirmation;
         unlocking verifies the supplied authenticated profile token before closing.
         Incorrect passwords remain in the dialog for retry. Cancellation returns
@@ -24,7 +24,7 @@ function Show-OSDCloudBootPasswordDialog {
         Specifies the profile access token to verify when unlocking.
 
     .EXAMPLE
-        PS> $password = Show-OSDCloudBootPasswordDialog -ConfirmPassword
+        PS> $password = Show-OSDCloudWinPEPasswordDialog -ConfirmPassword
 
         Returns a confirmed SecureString owned by the caller, or nothing on cancel.
 
@@ -45,7 +45,7 @@ function Show-OSDCloudBootPasswordDialog {
     [OutputType([System.Security.SecureString])]
     param (
         [System.Windows.Window]$Owner,
-        [string]$Title = 'OSDCloud BootMenu Profile | Unlock',
+        [string]$Title = 'OSDCloud WinPE Profile | Unlock',
         [switch]$ConfirmPassword,
         [string]$Token
     )
@@ -53,7 +53,7 @@ function Show-OSDCloudBootPasswordDialog {
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Requesting profile password"
     Add-Type -AssemblyName PresentationFramework -ErrorAction Stop
-    if ($Token) { $null = ConvertTo-OSDCloudBootStringEnvelope -Token $Token }
+    if ($Token) { $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token }
     [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -143,7 +143,7 @@ function Show-OSDCloudBootPasswordDialog {
             <RowDefinition Height="48"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid Background="{StaticResource SidebarBrush}" AutomationProperties.Name="BootMenu password title bar">
+        <Grid Background="{StaticResource SidebarBrush}" AutomationProperties.Name="OSDCloud WinPE password title bar">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBlock x:Name="WindowHeading" Margin="16,0" VerticalAlignment="Center"
                        FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -153,7 +153,7 @@ function Show-OSDCloudBootPasswordDialog {
             </Button>
         </Grid>
         <StackPanel Grid.Row="1" Margin="24">
-            <TextBlock x:Name="PasswordInstructions" Text="Enter the password to start this BootMenu profile." TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <TextBlock x:Name="PasswordInstructions" Text="Enter the password to start this OSDCloud WinPE profile." TextWrapping="Wrap" Margin="0,0,0,16"/>
             <TextBlock Text="Password"/>
             <PasswordBox x:Name="Password" AutomationProperties.Name="Profile password"/>
             <StackPanel x:Name="Confirmation">
@@ -197,8 +197,8 @@ function Show-OSDCloudBootPasswordDialog {
     else {
         foreach ($buttonName in @('CancelPassword', 'TitleBarClose')) {
             $button = $dialog.FindName($buttonName)
-            $button.ToolTip = 'Return to OSDCloud BootMenu profiles'
-            [System.Windows.Automation.AutomationProperties]::SetName($button, 'Return to OSDCloud BootMenu profiles')
+            $button.ToolTip = 'Return to OSDCloud WinPE profiles'
+            [System.Windows.Automation.AutomationProperties]::SetName($button, 'Return to OSDCloud WinPE profiles')
         }
     }
     $state = @{ Password = $null }
@@ -223,8 +223,8 @@ function Show-OSDCloudBootPasswordDialog {
                 if ($different -ne 0) { $errorText.Text = 'The passwords do not match.'; return }
             }
             if ($Token) {
-                $value = Invoke-OSDCloudBootStringCrypto -Token $Token -Password $first
-                if ($value -cne 'OSDCloudBootMenu profile access') { throw 'Invalid profile password token.' }
+                $value = Invoke-OSDCloudWinPEProfileStringCrypto -Token $Token -Password $first
+                if ($value -cne 'OSDCloudWinPE profile access') { throw 'Invalid profile password token.' }
             }
             $state.Password = $first
             $dialog.DialogResult = $true

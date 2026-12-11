@@ -1,33 +1,33 @@
 #requires -Version 5.1
 
-function Invoke-OSDCloudBootMenu {
+function Invoke-OSDCloudWinPE {
     <#
     .SYNOPSIS
-        Selects and runs an OSDCloud BootMenu profile
+        Selects and runs an OSDCloud WinPE profile
 
     .DESCRIPTION
-        Executes the OSDCloud BootMenu sequence from a single entry point.
+        Executes the OSDCloud WinPE sequence from a single entry point.
         The function can optionally load defaults from module JSON, discover and
         apply a startup profile, and then run startup steps in order including
         environment setup, drivers, files, hardware checks, connectivity, module
         updates, script execution, and optional URL/command invocations.
         Concise startup progress is written to the console and transcript at
-        X:\Windows\Temp\osdcloudbootmenu.log. Wait messages state their purpose
+        X:\Windows\Temp\osdcloudwinpe.log. Wait messages state their purpose
         and limit; stage durations help identify slow startup steps.
 
-        Discovers only OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json on attached
+        Discovers only OSDCloud\core\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json on attached
         drives. Each folder name matches info.id; info.name is the display name.
         osdcloudBoot contains build-time
-        requirements and module injection settings;         osdcloudBootStartup controls
+        requirements and module injection settings;         osdcloudWinPE controls
         runtime checks and startup/main/shutdown commands. Active profiles require
         at least one Main command; empty Startup and Shutdown phases are skipped.
-        Deployment can be configured directly in osdcloudBootStartup.main.commands. With no profiles,
+        Deployment can be configured directly in osdcloudWinPE.main.commands. With no profiles,
         Deploy-OSDCloud runs after the standard startup checks.
         Legacy winpestartup.json and Invoke-WinpeStartup remain separate.
 
         Import OSDCloudWinPE before calling this command. All startup helpers,
         defaults, licensing helpers, and UI resources belong to this module.
-        Child command sessions explicitly import the running BootMenu manifest.
+        Child command sessions explicitly import the running OSDCloud WinPE manifest.
         OSDCloud-specific profile commands require OSDCloud; ordinary startup does
         not import it. Requested OSDCloud updates still run.
 
@@ -36,7 +36,7 @@ function Invoke-OSDCloudBootMenu {
         single profile is selected automatically.
 
         Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wifi-profiles)
-        connect automatically during Initialize network, before the BootMenu
+        connect automatically during Initialize network, before the OSDCloud WinPE
         opens. Wi-Fi requires a WinRE based boot image with the wireless
         components and a wireless adapter. When the device is still offline, the
         profile selection window opens on its Wi-Fi page. The Wi-Fi page also
@@ -72,7 +72,7 @@ function Invoke-OSDCloudBootMenu {
         process, overwriting existing values. Child PowerShell command sessions
         inherit the resulting environment.
 
-        Optional encryptedEnv maps names to tokens from Protect-OSDCloudBootString.
+        Optional encryptedEnv maps names to tokens from Protect-OSDCloudWinPEProfileString.
         After profile selection, a masked console prompt unlocks all entries using
         one shared password. Authentication failures retry; empty input or Ctrl+C
         cancels without running selected-profile assets or commands. Malformed tokens
@@ -187,22 +187,22 @@ function Invoke-OSDCloudBootMenu {
         EnvironmentPassword, which unlocks encryptedEnv. The caller owns it.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootMenu
+        PS> Invoke-OSDCloudWinPE
 
         Runs the startup workflow with default behavior.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootMenu -Verbose
+        PS> Invoke-OSDCloudWinPE -Verbose
 
         Runs the startup workflow and writes verbose progress details.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootMenu -SkipIPConfig
+        PS> Invoke-OSDCloudWinPE -SkipIPConfig
 
         Runs startup but skips the IP configuration display step.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootMenu -CLI
+        PS> Invoke-OSDCloudWinPE -CLI
 
         Runs startup and selects a profile with the numbered console prompt
         instead of the profile selection window.
@@ -291,14 +291,14 @@ function Invoke-OSDCloudBootMenu {
     try {
 
         if ($env:SystemDrive -ne 'X:') {
-            Write-Warning 'Invoke-OSDCloudBootMenu: Not running in WinPE (SystemDrive is not X:). Exiting.'
+            Write-Warning 'Invoke-OSDCloudWinPE: Not running in WinPE (SystemDrive is not X:). Exiting.'
             $skipExecution = $true
             return
         }
 
         $startupSystemDrive = $env:SystemDrive
         $startupStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-        $startupLogPath = 'X:\Windows\Temp\osdcloudbootmenu.log'
+        $startupLogPath = 'X:\Windows\Temp\osdcloudwinpe.log'
         try {
             $startupLogDirectory = Split-Path -Path $startupLogPath -Parent
             if (-not (Test-Path -LiteralPath $startupLogDirectory -PathType Container)) {
@@ -309,7 +309,7 @@ function Invoke-OSDCloudBootMenu {
             $startupTranscriptStarted = $true
         }
         catch {
-            Write-Warning "Invoke-OSDCloudBootMenu: Failed to start log '$startupLogPath': $($_.Exception.Message)"
+            Write-Warning "Invoke-OSDCloudWinPE: Failed to start log '$startupLogPath': $($_.Exception.Message)"
         }
 
         $switchLikeParameters = @(
@@ -337,7 +337,7 @@ function Invoke-OSDCloudBootMenu {
         )
 
         $knownParameters = @($switchLikeParameters + $arrayParameters + $stringParameters)
-        $defaultsPrefix = 'Invoke-OSDCloudBootMenu:'
+        $defaultsPrefix = 'Invoke-OSDCloudWinPE:'
         $resolvedDefaults = [ordered]@{}
         $selectedProfile = $null
         $profileEnvironment = $null
@@ -438,7 +438,7 @@ function Invoke-OSDCloudBootMenu {
             )
 
             if ($InputObject -isnot [System.Management.Automation.PSCustomObject] -and $InputObject -isnot [System.Collections.IDictionary]) {
-                Write-Warning "Invoke-OSDCloudBootMenu: Skipping invalid Environment section from '$SourceName'. Expected a JSON object."
+                Write-Warning "Invoke-OSDCloudWinPE: Skipping invalid Environment section from '$SourceName'. Expected a JSON object."
                 return
             }
 
@@ -463,22 +463,22 @@ function Invoke-OSDCloudBootMenu {
 
             foreach ($entry in $entries) {
                 if ([string]::IsNullOrWhiteSpace($entry.Name) -or $entry.Name.Contains('=') -or $entry.Name.Contains([char]0)) {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Skipping invalid environment variable name from '$SourceName'."
+                    Write-Warning "Invoke-OSDCloudWinPE: Skipping invalid environment variable name from '$SourceName'."
                     continue
                 }
 
                 if ($null -eq $entry.Value -or $entry.Value -isnot [System.IConvertible]) {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Skipping unsupported value for environment variable '$($entry.Name)' from '$SourceName'. Expected a string, number, or boolean."
+                    Write-Warning "Invoke-OSDCloudWinPE: Skipping unsupported value for environment variable '$($entry.Name)' from '$SourceName'. Expected a string, number, or boolean."
                     continue
                 }
 
                 try {
                     $environmentValue = [System.Convert]::ToString($entry.Value, [System.Globalization.CultureInfo]::InvariantCulture)
                     [System.Environment]::SetEnvironmentVariable($entry.Name, $environmentValue, [System.EnvironmentVariableTarget]::Process)
-                    Write-Verbose "Invoke-OSDCloudBootMenu: Set process environment variable '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "Invoke-OSDCloudWinPE: Set process environment variable '$($entry.Name)' from '$SourceName'."
                 }
                 catch {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Failed to set environment variable '$($entry.Name)' from '$SourceName': $($_.Exception.Message)"
+                    Write-Warning "Invoke-OSDCloudWinPE: Failed to set environment variable '$($entry.Name)' from '$SourceName': $($_.Exception.Message)"
                 }
             }
         }
@@ -518,7 +518,7 @@ function Invoke-OSDCloudBootMenu {
 
             foreach ($entry in $entries) {
                 if ([string]::IsNullOrWhiteSpace($entry.Name)) {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Skipping empty key from '$SourceName'."
+                    Write-Warning "Invoke-OSDCloudWinPE: Skipping empty key from '$SourceName'."
                     continue
                 }
 
@@ -527,7 +527,7 @@ function Invoke-OSDCloudBootMenu {
                 }
 
                 if ($entry.Value -is [System.Management.Automation.PSCustomObject] -or $entry.Value -is [System.Collections.IDictionary]) {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Skipping nested object value for '$($entry.Name)' from '$SourceName'. Profiles and defaults must be flat key-value maps."
+                    Write-Warning "Invoke-OSDCloudWinPE: Skipping nested object value for '$($entry.Name)' from '$SourceName'. Profiles and defaults must be flat key-value maps."
                     continue
                 }
 
@@ -535,12 +535,12 @@ function Invoke-OSDCloudBootMenu {
                 $hasPrefix = $parameterName.StartsWith($defaultsPrefix, [System.StringComparison]::OrdinalIgnoreCase)
 
                 if ($KeyFormat -eq 'Prefixed' -and -not $hasPrefix) {
-                    Write-Verbose "Invoke-OSDCloudBootMenu: Ignoring non-prefixed key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring non-prefixed key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
                 if ($KeyFormat -eq 'Splat' -and $hasPrefix) {
-                    Write-Verbose "Invoke-OSDCloudBootMenu: Ignoring prefixed key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring prefixed key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
@@ -553,7 +553,7 @@ function Invoke-OSDCloudBootMenu {
                 }
 
                 if ($knownParameters -notcontains $parameterName) {
-                    Write-Verbose "Invoke-OSDCloudBootMenu: Ignoring unknown default key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring unknown default key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
@@ -561,14 +561,14 @@ function Invoke-OSDCloudBootMenu {
             }
         }
 
-        if (Test-Path -LiteralPath $script:OSDCloudBootMenuDefaultsPath -PathType Leaf) {
+        if (Test-Path -LiteralPath $script:OSDCloudWinPEDefaultsPath -PathType Leaf) {
             try {
-                $rawDefaults = Get-Content -LiteralPath $script:OSDCloudBootMenuDefaultsPath -Raw -ErrorAction Stop
+                $rawDefaults = Get-Content -LiteralPath $script:OSDCloudWinPEDefaultsPath -Raw -ErrorAction Stop
                 $moduleDefaults = ConvertFrom-WinpeStartupJsonContent -RawContent $rawDefaults
-                Add-WinpeStartupDefaults -InputObject $moduleDefaults -SourceName $script:OSDCloudBootMenuDefaultsPath -KeyFormat Prefixed
+                Add-WinpeStartupDefaults -InputObject $moduleDefaults -SourceName $script:OSDCloudWinPEDefaultsPath -KeyFormat Prefixed
             }
             catch {
-                Write-Warning "Invoke-OSDCloudBootMenu: Failed to load defaults from '$script:OSDCloudBootMenuDefaultsPath': $($_.Exception.Message)"
+                Write-Warning "Invoke-OSDCloudWinPE: Failed to load defaults from '$script:OSDCloudWinPEDefaultsPath': $($_.Exception.Message)"
             }
         }
 
@@ -600,14 +600,14 @@ function Invoke-OSDCloudBootMenu {
         $stageTimer.Restart()
         try {
             Write-WinpeStartupStatus -Status START -Stage 'Profiles' -Message 'Discovering profiles'
-            $candidateProfiles = @(Get-OSDCloudBootMenuProfileCandidates -ErrorAction Stop)
+            $candidateProfiles = @(Get-OSDCloudWinPEProfileCandidates -ErrorAction Stop)
             $stageTimer.Stop()
             Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
                 -Message ("Found {0} profile(s) ({1:N1}s)" -f $candidateProfiles.Count, $stageTimer.Elapsed.TotalSeconds)
         }
         catch {
             $stageTimer.Stop()
-            Write-Warning "Invoke-OSDCloudBootMenu: Profile discovery failed: $($_.Exception.Message)"
+            Write-Warning "Invoke-OSDCloudWinPE: Profile discovery failed: $($_.Exception.Message)"
             Write-WinpeStartupStatus -Status FAIL -Stage 'Profiles' `
                 -Message ('Discovery failed ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
             $skipExecution = $true
@@ -628,7 +628,7 @@ function Invoke-OSDCloudBootMenu {
 
             if ($candidateProfiles.Count -eq 1) {
                 $selectedProfile = $orderedProfiles[0]
-                Write-Verbose "Invoke-OSDCloudBootMenu: Auto-selected only available profile '$($selectedProfile.Path)'"
+                Write-Verbose "Invoke-OSDCloudWinPE: Auto-selected only available profile '$($selectedProfile.Path)'"
                 Write-WinpeStartupStatus -Status PASS -Stage 'Profiles' `
                     -Message ('Single profile selected ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             }
@@ -645,17 +645,17 @@ function Invoke-OSDCloudBootMenu {
                                 NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
                             }
                         }
-                        Write-WinpeStartupStatus -Status INFO -Stage 'BootMenu' -Message 'Opening profile selector'
-                        $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles @windowWifi `
+                        Write-WinpeStartupStatus -Status INFO -Stage 'OSDCloud WinPE' -Message 'Opening profile selector'
+                        $selectedProfile = Show-OSDCloudWinPEProfileWindow -Profiles $orderedProfiles @windowWifi `
                             -StartupStopwatch $startupStopwatch -ErrorAction Stop
                         $wifiOffered = $true
                         if (-not $selectedProfile) {
-                            Write-Warning 'Invoke-OSDCloudBootMenu: Select a profile to continue.'
+                            Write-Warning 'Invoke-OSDCloudWinPE: Select a profile to continue.'
                             continue
                         }
                     }
                     catch {
-                        Write-Warning "Invoke-OSDCloudBootMenu: Profile selection window unavailable, using console prompt: $($_.Exception.Message)"
+                        Write-Warning "Invoke-OSDCloudWinPE: Profile selection window unavailable, using console prompt: $($_.Exception.Message)"
                         $useConsolePrompt = $true
                     }
                 }
@@ -667,7 +667,7 @@ function Invoke-OSDCloudBootMenu {
                         $wifiOffered = $true
                     }
                     Write-Host ''
-                    Write-Host -ForegroundColor Cyan 'OSDCloud BootMenu Profiles:'
+                    Write-Host -ForegroundColor Cyan 'OSDCloud WinPE Profiles:'
                     $orderedProfiles |
                         Select-Object Index, Profile |
                         Format-Table -AutoSize | Out-String | Write-Host
@@ -681,28 +681,28 @@ function Invoke-OSDCloudBootMenu {
                         }
 
                         if (-not $selectedProfile) {
-                            Write-Warning "Invoke-OSDCloudBootMenu: Invalid selection '$selection'."
+                            Write-Warning "Invoke-OSDCloudWinPE: Invalid selection '$selection'."
                         }
                     }
                 }
                 try {
-                    $profileDefaults = ConvertFrom-OSDCloudBootMenuProfile -Path $selectedProfile.Path
+                    $profileDefaults = ConvertFrom-OSDCloudWinPEProfile -Path $selectedProfile.Path
                 }
                 catch {
-                    Write-Warning "Invoke-OSDCloudBootMenu: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
+                    Write-Warning "Invoke-OSDCloudWinPE: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
                     $skipExecution = $true
                     return
                 }
                 if ($profileDefaults.Contains('password')) {
                     $passwordParameters = @{ Token = $profileDefaults['password']; CLI = $useConsolePrompt }
                     if ($PSBoundParameters.ContainsKey('ProfilePassword')) { $passwordParameters.Password = $ProfilePassword }
-                    if (-not (Confirm-OSDCloudBootMenuProfilePassword @passwordParameters)) {
+                    if (-not (Confirm-OSDCloudWinPEProfilePassword @passwordParameters)) {
                         if ($PSBoundParameters.ContainsKey('ProfilePassword')) {
-                            Write-Warning 'Invoke-OSDCloudBootMenu: Profile password entry cancelled. No profile commands will run.'
+                            Write-Warning 'Invoke-OSDCloudWinPE: Profile password entry cancelled. No profile commands will run.'
                             $skipExecution = $true
                             return
                         }
-                        Write-Warning 'Invoke-OSDCloudBootMenu: Profile unlock cancelled. Returning to profile selection.'
+                        Write-Warning 'Invoke-OSDCloudWinPE: Profile unlock cancelled. Returning to profile selection.'
                         $selectedProfile = $null
                     }
                 }
@@ -710,17 +710,17 @@ function Invoke-OSDCloudBootMenu {
         }
 
         if ($selectedProfile) {
-            Write-Verbose "Invoke-OSDCloudBootMenu: Selected profile '$($selectedProfile.Path)'"
+            Write-Verbose "Invoke-OSDCloudWinPE: Selected profile '$($selectedProfile.Path)'"
             try {
                 $environmentProperty = $profileDefaults.Contains('env')
                 if ($environmentProperty) { $profileEnvironment = $profileDefaults['env'] }
 
                 Add-WinpeStartupDefaults -InputObject $profileDefaults -SourceName $selectedProfile.Path -KeyFormat Any
                 Write-WinpeStartupStatus -Status INFO -Stage 'Profile' -Message 'Selected profile; applying settings'
-                Write-Verbose "Invoke-OSDCloudBootMenu: Selected profile path '$($selectedProfile.Path)'"
+                Write-Verbose "Invoke-OSDCloudWinPE: Selected profile path '$($selectedProfile.Path)'"
             }
             catch {
-                Write-Warning "Invoke-OSDCloudBootMenu: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
+                Write-Warning "Invoke-OSDCloudWinPE: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
                 $skipExecution = $true
                 return
             }
@@ -735,10 +735,10 @@ function Invoke-OSDCloudBootMenu {
             $unlockParameters = @{ Environment = $profileDefaults['encryptedEnv'] }
             if ($PSBoundParameters.ContainsKey('EnvironmentPassword')) { $unlockParameters.Password = $EnvironmentPassword }
             try {
-                $unlockedEnvironment = Unlock-OSDCloudBootEnvironment @unlockParameters
+                $unlockedEnvironment = Unlock-OSDCloudWinPEEnvironment @unlockParameters
             }
             catch [System.OperationCanceledException] {
-                Write-Warning 'Invoke-OSDCloudBootMenu: Profile environment unlock cancelled. No profile commands will run.'
+                Write-Warning 'Invoke-OSDCloudWinPE: Profile environment unlock cancelled. No profile commands will run.'
                 $skipExecution = $true
                 return
             }
@@ -749,7 +749,7 @@ function Invoke-OSDCloudBootMenu {
 
         foreach ($parameterName in $knownParameters) {
             if ($PSBoundParameters.ContainsKey($parameterName) -and -not $globalPreBoundParameters.Contains($parameterName)) {
-                Write-Verbose "Invoke-OSDCloudBootMenu: Skipping JSON default '$parameterName' because it is already bound."
+                Write-Verbose "Invoke-OSDCloudWinPE: Skipping JSON default '$parameterName' because it is already bound."
                 continue
             }
 
@@ -799,7 +799,7 @@ function Invoke-OSDCloudBootMenu {
                 }
                 'InvokeStartupCommandEA' {
                     if ($parameterValue -notin @('Continue', 'Stop')) {
-                        Write-Warning "Invoke-OSDCloudBootMenu: Invalid value '$parameterValue' for 'InvokeStartupCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
+                        Write-Warning "Invoke-OSDCloudWinPE: Invalid value '$parameterValue' for 'InvokeStartupCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
                     }
                     else {
                         $InvokeStartupCommandEA = [string]$parameterValue
@@ -807,7 +807,7 @@ function Invoke-OSDCloudBootMenu {
                 }
                 'InvokeMainCommandEA' {
                     if ($parameterValue -notin @('Continue', 'Stop')) {
-                        Write-Warning "Invoke-OSDCloudBootMenu: Invalid value '$parameterValue' for 'InvokeMainCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
+                        Write-Warning "Invoke-OSDCloudWinPE: Invalid value '$parameterValue' for 'InvokeMainCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
                     }
                     else {
                         $InvokeMainCommandEA = [string]$parameterValue
@@ -815,7 +815,7 @@ function Invoke-OSDCloudBootMenu {
                 }
                 'InvokeShutdownCommandEA' {
                     if ($parameterValue -notin @('Continue', 'Stop')) {
-                        Write-Warning "Invoke-OSDCloudBootMenu: Invalid value '$parameterValue' for 'InvokeShutdownCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
+                        Write-Warning "Invoke-OSDCloudWinPE: Invalid value '$parameterValue' for 'InvokeShutdownCommandEA' from JSON. Expected 'Continue' or 'Stop'. Skipping."
                     }
                     else {
                         $InvokeShutdownCommandEA = [string]$parameterValue
@@ -823,7 +823,7 @@ function Invoke-OSDCloudBootMenu {
                 }
             }
 
-            Write-Verbose "Invoke-OSDCloudBootMenu: Applied default '$parameterName' from JSON configuration."
+            Write-Verbose "Invoke-OSDCloudWinPE: Applied default '$parameterName' from JSON configuration."
         }
 
         if ($selectedProfile -and $environmentProperty) {
@@ -841,7 +841,7 @@ function Invoke-OSDCloudBootMenu {
             $unlockedEnvironment.Clear()
         }
 
-        Write-Verbose 'Invoke-OSDCloudBootMenu: Starting full WinpeStartup sequence'
+        Write-Verbose 'Invoke-OSDCloudWinPE: Starting full WinpeStartup sequence'
         # On Screen Keyboard if one is not detected
         if (-not $SkipOnScreenKeyboard) {
             Invoke-WinpeStartupManager OSK
@@ -855,7 +855,7 @@ function Invoke-OSDCloudBootMenu {
             Invoke-WinpeStartupManager DeviceErrors
         }
 
-        # Without the BootMenu window (no or one profile), offer the console Wi-Fi selector when offline
+        # Without the OSDCloud WinPE window (no or one profile), offer the console Wi-Fi selector when offline
         if (-not $wifiOffered) {
             Invoke-WinpeStartupManager WiFi
         }
@@ -874,7 +874,7 @@ function Invoke-OSDCloudBootMenu {
             Invoke-WinpeStartupManager UpdateModule -Value OSDCloud
         }
 
-        $newChildCommand = ${function:New-OSDCloudBootMenuChildCommand}
+        $newChildCommand = ${function:New-OSDCloudWinPEChildCommand}
         $runCommandPhase = {
             param (
                 [string]$StepName,
@@ -887,7 +887,7 @@ function Invoke-OSDCloudBootMenu {
             $commandList = @($Commands | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
             if (-not $commandList.Count) { return }
 
-            $statusPath = Join-Path $env:TEMP ('OSDCloudBootMenu-' + [guid]::NewGuid().ToString('N') + '.status')
+            $statusPath = Join-Path $env:TEMP ('OSDCloudWinPE-' + [guid]::NewGuid().ToString('N') + '.status')
             $commandPayload = ConvertTo-Json -InputObject @($commandList) -Compress
             $encodedPayload = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($commandPayload))
             $escapedStatusPath = $statusPath.Replace("'", "''")
@@ -976,7 +976,7 @@ foreach (`$phaseCommand in `$phaseCommands) {
             }
         }
         if (-not $skipExecution) {
-            Write-Verbose 'Invoke-OSDCloudBootMenu: Complete'
+            Write-Verbose 'Invoke-OSDCloudWinPE: Complete'
         }
     }
     finally {
@@ -989,7 +989,7 @@ foreach (`$phaseCommand in `$phaseCommands) {
                 $null = Stop-Transcript -ErrorAction Stop
             }
             catch {
-                Write-Warning "Invoke-OSDCloudBootMenu: Failed to stop log '$startupLogPath': $($_.Exception.Message)"
+                Write-Warning "Invoke-OSDCloudWinPE: Failed to stop log '$startupLogPath': $($_.Exception.Message)"
             }
             $startupTranscriptStarted = $false
         }

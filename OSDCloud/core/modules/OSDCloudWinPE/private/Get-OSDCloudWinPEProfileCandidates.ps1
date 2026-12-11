@@ -1,40 +1,40 @@
-function Get-OSDCloudBootMenuProfileCandidates {
+function Get-OSDCloudWinPEProfileCandidates {
     <#
     .SYNOPSIS
-        Finds standalone OSDCloud BootMenu profiles on attached drives.
+        Finds standalone OSDCloud WinPE profiles on attached drives.
     .DESCRIPTION
-        Reads only OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json on drives C:
+        Reads only OSDCloud\core\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json on drives C:
         through Z:. The RAM disk is searched first. Each folder name matches
         info.id; info.name is the display name. Duplicate IDs use the first
         discovered profile. An optional order.json in a profile root lists info.id
-        values in menu order; RootIndex and OrderIndex expose that order, and
+        values in display order; RootIndex and OrderIndex expose that order, and
         unlisted profiles use [int]::MaxValue so callers sort them by name.
         A malformed order.json writes a warning and is ignored.
         Invalid profiles throw to prevent an unintended default deployment. Legacy WinpeStartup profiles are
         not read or modified.
     .EXAMPLE
-        Get-OSDCloudBootMenuProfileCandidates
+        Get-OSDCloudWinPEProfileCandidates
     .OUTPUTS
         System.Management.Automation.PSCustomObject
     .NOTES
-        Used by Invoke-OSDCloudBootMenu.
+        Used by Invoke-OSDCloudWinPE.
     #>
     [CmdletBinding()]
     param ()
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Discovering BootMenu Profiles"
+    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Discovering OSDCloud WinPE profiles"
     $seen = [System.Collections.Generic.HashSet[guid]]::new()
     $rootIndex = -1
     foreach ($driveLetter in @('X') + @([char[]](67..90) | Where-Object { $_ -ne 'X' })) {
-        $root = '{0}:\OSDCloud\core\bootmenu-profiles' -f $driveLetter
+        $root = '{0}:\OSDCloud\core\osdcloudwinpe-profiles' -f $driveLetter
         if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
         $rootIndex++
         try {
             $folders = @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction Stop | Sort-Object FullName)
         }
         catch {
-            Write-Warning "Invoke-OSDCloudBootMenu: Cannot enumerate '$root': $($_.Exception.Message)"
+            Write-Warning "Invoke-OSDCloudWinPE: Cannot enumerate '$root': $($_.Exception.Message)"
             continue
         }
         # Optional order.json written by OSDCloud Boot: { "schemaVersion": 1, "profiles": ["<info.id>", ...] }
@@ -52,21 +52,21 @@ function Get-OSDCloudBootMenuProfileCandidates {
                 }
             }
             catch {
-                Write-Warning "Invoke-OSDCloudBootMenu: Ignoring profile order '$orderFile': $($_.Exception.Message)"
+                Write-Warning "Invoke-OSDCloudWinPE: Ignoring profile order '$orderFile': $($_.Exception.Message)"
                 $order = @{}
             }
         }
         foreach ($folder in $folders) {
-            $file = Join-Path $folder.FullName 'osdcloudbootmenu.json'
+            $file = Join-Path $folder.FullName 'osdcloudwinpeprofile.json'
             if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
             try {
-                Assert-OSDCloudBootMenuProfile -Path $file
+                Assert-OSDCloudWinPEProfile -Path $file
                 $profileData = Get-Content -LiteralPath $file -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                 if (-not $profileData.info.name -or -not $profileData.info.id) {
-                    throw 'BootMenu discovery requires info.name and info.id.'
+                    throw 'OSDCloud WinPE discovery requires info.name and info.id.'
                 }
                 if (-not $seen.Add([guid]$profileData.info.id)) {
-                    Write-Verbose "Invoke-OSDCloudBootMenu: Ignoring duplicate profile ID '$($profileData.info.id)' at '$file'."
+                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring duplicate profile ID '$($profileData.info.id)' at '$file'."
                     continue
                 }
                 $orderKey = ([guid]$profileData.info.id).ToString()
@@ -81,7 +81,7 @@ function Get-OSDCloudBootMenuProfileCandidates {
                 }
             }
             catch {
-                throw "Invoke-OSDCloudBootMenu: Invalid profile '$file': $($_.Exception.Message)"
+                throw "Invoke-OSDCloudWinPE: Invalid profile '$file': $($_.Exception.Message)"
             }
         }
     }

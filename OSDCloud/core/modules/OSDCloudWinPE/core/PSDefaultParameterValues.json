@@ -1,8 +1,8 @@
 {
-  "Invoke-OSDCloudBootMenu:SkipOnScreenKeyboard": false,
-  "Invoke-OSDCloudBootMenu:ShowPnpDevices": false,
-  "Invoke-OSDCloudBootMenu:ShowPnpErrors": false,
-  "Invoke-OSDCloudBootMenu:SkipIPConfig": false,
-  "Invoke-OSDCloudBootMenu:InstallModule": [],
-  "Invoke-OSDCloudBootMenu:SkipUpdateOSDCloud": false
+  "Invoke-OSDCloudWinPE:SkipOnScreenKeyboard": false,
+  "Invoke-OSDCloudWinPE:ShowPnpDevices": false,
+  "Invoke-OSDCloudWinPE:ShowPnpErrors": false,
+  "Invoke-OSDCloudWinPE:SkipIPConfig": false,
+  "Invoke-OSDCloudWinPE:InstallModule": [],
+  "Invoke-OSDCloudWinPE:SkipUpdateOSDCloud": false
 }

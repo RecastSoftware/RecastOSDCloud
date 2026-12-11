@@ -1,4 +1,4 @@
-function Confirm-OSDCloudBootMenuProfilePassword {
+function Confirm-OSDCloudWinPEProfilePassword {
     <#
     .SYNOPSIS
         Verifies a profile selection password before profile execution
@@ -19,7 +19,7 @@ function Confirm-OSDCloudBootMenuProfilePassword {
         Uses a masked console prompt rather than WPF.
 
     .EXAMPLE
-        PS> Confirm-OSDCloudBootMenuProfilePassword -Token $token -CLI
+        PS> Confirm-OSDCloudWinPEProfilePassword -Token $token -CLI
 
         Returns true on successful verification, or false on cancellation.
 
@@ -46,7 +46,7 @@ function Confirm-OSDCloudBootMenuProfilePassword {
 
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Verifying profile password"
-    $null = ConvertTo-OSDCloudBootStringEnvelope -Token $Token
+    $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token
     $interactive = -not $PSBoundParameters.ContainsKey('Password')
     if ($interactive -and -not $CLI) {
         try { Add-Type -AssemblyName PresentationFramework -ErrorAction Stop }
@@ -56,7 +56,7 @@ function Confirm-OSDCloudBootMenuProfilePassword {
         }
         if (-not $CLI) {
             try {
-                $Password = Show-OSDCloudBootPasswordDialog -Token $Token
+                $Password = Show-OSDCloudWinPEPasswordDialog -Token $Token
                 if ($null -eq $Password) { return $false }
                 return $true
             }
@@ -65,10 +65,10 @@ function Confirm-OSDCloudBootMenuProfilePassword {
     }
     while ($true) {
         try {
-            if ($interactive) { $Password = Read-Host -Prompt 'BootMenu profile password (empty cancels)' -AsSecureString }
+            if ($interactive) { $Password = Read-Host -Prompt 'OSDCloud WinPE profile password (empty cancels)' -AsSecureString }
             if ($null -eq $Password -or $Password.Length -eq 0) { return $false }
-            $value = Invoke-OSDCloudBootStringCrypto -Token $Token -Password $Password
-            if ($value -cne 'OSDCloudBootMenu profile access') { throw 'Invalid profile password token.' }
+            $value = Invoke-OSDCloudWinPEProfileStringCrypto -Token $Token -Password $Password
+            if ($value -cne 'OSDCloudWinPE profile access') { throw 'Invalid profile password token.' }
             return $true
         }
         catch [System.Security.Cryptography.CryptographicException] {

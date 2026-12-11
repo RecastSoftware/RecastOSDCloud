@@ -3,7 +3,7 @@
 function Initialize-WinpeStartupWifi {
     <#
     .SYNOPSIS
-        Connects to Wi-Fi with the boot image Wi-Fi profiles before the BootMenu opens.
+        Connects to Wi-Fi with the boot image Wi-Fi profiles before the OSDCloud WinPE opens.
 
     .DESCRIPTION
         Runs during the Initialize network phase, after wpeinit and the DHCP renew.
@@ -14,7 +14,7 @@ function Initialize-WinpeStartupWifi {
         so they are available later. Otherwise each profile set to connect
         automatically is tried for up to 30 seconds; Esc cancels the wait.
 
-        When no profile connects, the BootMenu shows its Wi-Fi page so a network
+        When no profile connects, the OSDCloud WinPE shows its Wi-Fi page so a network
         can be selected there.
 
     .EXAMPLE

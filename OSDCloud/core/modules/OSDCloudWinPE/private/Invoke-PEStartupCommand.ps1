@@ -1,15 +1,15 @@
 function Invoke-PEStartupCommand {
     <#
     .SYNOPSIS
-        Launches a BootMenu utility in a child Windows PowerShell process
+        Launches a OSDCloud WinPE utility in a child Windows PowerShell process
 
     .DESCRIPTION
-        Imports the current BootMenu manifest and executes the command in its private
+        Imports the current OSDCloud WinPE manifest and executes the command in its private
         module scope without rerunning wpeinit. Preserves window style and NoExit.
         Synchronous launches with Wait report a nonzero child exit code as an error.
 
     .PARAMETER Command
-        PowerShell text to execute in BootMenu's private module scope.
+        PowerShell text to execute in OSDCloud WinPE's private module scope.
 
     .PARAMETER WindowStyle
         Child window style. Defaults to Normal.
@@ -66,7 +66,7 @@ function Invoke-PEStartupCommand {
     #=================================================
     $Error.Clear()
     #=================================================
-    $childCommand = New-OSDCloudBootMenuChildCommand -Command $Command -Private
+    $childCommand = New-OSDCloudWinPEChildCommand -Command $Command -Private
     $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
     $arguments = @('-NoLogo', '-NoProfile')
     if ($NoExit) { $arguments += '-NoExit' }
@@ -82,7 +82,7 @@ function Invoke-PEStartupCommand {
     }
     $process = Start-Process @processParameters
     if ($waitForExit -and $process.ExitCode -ne 0) {
-        throw "BootMenu utility '$Command' exited with code $($process.ExitCode)."
+        throw "OSDCloud WinPE utility '$Command' exited with code $($process.ExitCode)."
     }
     #=================================================
 }

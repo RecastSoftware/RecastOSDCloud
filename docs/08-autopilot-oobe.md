@@ -627,7 +627,7 @@ must still be corrected before a connection can succeed.
 ### Technician tools and display
 
 The window opens 20 device-independent pixels inward from the top-left of the primary
-work area (reduced when needed to keep the window on-screen), with BootMenu-style
+work area (reduced when needed to keep the window on-screen), with OSDCloud WinPE-style
 caption controls and task progress. Output fills the available height with internal
 scrolling. Multi-detail PreOOBE messages use separate lines for the primary status,
 timestamps, time zone, results and diagnostic paths instead of long combined lines.

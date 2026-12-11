@@ -71,7 +71,7 @@ function Show-WinpeStartupWifi {
         if ($WirelessConnect) {
             #TODO - Enable functionality for WirelessConnect.exe
             Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting WirelessConnect.exe"
-            $childCommand = New-OSDCloudBootMenuChildCommand -Command 'Invoke-OSDCloudWifi -WirelessConnect' -Private
+            $childCommand = New-OSDCloudWinPEChildCommand -Command 'Invoke-OSDCloudWifi -WirelessConnect' -Private
             $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
             Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-EncodedCommand', $encodedCommand) -Wait
         }
@@ -82,7 +82,7 @@ function Show-WinpeStartupWifi {
                 Get-ChildItem "$($_.Root)OSDCloud\Config\Scripts" -Include "WiFiProfile.xml" -File -Recurse -Force -ErrorAction Ignore
             }
             $escapedProfile = ([string]$Global:WifiProfile).Replace("'", "''")
-            $childCommand = New-OSDCloudBootMenuChildCommand -Command "Invoke-OSDCloudWifi -WifiProfile '$escapedProfile'" -Private
+            $childCommand = New-OSDCloudWinPEChildCommand -Command "Invoke-OSDCloudWifi -WifiProfile '$escapedProfile'" -Private
             $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
             Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-EncodedCommand', $encodedCommand) -Wait
         }

@@ -1,4 +1,4 @@
-function Set-OSDCloudBootMenuKeyboardLayout {
+function Set-OSDCloudWinPEKeyboardLayout {
     <#
     .SYNOPSIS
         Sets the keyboard layout for the current WinPE session.
@@ -13,7 +13,7 @@ function Set-OSDCloudBootMenuKeyboardLayout {
         Input locale in the LANGID:KLID form, for example 040C:0000040C.
 
     .EXAMPLE
-        Set-OSDCloudBootMenuKeyboardLayout -InputLocale '0409:00020409'
+        Set-OSDCloudWinPEKeyboardLayout -InputLocale '0409:00020409'
 
         Sets the United States-International keyboard layout for the session.
 
@@ -21,7 +21,7 @@ function Set-OSDCloudBootMenuKeyboardLayout {
         System.Void
 
     .NOTES
-        Used by Show-OSDCloudBootMenuProfileWindow. Requires WinPE (wpeutil.exe).
+        Used by Show-OSDCloudWinPEProfileWindow. Requires WinPE (wpeutil.exe).
     #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     [OutputType([void])]

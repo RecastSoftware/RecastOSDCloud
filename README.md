@@ -27,7 +27,7 @@
 Release highlights from the last 30 days. See [CHANGELOG.md](CHANGELOG.md) for
 complete release notes and older history.
 
-- **26.11.1 — November 1:** Restyles the BootMenu profile window like OSDCloud Boot with a versioned title bar, Recast logo, and Keyboard Layout and OSDCloud Explorer shortcuts; adds Import Packs and `Test-OSDCloudBootMenu`.
+- **26.11.1 — November 1:** Restyles the OSDCloud WinPE profile window like OSDCloud Boot with a versioned title bar, Recast logo, and Keyboard Layout and OSDCloud Explorer shortcuts; adds Import Packs and `Test-OSDCloudWinPE`.
 - **26.10.16.2 — October 16:** Adds internet and local content totals to deployment results, summaries, exports, and analytics; corrects `ModelDrivers` filename reporting.
 - **26.10.16.1 — October 16:** Adds deployment result summaries and CLIXML snapshots, detailed OS/driver-pack timing and transfer metrics, and a reduced terminal analytics event.
 - **26.10.15.1 — October 15:** Refreshes the Windows 11 26H2 catalog, adds licensed automatic OS catalog refresh and USB publication, licensed WinpeStartup environment/registry/certificate imports, licensed disk layout customization, `-Incognito` license testing, and safer disk validation and partition handling.
@@ -40,40 +40,40 @@ complete release notes and older history.
 - **26.9.25.1 — September 25:** Adds operating-system catalog refresh and synchronization, plus centralized Windows build metadata.
 - **26.9.24.1 — September 24:** Adds startup-profile environment variables and catalog discovery from ProgramData and attached OSDCloud drives.
 
-## Standalone BootMenu (development)
+## Standalone OSDCloud WinPE (development)
 
-BootMenu is bundled as a separate module in
+OSDCloud WinPE is bundled as a separate module in
 [OSDCloud/core/modules/OSDCloudWinPE](OSDCloud/core/modules/OSDCloudWinPE).
-`Invoke-OSDCloudBootMenu` and `Test-OSDCloudBootMenu` are no longer exported by
+`Invoke-OSDCloudWinPE` and `Test-OSDCloudWinPE` are no longer exported by
 OSDCloud. Import the embedded module explicitly on a technician host:
 
 ```powershell
 Import-Module .\OSDCloud\OSDCloud.psd1
 Import-Module (Join-Path (Get-OSDCloudModulePath) 'core\modules\OSDCloudWinPE\OSDCloudWinPE.psd1')
-Test-OSDCloudBootMenu -SampleProfiles
+Test-OSDCloudWinPE -SampleProfiles
 ```
 
 The standalone folder contains its runtime, private startup helpers, defaults,
 license reader, logo, and bundled profile examples. Import alone does not start
 WinPE initialization or deployment. OSDCloudBoot copies this folder into a
 top-level Windows PowerShell module directory in new boot images; startup uses
-`Import-Module OSDCloudWinPE -ErrorAction Stop` before invoking the menu.
+`Import-Module OSDCloudWinPE -ErrorAction Stop` before invoking it.
 It is not a separately published Gallery package.
 
-BootMenu startup does not import OSDCloud. Deployment, device information, and
+OSDCloud WinPE startup does not import OSDCloud. Deployment, device information, and
 OSDCloud Explorer still require it; selected OSDCloud updates remain supported.
 Custom profile commands using OSDCloud should import it explicitly. Profile
-command child sessions import BootMenu automatically. Zero runtime profiles
+command child sessions import OSDCloud WinPE automatically. Zero runtime profiles
 still starts deployment; bundled examples are not automatically discovered.
 
 Wi-Fi and IPConfig utility windows launch Windows PowerShell directly, prioritize
-its built-in module path, and import the current BootMenu manifest to resolve
+its built-in module path, and import the current OSDCloud WinPE manifest to resolve
 its private helpers, without rerunning
 `wpeinit`. IPConfig opens minimized; Wi-Fi setup is skipped when internet access
 is already detected. Synchronous utility failures are reported to the caller.
 
-Runtime profiles are discovered at `<drive>:\OSDCloud\core\bootmenu-profiles`;
-the old `<drive>:\OSDCloud\bootmenu-profiles` location is not searched or migrated.
+Runtime profiles are discovered at `<drive>:\OSDCloud\core\osdcloudwinpe-profiles`;
+the old `<drive>:\OSDCloud\osdcloudwinpe-profiles` location is not searched or migrated.
 `WinpeStartup\core`, `Drivers`, and `Files` content locations are unchanged.
 BootPacks (Build Packs and Import Packs) are no longer applied.
 Licensed asset imports retain the existing Recast validity policy.

@@ -1,7 +1,7 @@
-# Password-protected BootMenu environment variables
+# Password-protected OSDCloud WinPE environment variables
 
-Use `encryptedEnv` in an `osdcloudbootmenu.json` profile to store encrypted string
-tokens instead of plaintext values. BootMenu asks for a password after selecting
+Use `encryptedEnv` in an `osdcloudwinpeprofile.json` profile to store encrypted string
+tokens instead of plaintext values. OSDCloud WinPE asks for a password after selecting
 the profile, including when a single profile is auto-selected. No archive or
 7-Zip dependency is involved.
 
@@ -11,7 +11,7 @@ image with OSDCloud Boot. Older runtimes reject the new profile section.
 
 ## Require a password to start a profile
 
-The builder's **OSDCloud BootMenu Profiles** table lists in-module **Recast**
+The builder's **OSDCloud WinPE Profiles** table lists in-module **Recast**
 profiles first, followed by **Custom** profiles stored under ProgramData.
 The first **Enable** column controls which profiles are included in the build,
 independently of the selected row. Profile names, sources, and boot-source
@@ -34,12 +34,12 @@ button, and right-click or the keyboard context-menu key opens the row menu:
 - **Clear Password** removes the saved password token from a protected Custom
   profile without changing its folder or ID.
 
-Set Password writes an authenticated `OSDBS1:` token to the optional top-level
+Set Password writes an authenticated `OSDWS1:` token to the optional top-level
 `password` property. It does not store the password itself. Selecting or
 auto-selecting that profile in WinPE requires the password before any selected
 profile assets or commands run. The normal WPF flow uses a masked
 password dialog; `-CLI` uses a masked console prompt. Incorrect passwords retry;
-Cancel or closing the password dialog returns to BootMenu profile selection,
+Cancel or closing the password dialog returns to OSDCloud WinPE profile selection,
 including after auto-selecting the only profile. After an incorrect password,
 retry or use Cancel to choose a different profile. Empty interactive console
 password input also returns to selection. No cancelled profile assets or commands
@@ -48,7 +48,7 @@ a choice: there is no Cancel button, and Escape, Alt+F4, or closing the selector
 cannot dismiss it. The Windows test preview still allows closing.
 Rebuild boot media after setting a password.
 
-For automation, use `Invoke-OSDCloudBootMenu -ProfilePassword $password` with a
+For automation, use `Invoke-OSDCloudWinPE -ProfilePassword $password` with a
 SecureString. An incorrect supplied password terminates rather than prompting.
 Cloning a protected profile preserves its password. Set Password again to change
 it, or remove its `password` property in VS Code to remove the selection gate.
@@ -75,21 +75,21 @@ Import-Module (Join-Path $osdcloud.ModuleBase 'core\modules\OSDCloudWinPE\OSDClo
 # Synthetic values only. For real secrets, avoid literals in command history.
 $password = Read-Host -Prompt 'Choose one password for this profile' -AsSecureString
 try {
-    $serviceToken = Protect-OSDCloudBootString -InputString 'Synthetic service value' -Password $password
-    $wifiToken = Protect-OSDCloudBootString -InputString 'Synthetic Wi-Fi value' -Password $password
+    $serviceToken = Protect-OSDCloudWinPEProfileString -InputString 'Synthetic service value' -Password $password
+    $wifiToken = Protect-OSDCloudWinPEProfileString -InputString 'Synthetic Wi-Fi value' -Password $password
 }
 finally { $password.Dispose() }
 ```
 
-`$serviceToken` and `$wifiToken` are copyable strings beginning with `OSDBS1:`.
+`$serviceToken` and `$wifiToken` are copyable strings beginning with `OSDWS1:`.
 Each encryption uses a fresh salt and IV, so encrypting identical values produces
-different tokens. Without `-Password`, `Protect-OSDCloudBootString` prompts twice
+different tokens. Without `-Password`, `Protect-OSDCloudWinPEProfileString` prompts twice
 with masked input and verifies the confirmation.
 
-## Add tokens to a BootMenu profile
+## Add tokens to a OSDCloud WinPE profile
 
 Add the tokens to an existing profile in
-`C:\ProgramData\OSDeployCore\boot-assets\bootmenu-profiles\<id>\osdcloudbootmenu.json`.
+`C:\ProgramData\OSDeployCore\boot-assets\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`.
 For example, replace the placeholders below with the generated token strings;
 placeholders themselves do not pass validation.
 
@@ -107,7 +107,7 @@ placeholders themselves do not pass validation.
     "SERVICE_TOKEN": "<paste $serviceToken here>",
     "WIFI_PASSWORD": "<paste $wifiToken here>"
   },
-  "osdcloudBootStartup": {
+  "osdcloudWinPE": {
     "main": {
       "commands": [
         "& 'X:\\OSDCloud\\Scripts\\Deploy-Site.ps1'"
@@ -129,7 +129,7 @@ case-insensitively, and not also appear in `env`.
 ## Runtime behavior
 
 1. Rebuild the image with the updated runtime and selected profile, then boot it.
-2. BootMenu selects the profile and requests the shared password using a masked
+2. OSDCloud WinPE selects the profile and requests the shared password using a masked
    console prompt. No prompt occurs for profiles without encrypted variables.
 3. An incorrect password or modified authenticated content permits another attempt.
    Empty input or Ctrl+C cancels the selected profile. Invalid/unsupported token
@@ -138,21 +138,21 @@ case-insensitively, and not also appear in `env`.
    commands do not run if unlocking fails or is cancelled.
 5. Selected-profile `.env` assets are imported, then unlocked values take precedence
    for their names before selected-profile command phases.
-6. Original parent-process values are restored when BootMenu exits, including on
+6. Original parent-process values are restored when OSDCloud WinPE exits, including on
    errors. Child processes retain the values inherited at launch.
 
 System-wide initialization already runs before profile selection; the password
 does not gate it.
 
 For automation, pass a SecureString with
-`Invoke-OSDCloudBootMenu -EnvironmentPassword $password`. A supplied incorrect
+`Invoke-OSDCloudWinPE -EnvironmentPassword $password`. A supplied incorrect
 password terminates instead of prompting. Do not store the password in the profile.
 The encrypted environment is not license-gated; existing asset licensing is unchanged.
 
 To decrypt a token explicitly:
 
 ```powershell
-$value = Unprotect-OSDCloudBootString -Token $serviceToken
+$value = Unprotect-OSDCloudWinPEProfileString -Token $serviceToken
 ```
 
 This command prompts once and returns plaintext. Capture it rather than printing
@@ -163,7 +163,7 @@ it to a console or transcript. It also accepts `-Password`.
 - Version 1 uses PBKDF2-HMAC-SHA256 with 600,000 iterations, a random 32-byte salt,
   AES-256-CBC/PKCS7 with a random 16-byte IV, and an independent HMAC-SHA256 key.
   The HMAC is checked before decryption.
-- The token is `OSDBS1:` followed by Base64 of: version byte `01`, salt, IV,
+- The token is `OSDWS1:` followed by Base64 of: version byte `01`, salt, IV,
   ciphertext, and a 32-byte HMAC over all preceding bytes. The fixed version
   determines algorithms and work factor; no machine-bound DPAPI is used.
 - Windows PowerShell 5.1 requires .NET Framework 4.7.2 or newer for the SHA256

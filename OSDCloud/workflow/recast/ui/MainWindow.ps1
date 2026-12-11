@@ -2,7 +2,7 @@
 .SYNOPSIS
     OSDCloud deployment settings window for the recast workflow.
 .DESCRIPTION
-    Dark single-page card layout that matches OSDCloud Boot and OSDCloud BootMenu.
+    Dark single-page card layout that matches OSDCloud Boot and OSDCloud WinPE.
     Provides the same selections and deployment write-back as the default workflow UI.
 #>
 [CmdletBinding()]

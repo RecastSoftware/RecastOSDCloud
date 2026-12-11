@@ -1,4 +1,4 @@
-function Unlock-OSDCloudBootEnvironment {
+function Unlock-OSDCloudWinPEEnvironment {
     <#
     .SYNOPSIS
         Unlocks all encrypted environment values without assigning them
@@ -16,7 +16,7 @@ function Unlock-OSDCloudBootEnvironment {
         Specifies an optional nonempty SecureString password for unattended use.
 
     .EXAMPLE
-        PS> $values = Unlock-OSDCloudBootEnvironment -Environment $encryptedEnvironment
+        PS> $values = Unlock-OSDCloudWinPEEnvironment -Environment $encryptedEnvironment
 
         Prompts and returns all unlocked values, without modifying the environment.
 
@@ -42,7 +42,7 @@ function Unlock-OSDCloudBootEnvironment {
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Unlocking profile environment"
     foreach ($name in $Environment.Keys) {
-        $null = ConvertTo-OSDCloudBootStringEnvelope -Token $Environment[$name]
+        $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Environment[$name]
     }
     $interactive = -not $PSBoundParameters.ContainsKey('Password')
     while ($true) {
@@ -56,7 +56,7 @@ function Unlock-OSDCloudBootEnvironment {
                 throw [System.OperationCanceledException]::new('Profile environment unlock cancelled.')
             }
             foreach ($name in $Environment.Keys) {
-                $value = Invoke-OSDCloudBootStringCrypto -Token $Environment[$name] -Password $Password
+                $value = Invoke-OSDCloudWinPEProfileStringCrypto -Token $Environment[$name] -Password $Password
                 if ($value.Length -eq 0 -or $value.Length -gt 32766 -or $value.Contains([char]0)) {
                     throw [System.InvalidOperationException]::new('An unlocked value cannot be represented as a nonempty Windows environment variable.')
                 }

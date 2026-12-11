@@ -8,13 +8,13 @@
   },
   "env": {
     "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
-    "OSDCLOUDBOOTMENU_PROFILE": "PowerShell"
+    "OSDCLOUDWINPE_PROFILE": "PowerShell"
   },
   "osdcloudBoot": {
     "requireWinRE": false,
     "installModule": []
   },
-  "osdcloudBootStartup": {
+  "osdcloudWinPE": {
     "enabled": true,
     "onScreenKeyboard": true,
     "showPnpDevices": false,

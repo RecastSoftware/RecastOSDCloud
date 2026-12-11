@@ -1,4 +1,4 @@
-function ConvertTo-OSDCloudBootStringEnvelope {
+function ConvertTo-OSDCloudWinPEProfileStringEnvelope {
     <#
     .SYNOPSIS
         Validates and decodes a versioned encrypted string
@@ -9,10 +9,10 @@ function ConvertTo-OSDCloudBootStringEnvelope {
         and 32-byte authentication tag. Tokens are limited to 1 MiB of plaintext.
 
     .PARAMETER Token
-        Specifies an OSDBS1-prefixed Base64 token.
+        Specifies an OSDWS1-prefixed Base64 token.
 
     .EXAMPLE
-        PS> ConvertTo-OSDCloudBootStringEnvelope -Token $token
+        PS> ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $token
 
         Returns the decoded envelope, or terminates for an invalid token.
 
@@ -33,7 +33,7 @@ function ConvertTo-OSDCloudBootStringEnvelope {
 
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Validating encrypted string format"
-    if ($Token.Length -gt 1398262 -or $Token -notmatch '^OSDBS1:[A-Za-z0-9+/]+={0,2}$') {
+    if ($Token.Length -gt 1398262 -or $Token -notmatch '^OSDWS1:[A-Za-z0-9+/]+={0,2}$') {
         throw [System.FormatException]::new('Invalid or unsupported encrypted string token.')
     }
     try { $bytes = [Convert]::FromBase64String($Token.Substring(7)) }
@@ -44,7 +44,7 @@ function ConvertTo-OSDCloudBootStringEnvelope {
     return ,$bytes
 }
 
-function Invoke-OSDCloudBootStringCrypto {
+function Invoke-OSDCloudWinPEProfileStringCrypto {
     <#
     .SYNOPSIS
         Encrypts or authenticates and decrypts a portable string
@@ -64,7 +64,7 @@ function Invoke-OSDCloudBootStringCrypto {
         Specifies a token to authenticate before decrypting.
 
     .EXAMPLE
-        PS> Invoke-OSDCloudBootStringCrypto -Token $token -Password $password
+        PS> Invoke-OSDCloudWinPEProfileStringCrypto -Token $token -Password $password
 
         Returns plaintext only after successful authentication.
 
@@ -104,7 +104,7 @@ function Invoke-OSDCloudBootStringCrypto {
         $salt = New-Object byte[] 32
         $iv = New-Object byte[] 16
         if ($decrypt) {
-            $envelope = ConvertTo-OSDCloudBootStringEnvelope -Token $Token
+            $envelope = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token
             [Array]::Copy($envelope, 1, $salt, 0, 32)
             [Array]::Copy($envelope, 33, $iv, 0, 16)
         }
@@ -160,7 +160,7 @@ function Invoke-OSDCloudBootStringCrypto {
         [Array]::Copy($ciphertext, 0, $envelope, 49, $ciphertext.Length)
         $tag = $hmac.ComputeHash($envelope, 0, $envelope.Length - 32)
         [Array]::Copy($tag, 0, $envelope, $envelope.Length - 32, 32)
-        return 'OSDBS1:' + [Convert]::ToBase64String($envelope)
+        return 'OSDWS1:' + [Convert]::ToBase64String($envelope)
     }
     finally {
         if ($pointer -ne [IntPtr]::Zero) { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }

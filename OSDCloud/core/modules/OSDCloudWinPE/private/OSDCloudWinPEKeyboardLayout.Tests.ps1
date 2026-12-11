@@ -1,9 +1,9 @@
 BeforeAll {
-    . "$PSScriptRoot\Get-OSDCloudBootMenuKeyboardLayout.ps1"
-    . "$PSScriptRoot\Set-OSDCloudBootMenuKeyboardLayout.ps1"
+    . "$PSScriptRoot\Get-OSDCloudWinPEKeyboardLayout.ps1"
+    . "$PSScriptRoot\Set-OSDCloudWinPEKeyboardLayout.ps1"
 }
 
-Describe 'Get-OSDCloudBootMenuKeyboardLayout' {
+Describe 'Get-OSDCloudWinPEKeyboardLayout' {
     BeforeAll {
         $script:layoutPath = 'TestRegistry:\Keyboard Layouts'
         New-Item -Path $script:layoutPath -Force | Out-Null
@@ -25,7 +25,7 @@ Describe 'Get-OSDCloudBootMenuKeyboardLayout' {
     It 'returns sorted settable layouts with wpeutil input locales and the current layout' {
         Mock Get-CimInstance { [pscustomobject]@{ Layout = '00000409' } }
 
-        $layouts = @(Get-OSDCloudBootMenuKeyboardLayout -Path $script:layoutPath)
+        $layouts = @(Get-OSDCloudWinPEKeyboardLayout -Path $script:layoutPath)
 
         $layouts.Name | Should -Be @('French', 'United States-International', 'US')
         ($layouts | Where-Object Name -EQ 'French').InputLocale | Should -Be '040C:0000040C'
@@ -36,18 +36,18 @@ Describe 'Get-OSDCloudBootMenuKeyboardLayout' {
     It 'still lists layouts when the current layout cannot be detected' {
         Mock Get-CimInstance { throw 'WMI unavailable' }
 
-        $layouts = @(Get-OSDCloudBootMenuKeyboardLayout -Path $script:layoutPath)
+        $layouts = @(Get-OSDCloudWinPEKeyboardLayout -Path $script:layoutPath)
 
         $layouts.Count | Should -Be 3
         @($layouts | Where-Object IsCurrent).Count | Should -Be 0
     }
 }
 
-Describe 'Set-OSDCloudBootMenuKeyboardLayout' {
+Describe 'Set-OSDCloudWinPEKeyboardLayout' {
     It 'runs wpeutil SetKeyboardLayout with the input locale' {
         Mock Start-Process { [pscustomobject]@{ ExitCode = 0 } }
 
-        Set-OSDCloudBootMenuKeyboardLayout -InputLocale '040C:0000040C'
+        Set-OSDCloudWinPEKeyboardLayout -InputLocale '040C:0000040C'
 
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter {
             $FilePath -eq 'wpeutil.exe' -and ($ArgumentList -join ' ') -eq 'SetKeyboardLayout 040C:0000040C' -and $Wait
@@ -57,13 +57,13 @@ Describe 'Set-OSDCloudBootMenuKeyboardLayout' {
     It 'throws when wpeutil exits with a non-zero code' {
         Mock Start-Process { [pscustomobject]@{ ExitCode = 5 } }
 
-        { Set-OSDCloudBootMenuKeyboardLayout -InputLocale '0409:00000409' } | Should -Throw '*exited with code 5*'
+        { Set-OSDCloudWinPEKeyboardLayout -InputLocale '0409:00000409' } | Should -Throw '*exited with code 5*'
     }
 
     It 'rejects malformed input locales' {
         Mock Start-Process { }
 
-        { Set-OSDCloudBootMenuKeyboardLayout -InputLocale '00000409' } | Should -Throw
+        { Set-OSDCloudWinPEKeyboardLayout -InputLocale '00000409' } | Should -Throw
         Should -Invoke Start-Process -Times 0 -Exactly
     }
 }

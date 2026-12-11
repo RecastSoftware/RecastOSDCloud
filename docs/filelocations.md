@@ -1,7 +1,7 @@
 # OSDCloud File Locations
 
 This reference lists the content-discovery paths and fixed configuration inputs
-used by OSDCloud, the standalone BootMenu, PreOOBE, and SetupComplete. It distinguishes automatic
+used by OSDCloud, the standalone OSDCloud WinPE, PreOOBE, and SetupComplete. It distinguishes automatic
 searches from bundled files read directly. It does not list download URLs,
 output-only logs, temporary working files, or Windows executable/DLL lookups.
 Boot image builder asset libraries are separate from these runtime locations.
@@ -11,7 +11,7 @@ Boot image builder asset libraries are separate from these runtime locations.
 - `<drive>:` means a mounted file-system drive letter, not necessarily USB.
   Individual features restrict the letters or eligible volumes as noted below.
 - `<ModuleRoot>` is the installed OSDCloud module directory, not the repository root.
-- `<BootMenuRoot>` is the standalone OSDCloudWinPE module directory.
+- `<OSDCloudWinPERoot>` is the standalone OSDCloudWinPE module directory.
 - `<arch>` is `amd64` or `arm64`.
 - `<name>` and `<application>` are immediate child folders unless stated otherwise.
 - `%ProgramData%` normally resolves to `C:\ProgramData`; `%SystemRoot%` normally
@@ -54,7 +54,7 @@ and [driver pack catalog helpers](../OSDCloud/private/core-driverpack).
 | `<drive>:\OSDCloud\Drivers\<name>` | Selectable extracted driver folders. | Immediate folders containing at least one `.inf` recursively. Saved selections can be re-resolved by their relative path after a drive-letter change. |
 | `<drive>:\OSDCloud\modeldrivers-<arch>\<manufacturer>_<product>_<model>_<build>.<revision>` | Model-specific extracted driver content. | Immediate folders with a valid numeric build suffix and recursive INF content. Deployment matches manufacturer/product and chooses the highest numeric folder build, excluding sources on disks that will be cleared. |
 | `<drive>:\OSDCloud\winpedrivers-<arch>\<manufacturer>_<product>_<model>_<build>.<revision>` | WinPE driver cache inventory. | Same folder-name and recursive INF requirements as ModelDrivers. Inventory only; not automatically loaded or injected. |
-| `<drive>:\OSDCloud\Profiles\<name>` | Cached profile folder inventory. | Immediate folders; not BootMenu or legacy WinpeStartup profile discovery. |
+| `<drive>:\OSDCloud\Profiles\<name>` | Cached profile folder inventory. | Immediate folders; not OSDCloud WinPE or legacy WinpeStartup profile discovery. |
 | `<drive>:\OSDCloud\DriverPacks\OSDManufacturer` | Additional manufacturer-matched deployment drivers or scripts. | Immediate folder names, ZIP basenames, and PowerShell script basenames starting with the device's OSDManufacturer value. |
 | `<drive>:\OSDCloud\DriverPacks\OSDModel` | Additional model-matched deployment drivers or scripts. | Immediate folder names, ZIP basenames, and PowerShell script basenames containing the device's OSDModel value. |
 | `<drive>:\OSDCloud\DriverPacks\OSDProduct` | Additional product-matched deployment drivers or scripts. | Immediate folder names, ZIP basenames, and PowerShell script basenames containing the device's OSDProduct value. |
@@ -67,16 +67,16 @@ Sources: [cache inventory](../OSDCloud/private/core-cache/Get-OSDCoreCacheConten
 and [general asset lookup](../OSDCloud/private/dev/Find-OSDCloudAsset.ps1).
 See [cache behavior](about_osdcorecache.md) for deployment safety and caching details.
 
-## BootMenu and WinPE startup
+## OSDCloud WinPE and WinPE startup
 
 | Searched or read path | Purpose | Discovery rules |
 |---|---|---|
-| `<drive>:\OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json` | Runtime BootMenu Profiles. | Searches X: first, then C: through Z: excluding the already-searched X:. Only this filename in immediate profile folders is discovered. The folder name matches `info.id`; `info.name` is the display name. Duplicate GUIDs use the first discovered profile. |
-| `<BootMenuRoot>\core\PSDefaultParameterValues.json` | Standalone BootMenu defaults. | Fixed module-relative input, not a drive scan. Explicit caller parameters override profile settings, which override these defaults. |
+| `<drive>:\OSDCloud\core\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json` | Runtime OSDCloud WinPE profiles. | Searches X: first, then C: through Z: excluding the already-searched X:. Only this filename in immediate profile folders is discovered. The folder name matches `info.id`; `info.name` is the display name. Duplicate GUIDs use the first discovered profile. |
+| `<OSDCloudWinPERoot>\core\PSDefaultParameterValues.json` | Standalone OSDCloud WinPE defaults. | Fixed module-relative input, not a drive scan. Explicit caller parameters override profile settings, which override these defaults. |
 | `<drive>:\WinpeStartup\Drivers\*.inf` | Supplemental drivers loaded into the running WinPE session. | C: through Z:, recursively. The helper's `SubfolderPath` can override the default root. |
 | `<drive>:\WinpeStartup\Files` | Files copied into the WinPE RAM disk root. | C: through Z:. Content is copied without deleting destination-only files. `SubfolderPath` can override the root. |
 | `X:\WinpeStartup\core\<name>` | Core startup asset folders. | Only immediate child folders contribute environment, registry, and certificate assets. |
-| `<drive>:\WinpeStartup\profiles\<name>\winpestartup.json` | Legacy folder-based WinpeStartup profiles. | C: through Z:. These are separate from BootMenu Profiles. |
+| `<drive>:\WinpeStartup\profiles\<name>\winpestartup.json` | Legacy folder-based WinpeStartup profiles. | C: through Z:. These are separate from OSDCloud WinPE profiles. |
 | `<drive>:\WinpeStartup\profiles\*.json` | Legacy flat WinpeStartup profiles. | Immediate JSON files on C: through Z: remain supported; they have no selected-profile asset folder. |
 | `<ModuleRoot>\core\PSDefaultParameterValues.json` | Legacy WinpeStartup defaults. | Fixed module-relative input used by `Invoke-WinpeStartup`. |
 | `<drive>:\OSDCloud\Config\Scripts\WiFiProfile.xml` | Saved wireless connection profile. | The Wi-Fi helper searches recursively, including hidden files, on file-system drives other than C:. |
@@ -92,8 +92,8 @@ read.
 | `<asset-root>\winpe-reg\*.reg` | WinPE registry customization. | Immediate `.reg` files imported with `reg.exe`. |
 | `<asset-root>\winpe-root-cer\*.cer` | Trusted machine root certificates for WinPE. | Immediate `.cer` files imported with `certutil.exe`. |
 
-Sources: [BootMenu profile discovery](../OSDCloud/core/modules/OSDCloudWinPE/private/Get-OSDCloudBootMenuProfileCandidates.ps1),
-[BootMenu runtime](../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudBootMenu.ps1),
+Sources: [OSDCloud WinPE profile discovery](../OSDCloud/core/modules/OSDCloudWinPE/private/Get-OSDCloudWinPEProfileCandidates.ps1),
+[OSDCloud WinPE runtime](../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudWinPE.ps1),
 [legacy profile discovery](../OSDCloud/private/Get-WinpeStartupProfileCandidates.ps1),
 [startup assets](../OSDCloud/private/WinpeStartup/Import-WinpeStartupAssets.ps1),
 [startup drivers](../OSDCloud/private/WinpeStartup/Initialize-WinpeStartupDrivers.ps1),
@@ -153,7 +153,7 @@ and [package examples](../OSDCloud/core/modules/OSDCloudPost/files/SetupComplete
 | `<ModuleRoot>\workflow\<workflow>\ui\MainWindow.ps1` | Workflow-specific deployment UI script. | Takes precedence over the default candidate. |
 | `<ModuleRoot>\workflow\default\ux\MainWindow.ps1` | Legacy default deployment UI script. | Checked instead of the default `ui` path only when the default `ui` directory is missing. |
 | `<ModuleRoot>\workflow\<workflow>\ux\MainWindow.ps1` | Legacy workflow-specific deployment UI script. | Checked instead of the selected workflow's `ui` path only when that workflow's `ui` directory is missing. |
-| `<ModuleRoot>\core\modules\OSDCloudWinPE\OSDCloudWinPE.psd1` | Bundled standalone BootMenu module. | Explicit module import or Boot builder staging source, not a scan of attached drives. |
+| `<ModuleRoot>\core\modules\OSDCloudWinPE\OSDCloudWinPE.psd1` | Bundled standalone OSDCloud WinPE module. | Explicit module import or Boot builder staging source, not a scan of attached drives. |
 | `<ModuleRoot>\classes\*.ps1` | PowerShell class definitions. | Immediate files loaded before functions; test scripts excluded. |
 | `<ModuleRoot>\private\*.ps1` | Module helper implementations. | Recursive import; test scripts excluded. |
 | `<ModuleRoot>\public\WinOS\*.ps1` | General exported command implementations. | Recursive import; test scripts excluded. |
@@ -175,5 +175,5 @@ and [module loading](../OSDCloud/OSDCloud.psm1).
 | `C:\ProgramData\OSDeployCore\OSDCloud\catalogs\operatingsystems` | `C:\ProgramData\OSDeployCore\OSDCloud\core\operatingsystems` | Old catalogs are not searched, moved, or deleted. |
 | `<drive>:\OSDCloud\PreOOBE` and `<drive>:\OSDCloud\core\PreOOBE` | `<drive>:\OSDCloud\post\PreOOBE` | Old drive-hosted application roots are not searched or migrated. |
 | `<drive>:\OSDCloud\core\SetupComplete` | `<drive>:\OSDCloud\post\SetupComplete` | Old drive-hosted script roots are not searched or migrated. |
-| `<drive>:\OSDCloud\bootmenu-profiles` | `<drive>:\OSDCloud\core\bootmenu-profiles` | Old runtime profile roots are not searched or migrated. |
+| `<drive>:\OSDCloud\osdcloudwinpe-profiles` | `<drive>:\OSDCloud\core\osdcloudwinpe-profiles` | Old runtime profile roots are not searched or migrated. |
 | `<ModuleRoot>\modules` | `<ModuleRoot>\core\modules` | Bundled module sources moved in the package; existing external data is not migrated. |

@@ -55,7 +55,7 @@ function Invoke-PEStartupUpdateModule {
 	}
 
     $escapedName = $Name.Replace("'", "''")
-    $childCommand = New-OSDCloudBootMenuChildCommand -Command "Update-WinpeStartupModule -Name '$escapedName'" -Private
+    $childCommand = New-OSDCloudWinPEChildCommand -Command "Update-WinpeStartupModule -Name '$escapedName'" -Private
     $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
     $description = [System.Security.SecurityElement]::Escape("Update PowerShell Module $Name")
 

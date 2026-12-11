@@ -1,12 +1,12 @@
-function Show-OSDCloudBootMenuProfileWindow {
+function Show-OSDCloudWinPEProfileWindow {
     <#
     .SYNOPSIS
-        Shows a WPF window for selecting an OSDCloud BootMenu profile.
+        Shows a WPF window for selecting an OSDCloud WinPE profile.
 
     .DESCRIPTION
-        Displays the discovered OSDCloud BootMenu profiles in a small dark window
+        Displays the discovered OSDCloud WinPE profiles in a small dark window
         styled like OSDCloud Boot, with a custom title bar showing
-        "OSDCloud BootMenu" and the BootMenu module version, and the Recast logo
+        "OSDCloud WinPE" and the OSDCloud WinPE module version, and the Recast logo
         in the footer. Only profile names are listed; hovering over a
         profile shows its JSON path and asset folder. Start, Enter, or a
         double-click returns the selected profile. Runtime selection requires a
@@ -40,7 +40,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         caller can fall back to the console prompt.
 
     .PARAMETER Profiles
-        Profile candidate objects from Get-OSDCloudBootMenuProfileCandidates. Each
+        Profile candidate objects from Get-OSDCloudWinPEProfileCandidates. Each
         object must have Profile and Path properties and may have AssetPath.
 
     .PARAMETER TestMode
@@ -48,7 +48,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         layout reports the wpeutil command it would run instead of changing the
         layout. Connecting to Wi-Fi reports the network it would connect to.
         Disconnect only reports the adapters it would disconnect.
-        Used by Test-OSDCloudBootMenu in full Windows.
+        Used by Test-OSDCloudWinPE in full Windows.
 
     .PARAMETER WifiAvailable
         Shows the Wi-Fi page. Pass the result of Test-WinpeStartupWifiAvailable.
@@ -62,7 +62,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         first rendered during startup.
 
     .EXAMPLE
-        $selected = Show-OSDCloudBootMenuProfileWindow -Profiles @(Get-OSDCloudBootMenuProfileCandidates)
+        $selected = Show-OSDCloudWinPEProfileWindow -Profiles @(Get-OSDCloudWinPEProfileCandidates)
 
         Shows the profile selector and returns the selected candidate or $null.
 
@@ -70,7 +70,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         System.Management.Automation.PSCustomObject
 
     .NOTES
-        Used by Invoke-OSDCloudBootMenu unless -CLI is specified.
+        Used by Invoke-OSDCloudWinPE unless -CLI is specified.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -97,7 +97,7 @@ function Show-OSDCloudBootMenuProfileWindow {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="OSDCloud BootMenu" Width="640" Height="480" MinWidth="480" MinHeight="360"
+        Title="OSDCloud WinPE" Width="640" Height="480" MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterScreen" Background="#161F5B" BorderBrush="#000000" BorderThickness="1" Topmost="True"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="#F5F5F5"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
@@ -465,7 +465,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         </Grid.RowDefinitions>
         <Border x:Name="TitleBarBackground" Grid.ColumnSpan="2" Background="{StaticResource SidebarBrush}"/>
         <Grid x:Name="TitleBar" Grid.ColumnSpan="2" Background="Transparent"
-              AutomationProperties.Name="OSDCloud BootMenu title bar">
+              AutomationProperties.Name="OSDCloud WinPE title bar">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Style.Triggers>
@@ -487,9 +487,9 @@ function Show-OSDCloudBootMenuProfileWindow {
             </Button>
             <Grid Grid.Column="1" Margin="16,0,24,0" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <TextBlock x:Name="WindowHeading" Text="OSDCloud BootMenu" FontSize="16" FontWeight="SemiBold"
+                <TextBlock x:Name="WindowHeading" Text="OSDCloud WinPE" FontSize="16" FontWeight="SemiBold"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                           AutomationProperties.Name="OSDCloud BootMenu"/>
+                           AutomationProperties.Name="OSDCloud WinPE"/>
                 <TextBlock x:Name="WindowSubtitle" Grid.Column="1" Margin="12,0,0,0"
                            Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="NoWrap"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -516,7 +516,7 @@ function Show-OSDCloudBootMenuProfileWindow {
                     <StackPanel>
                         <ListBox x:Name="Navigation" Background="Transparent" BorderThickness="0" Padding="0" Tag="Compact"
                                  FontSize="15" ItemContainerStyle="{StaticResource SidebarNavigationItemStyle}"
-                                 AutomationProperties.Name="BootMenu navigation" SelectionMode="Single">
+                                 AutomationProperties.Name="OSDCloud WinPE navigation" SelectionMode="Single">
                             <ListBox.Template>
                                 <ControlTemplate TargetType="ListBox">
                                     <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
@@ -525,9 +525,9 @@ function Show-OSDCloudBootMenuProfileWindow {
                                 </ControlTemplate>
                             </ListBox.Template>
                             <ListBoxItem x:Name="ProfileNavigationItem" IsSelected="True"
-                                         ToolTip="Select the BootMenu profile to start."
+                                         ToolTip="Select the OSDCloud WinPE profile to start."
                                          AutomationProperties.Name="Profiles"
-                                         AutomationProperties.HelpText="Show the BootMenu profiles.">
+                                         AutomationProperties.HelpText="Show the OSDCloud WinPE profiles.">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE77B;" Style="{StaticResource SidebarNavigationIconStyle}" Margin="0,0,10,0"/>
                                     <TextBlock Text="Profiles" Style="{StaticResource SidebarLabelStyle}"/>
@@ -578,11 +578,11 @@ function Show-OSDCloudBootMenuProfileWindow {
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource IconStyle}" Text="&#xE77B;"
-                               AutomationProperties.Name="BootMenu profile"/>
+                               AutomationProperties.Name="OSDCloud WinPE profile"/>
                     <StackPanel Grid.Row="0" Grid.Column="1">
-                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="BootMenu Profile"/>
+                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="OSDCloud WinPE profile"/>
                         <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Margin="0,6,0,12"
-                                   Text="Select a BootMenu profile and press start. Hover over a BootMenu profile for details."/>
+                                   Text="Select a OSDCloud WinPE profile and press start. Hover over a OSDCloud WinPE profile for details."/>
                     </StackPanel>
                     <ListBox x:Name="ProfileList" Grid.Row="1" Grid.Column="1"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -700,7 +700,7 @@ function Show-OSDCloudBootMenuProfileWindow {
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button x:Name="StartButton" Content="Start" Width="112" IsDefault="True"
                             Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}" Foreground="#161F5B"
-                            AutomationProperties.Name="Start OSDCloud BootMenu with the selected profile"/>
+                            AutomationProperties.Name="Start OSDCloud WinPE with the selected profile"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -763,7 +763,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         Write-Verbose "[$($MyInvocation.MyCommand.Name)] Module version unavailable: $($_.Exception.Message)"
     }
     $windowSubtitle.Text = if ($TestMode) { "$moduleVersion (Test)".Trim() } else { $moduleVersion }
-    $window.Title = ("OSDCloud BootMenu $($windowSubtitle.Text)").Trim()
+    $window.Title = ("OSDCloud WinPE $($windowSubtitle.Text)").Trim()
 
     $logoPath = Join-Path $PSScriptRoot '..\core\recast-logo.png'
     try {
@@ -895,7 +895,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         $keyboardState.Loaded = $true
 
         try {
-            $layouts = @(Get-OSDCloudBootMenuKeyboardLayout -ErrorAction Stop)
+            $layouts = @(Get-OSDCloudWinPEKeyboardLayout -ErrorAction Stop)
         }
         catch {
             $keyboardLayoutList.IsEnabled = $false
@@ -946,7 +946,7 @@ function Show-OSDCloudBootMenuProfileWindow {
         }
         $window.Cursor = [System.Windows.Input.Cursors]::Wait
         try {
-            Set-OSDCloudBootMenuKeyboardLayout -InputLocale $layout.InputLocale -Confirm:$false -ErrorAction Stop
+            Set-OSDCloudWinPEKeyboardLayout -InputLocale $layout.InputLocale -Confirm:$false -ErrorAction Stop
             foreach ($existingItem in $keyboardLayoutList.Items) {
                 $existingItem.Content = [string]$existingItem.Tag.Name
                 [System.Windows.Automation.AutomationProperties]::SetName($existingItem, [string]$existingItem.Content)
@@ -1209,7 +1209,7 @@ foreach ($interfaceName in $InterfaceNames) {
         $profilePage.Visibility = if ($showKeyboard -or $showWifi) { 'Collapsed' } else { 'Visible' }
         $keyboardPage.Visibility = if ($showKeyboard) { 'Visible' } else { 'Collapsed' }
         $wifiPage.Visibility = if ($showWifi) { 'Visible' } else { 'Collapsed' }
-        # Enter must not start the BootMenu while choosing a keyboard layout or a wireless network.
+        # Enter must not start the OSDCloud WinPE while choosing a keyboard layout or a wireless network.
         $startButton.IsDefault = -not ($showKeyboard -or $showWifi)
         $wifiConnectButton.IsDefault = $showWifi
         if ($showKeyboard) { & $loadKeyboardLayouts }
@@ -1263,7 +1263,7 @@ foreach ($interfaceName in $InterfaceNames) {
 
     $window.Add_ContentRendered({
             if ($StartupStopwatch) {
-                Write-WinpeStartupStatus -Status PASS -Stage 'BootMenu' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
+                Write-WinpeStartupStatus -Status PASS -Stage 'OSDCloud WinPE' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
             }
             if ($wifiPage.Visibility -eq 'Visible') {
                 [void]$wifiNetworkList.Focus()
@@ -1279,11 +1279,11 @@ foreach ($interfaceName in $InterfaceNames) {
         })
 
     try {
-        if (-not $TestMode) { Set-OSDCloudBootMenuConsoleWindowState -State Minimized }
+        if (-not $TestMode) { Set-OSDCloudWinPEConsoleWindowState -State Minimized }
         $dialogResult = $window.ShowDialog()
     }
     finally {
-        if (-not $TestMode) { Set-OSDCloudBootMenuConsoleWindowState -State Restored }
+        if (-not $TestMode) { Set-OSDCloudWinPEConsoleWindowState -State Restored }
     }
 
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DialogResult: $dialogResult"
@@ -1294,7 +1294,7 @@ foreach ($interfaceName in $InterfaceNames) {
     return $null
 }
 
-function Set-OSDCloudBootMenuConsoleWindowState {
+function Set-OSDCloudWinPEConsoleWindowState {
     <#
     .SYNOPSIS
         Changes the hosting console window state
@@ -1307,7 +1307,7 @@ function Set-OSDCloudBootMenuConsoleWindowState {
         Specifies Minimized or Restored.
 
     .EXAMPLE
-        PS> Set-OSDCloudBootMenuConsoleWindowState -State Restored
+        PS> Set-OSDCloudWinPEConsoleWindowState -State Restored
 
         Restores the hosting console.
 
@@ -1330,11 +1330,11 @@ function Set-OSDCloudBootMenuConsoleWindowState {
         [string]$State
     )
 
-    if (-not ('OSDCloudBootMenu.ConsoleWindow' -as [type])) {
+    if (-not ('OSDCloudWinPE.ConsoleWindow' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-namespace OSDCloudBootMenu {
+namespace OSDCloudWinPE {
     public static class ConsoleWindow {
         [DllImport("kernel32.dll")]
         public static extern IntPtr GetConsoleWindow();
@@ -1345,9 +1345,9 @@ namespace OSDCloudBootMenu {
 }
 '@ -ErrorAction Stop
     }
-    $handle = [OSDCloudBootMenu.ConsoleWindow]::GetConsoleWindow()
+    $handle = [OSDCloudWinPE.ConsoleWindow]::GetConsoleWindow()
     if ($handle -ne [IntPtr]::Zero) {
         $command = if ($State -eq 'Minimized') { 6 } else { 9 }
-        [void][OSDCloudBootMenu.ConsoleWindow]::ShowWindowAsync($handle, $command)
+        [void][OSDCloudWinPE.ConsoleWindow]::ShowWindowAsync($handle, $command)
     }
 }

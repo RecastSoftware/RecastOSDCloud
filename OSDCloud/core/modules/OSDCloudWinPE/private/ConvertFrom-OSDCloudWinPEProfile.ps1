@@ -1,34 +1,33 @@
 #Requires -Version 5.1
 
-function ConvertFrom-OSDCloudBootMenuProfile {
+function ConvertFrom-OSDCloudWinPEProfile {
     <#
     .SYNOPSIS
-        Converts a standalone OSDCloud BootMenu profile to runtime settings
+        Converts a standalone OSDCloud WinPE profile to runtime settings
 
     .DESCRIPTION
-        Reads an osdcloudbootmenu.json file and returns the flat settings consumed by
-        Invoke-OSDCloudBootMenu in the boot image. Settings that are omitted stay omitted
-        so runtime defaults apply. Positive menu settings such as ipConfig map
+        Reads an osdcloudwinpeprofile.json file and returns the flat settings consumed by
+        Invoke-OSDCloudWinPE in the boot image. Settings that are omitted stay omitted
+        so runtime defaults apply. Positive profile settings such as ipConfig map
         to the Skip* settings. The legacy wifi setting is ignored: Wi-Fi profiles in
-        the boot image connect before the BootMenu opens. A disabled osdcloudBootStartup section skips the
+        the boot image connect before the OSDCloud WinPE opens. A disabled osdcloudWinPE section skips the
         startup checks and command stages, but retains
         environment variables. A disabled startup, main, or shutdown command section
         returns an empty command list.
 
-        The retired osdcloudBootMenu section is ignored. Deployment commands are
-        configured directly in osdcloudBootStartup.main.commands.
+        Deployment commands are configured directly in osdcloudWinPE.main.commands.
 
-        Environment variables OSDCLOUDBOOTMENU_PROFILE and OSDCLOUDBOOT_AUTHOR are set from
+        Environment variables OSDCLOUDWINPE_PROFILE and OSDCLOUDBOOT_AUTHOR are set from
         info.name and info.author when present. Entries in the env object are added
         as environment variables and override those defaults. Optional encryptedEnv tokens
         and the profile password token are returned separately without prompting or
         decrypting. Stored commands are not executed.
 
     .PARAMETER Path
-        Specifies the osdcloudbootmenu.json file or its containing profile folder.
+        Specifies the osdcloudwinpeprofile.json file or its containing profile folder.
 
     .EXAMPLE
-        PS> ConvertFrom-OSDCloudBootMenuProfile -Path 'C:\Profiles\PowerShell' | ConvertTo-Json
+        PS> ConvertFrom-OSDCloudWinPEProfile -Path 'C:\Profiles\PowerShell' | ConvertTo-Json
 
         Shows the WinpeStartup settings generated for the profile.
 
@@ -45,7 +44,7 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         Date:    2026-10-28
 
     .LINK
-        Assert-OSDCloudBootMenuProfile
+        Assert-OSDCloudWinPEProfile
     #>
     [CmdletBinding()]
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
@@ -55,20 +54,20 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         $Path
     )
     if ((Get-Variable -Name OSDTraceLogSession -Scope Script -ValueOnly -ErrorAction Ignore) -and (Get-Command -Name Write-OSDTraceLog -ErrorAction SilentlyContinue)) {
-        Write-OSDTraceLog -Component $script:OSDTraceLogSession.CommandName -Message 'Calling private function: ConvertFrom-OSDCloudBootMenuProfile' -Parameters $PSBoundParameters
+        Write-OSDTraceLog -Component $script:OSDTraceLogSession.CommandName -Message 'Calling private function: ConvertFrom-OSDCloudWinPEProfile' -Parameters $PSBoundParameters
     }
 
     $ProfileFilePath = if (Test-Path -LiteralPath $Path -PathType Container) {
-        Join-Path $Path 'osdcloudbootmenu.json'
+        Join-Path $Path 'osdcloudwinpeprofile.json'
     }
     else { $Path }
-    Assert-OSDCloudBootMenuProfile -Path $ProfileFilePath
+    Assert-OSDCloudWinPEProfile -Path $ProfileFilePath
     $profileData = Get-Content -LiteralPath $ProfileFilePath -Raw | ConvertFrom-Json
 
     $Result = [ordered]@{}
     if ($profileData.password) { $Result['password'] = $profileData.password }
     $Environment = [ordered]@{}
-    if ($profileData.info.name) { $Environment['OSDCLOUDBOOTMENU_PROFILE'] = $profileData.info.name }
+    if ($profileData.info.name) { $Environment['OSDCLOUDWINPE_PROFILE'] = $profileData.info.name }
     if ($profileData.info.author) { $Environment['OSDCLOUDBOOT_AUTHOR'] = $profileData.info.author }
     if ($profileData.env) {
         foreach ($Variable in $profileData.env.PSObject.Properties) { $Environment[$Variable.Name] = $Variable.Value }
@@ -80,7 +79,7 @@ function ConvertFrom-OSDCloudBootMenuProfile {
         if ($EncryptedEnvironment.Count -gt 0) { $Result['encryptedEnv'] = $EncryptedEnvironment }
     }
 
-    $Startup = $profileData.osdcloudBootStartup
+    $Startup = $profileData.osdcloudWinPE
     $StartupEnabled = $Startup -and ($null -eq $Startup.enabled -or $Startup.enabled)
     $MainCommands = [System.Collections.Generic.List[string]]::new()
 
@@ -91,12 +90,12 @@ function ConvertFrom-OSDCloudBootMenuProfile {
             updateOSDCloud   = 'SkipUpdateOSDCloud'
         }
         foreach ($Key in $Inverted.Keys) {
-            if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudBootMenu:$($Inverted[$Key])"] = -not $Startup.$Key }
+            if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$($Inverted[$Key])"] = -not $Startup.$Key }
         }
         foreach ($Key in 'showPnpDevices', 'showPnpErrors') {
-            if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudBootMenu:$([char]::ToUpper($Key[0]) + $Key.Substring(1))"] = $Startup.$Key }
+            if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$([char]::ToUpper($Key[0]) + $Key.Substring(1))"] = $Startup.$Key }
         }
-        if ($null -ne $Startup.installModules) { $Result['Invoke-OSDCloudBootMenu:InstallModule'] = @($Startup.installModules) }
+        if ($null -ne $Startup.installModules) { $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModules) }
 
         foreach ($Stage in 'startup', 'main', 'shutdown') {
             $Section = $Startup.$Stage
@@ -104,24 +103,24 @@ function ConvertFrom-OSDCloudBootMenuProfile {
             $Label = [char]::ToUpper($Stage[0]) + $Stage.Substring(1)
             $Commands = if ($null -eq $Section.enabled -or $Section.enabled) { @($Section.commands) } else { @() }
             if ($Stage -eq 'main') { foreach ($Command in $Commands) { $MainCommands.Add($Command) } }
-            else { $Result["Invoke-OSDCloudBootMenu:Invoke${Label}Command"] = $Commands }
-            if ($null -ne $Section.noExit) { $Result["Invoke-OSDCloudBootMenu:Invoke${Label}CommandNoExit"] = $Section.noExit }
-            if ($Section.errorAction) { $Result["Invoke-OSDCloudBootMenu:Invoke${Label}CommandEA"] = $Section.errorAction }
+            else { $Result["Invoke-OSDCloudWinPE:Invoke${Label}Command"] = $Commands }
+            if ($null -ne $Section.noExit) { $Result["Invoke-OSDCloudWinPE:Invoke${Label}CommandNoExit"] = $Section.noExit }
+            if ($Section.errorAction) { $Result["Invoke-OSDCloudWinPE:Invoke${Label}CommandEA"] = $Section.errorAction }
         }
     }
     elseif ($Startup) {
         foreach ($Key in 'SkipOnScreenKeyboard', 'SkipIPConfig', 'SkipUpdateOSDCloud') {
-            $Result["Invoke-OSDCloudBootMenu:$Key"] = $true
+            $Result["Invoke-OSDCloudWinPE:$Key"] = $true
         }
-        foreach ($Key in 'ShowPnpDevices', 'ShowPnpErrors') { $Result["Invoke-OSDCloudBootMenu:$Key"] = $false }
-        $Result['Invoke-OSDCloudBootMenu:InstallModule'] = @()
+        foreach ($Key in 'ShowPnpDevices', 'ShowPnpErrors') { $Result["Invoke-OSDCloudWinPE:$Key"] = $false }
+        $Result['Invoke-OSDCloudWinPE:InstallModule'] = @()
         foreach ($Stage in 'Startup', 'Main', 'Shutdown') {
-            $Result["Invoke-OSDCloudBootMenu:Invoke${Stage}Command"] = @()
+            $Result["Invoke-OSDCloudWinPE:Invoke${Stage}Command"] = @()
         }
     }
 
     if ($StartupEnabled) {
-        $Result['Invoke-OSDCloudBootMenu:InvokeMainCommand'] = @($MainCommands)
+        $Result['Invoke-OSDCloudWinPE:InvokeMainCommand'] = @($MainCommands)
     }
     return $Result
 }

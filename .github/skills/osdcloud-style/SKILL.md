@@ -1,6 +1,6 @@
 ---
 name: osdcloud-style
-description: 'Apply the Deploy-OSDCloud WPF visual style. Use whenever adding, editing, or reviewing the deployment settings GUI, workflow MainWindow.xaml or MainWindow.ps1, Device and Identity tabs, OS and driver-pack selectors, menus, logo, Start button, typography, colors, spacing, resizing, keyboard focus, or accessibility. Preserve workflow-specific UI overrides and distinguish the default light deployment UX from the dark BootMenu and OSDCloud Boot builder.'
+description: 'Apply the Deploy-OSDCloud WPF visual style. Use whenever adding, editing, or reviewing the deployment settings GUI, workflow MainWindow.xaml or MainWindow.ps1, Device and Identity tabs, OS and driver-pack selectors, menus, logo, Start button, typography, colors, spacing, resizing, keyboard focus, or accessibility. Preserve workflow-specific UI overrides and distinguish the default light deployment UX from the dark OSDCloud WinPE and OSDCloud Boot builder.'
 ---
 
 # OSDCloud Deployment Style
@@ -9,7 +9,7 @@ description: 'Apply the Deploy-OSDCloud WPF visual style. Use whenever adding, e
 
 Keep the Deploy-OSDCloud settings interface consistent with the active workflow.
 The default deployment UX is a light, conventional WPF window, not the dark
-OSDCloud Boot builder or runtime BootMenu. Creating this skill does not authorize
+OSDCloud Boot builder or runtime OSDCloud WinPE. Creating this skill does not authorize
 a theme migration or changes to deployment behavior.
 
 - Public entry point: [Deploy-OSDCloud.ps1](../../../OSDCloud/public/WinOS/Deploy-OSDCloud.ps1)
@@ -30,7 +30,7 @@ without an explicit request.
 
 ## Default Visual Language
 
-The default XAML uses local property values, not the BootMenu's named brush
+The default XAML uses local property values, not the OSDCloud WinPE's named brush
 dictionary. Its application resource section is empty. Follow existing local
 patterns; do not reference nonexistent `SurfaceBrush`, `CardStyle`, or
 `OptionToggleStyle` resources.
@@ -57,7 +57,7 @@ patterns; do not reference nonexistent `SurfaceBrush`, `CardStyle`, or
   assignment. Preserve its 40-DIP height, uniform scaling, `0,0,0,4` margin,
   and space for the action area.
 - The default UI has text menus rather than a font-icon system. Do not import
-  BootMenu glyphs, sidebar chrome, builder branding, Build/Task prefixes, or
+  OSDCloud WinPE glyphs, sidebar chrome, builder branding, Build/Task prefixes, or
   dark cards merely to unify unrelated interfaces.
 
 ## Window and Layout
@@ -129,7 +129,7 @@ Preserve these named controls and their existing event/data contracts:
   `pwsh.exe` is available; preserve the Privacy action.
 - Preserve identity tooltips and click-to-copy behavior for serial, UUID, and
   hardware hash, including existing clipboard retry handling.
-- The default XAML does not have BootMenu's extensive automation metadata.
+- The default XAML does not have OSDCloud WinPE's extensive automation metadata.
   For new or modified interactive controls, use meaningful accessible names,
   logical tab order, and visible keyboard focus without claiming those
   properties are already implemented throughout the window.

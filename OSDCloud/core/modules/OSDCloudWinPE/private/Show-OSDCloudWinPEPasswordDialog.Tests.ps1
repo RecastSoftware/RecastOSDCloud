@@ -1,9 +1,9 @@
 BeforeAll {
     Add-Type -AssemblyName PresentationFramework
-    . "$PSScriptRoot\OSDCloudBootString.ps1"
-    . "$PSScriptRoot\Show-OSDCloudBootPasswordDialog.ps1"
+    . "$PSScriptRoot\OSDCloudWinPEProfileString.ps1"
+    . "$PSScriptRoot\Show-OSDCloudWinPEPasswordDialog.ps1"
     $script:password = ConvertTo-SecureString 'Synthetic dialog password' -AsPlainText -Force
-    $script:token = Invoke-OSDCloudBootStringCrypto -InputString 'OSDCloudBootMenu profile access' -Password $password
+    $script:token = Invoke-OSDCloudWinPEProfileStringCrypto -InputString 'OSDCloudWinPE profile access' -Password $password
     function Invoke-PasswordDialogTest {
         param ([scriptblock]$Action, [switch]$ConfirmPassword, [string]$Token)
         $owner = [System.Windows.Window]::new()
@@ -23,7 +23,7 @@ BeforeAll {
         $timer.Add_Tick($tick)
         try {
             $timer.Start()
-            $result = Show-OSDCloudBootPasswordDialog -Owner $owner -ConfirmPassword:$ConfirmPassword -Token $Token
+            $result = Show-OSDCloudWinPEPasswordDialog -Owner $owner -ConfirmPassword:$ConfirmPassword -Token $Token
             if ($state.Error) { throw $state.Error }
             return $result
         }
@@ -36,7 +36,7 @@ BeforeAll {
 }
 AfterAll { $script:password.Dispose() }
 
-Describe 'Masked BootMenu profile password dialog' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
+Describe 'Masked OSDCloud WinPE profile password dialog' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     It 'requires nonempty matching confirmation and returns only a SecureString' {
         $result = Invoke-PasswordDialogTest -ConfirmPassword -Action {
             param ($dialog)

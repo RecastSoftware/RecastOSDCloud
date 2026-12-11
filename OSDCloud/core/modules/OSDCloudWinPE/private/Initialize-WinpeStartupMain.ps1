@@ -11,7 +11,7 @@ function Initialize-WinpeStartupMain {
         PowerShell equivalent of the wpeinit/wpeutil block in
         startnet.cmd / ReStartnet.cmd. During Initialize network, renews
         DHCP leases with a bounded wait, then tries Wi-Fi profiles in the
-        boot image before the BootMenu opens.
+        boot image before the OSDCloud WinPE opens.
 
     .EXAMPLE
         Initialize-WinpeStartupMain
@@ -73,7 +73,7 @@ function Initialize-WinpeStartupMain {
 
         $null = Invoke-WinpeStartupDhcpRenew -TimeoutSeconds 15
 
-        # Connect with Wi-Fi profiles in the boot image before the BootMenu opens.
+        # Connect with Wi-Fi profiles in the boot image before the OSDCloud WinPE opens.
         Initialize-WinpeStartupWifi
 
         Write-WinpeStartupStatus -Status INFO -Stage 'Shell' -Message 'Opening maintenance console minimized'

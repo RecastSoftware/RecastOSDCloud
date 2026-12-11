@@ -1,7 +1,7 @@
-function Get-OSDCloudBootMenuKeyboardLayout {
+function Get-OSDCloudWinPEKeyboardLayout {
     <#
     .SYNOPSIS
-        Lists the keyboard layouts available to the standalone OSDCloud BootMenu.
+        Lists the keyboard layouts available to the standalone OSDCloud WinPE.
 
     .DESCRIPTION
         Reads keyboard layouts from
@@ -21,7 +21,7 @@ function Get-OSDCloudBootMenuKeyboardLayout {
         system keyboard layout registry key.
 
     .EXAMPLE
-        Get-OSDCloudBootMenuKeyboardLayout
+        Get-OSDCloudWinPEKeyboardLayout
 
         Lists the keyboard layouts available in the current WinPE session.
 
@@ -29,7 +29,7 @@ function Get-OSDCloudBootMenuKeyboardLayout {
         System.Management.Automation.PSCustomObject
 
     .NOTES
-        Used by Show-OSDCloudBootMenuProfileWindow.
+        Used by Show-OSDCloudWinPEProfileWindow.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]

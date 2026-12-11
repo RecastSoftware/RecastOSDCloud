@@ -1,4 +1,4 @@
-function Unprotect-OSDCloudBootString {
+function Unprotect-OSDCloudWinPEProfileString {
     <#
     .SYNOPSIS
         Decrypts a password-protected OSDCloud string token
@@ -10,19 +10,19 @@ function Unprotect-OSDCloudBootString {
         a variable is preferable to displaying it in a console or transcript.
 
     .PARAMETER Token
-        Specifies the token returned by Protect-OSDCloudBootString.
+        Specifies the token returned by Protect-OSDCloudWinPEProfileString.
 
     .PARAMETER Password
         Specifies a nonempty SecureString password. Omit it for masked entry.
         The caller owns and disposes a supplied SecureString.
 
     .EXAMPLE
-        PS> $value = Unprotect-OSDCloudBootString -Token $token
+        PS> $value = Unprotect-OSDCloudWinPEProfileString -Token $token
 
         Prompts for the password and captures the decrypted string.
 
     .EXAMPLE
-        PS> $value = Unprotect-OSDCloudBootString -Token $token -Password $password
+        PS> $value = Unprotect-OSDCloudWinPEProfileString -Token $token -Password $password
 
         Decrypts using an existing SecureString without prompting.
 
@@ -41,7 +41,7 @@ function Unprotect-OSDCloudBootString {
         Plaintext .NET strings cannot be reliably erased from memory.
 
     .LINK
-        Protect-OSDCloudBootString
+        Protect-OSDCloudWinPEProfileString
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -52,12 +52,12 @@ function Unprotect-OSDCloudBootString {
 
     $Error.Clear()
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Decrypting string"
-    $null = ConvertTo-OSDCloudBootStringEnvelope -Token $Token
+    $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token
     $ownsPassword = -not $PSBoundParameters.ContainsKey('Password')
     try {
         if ($ownsPassword) { $Password = Read-Host -Prompt 'Decryption password (empty cancels)' -AsSecureString }
         if ($null -eq $Password -or $Password.Length -eq 0) { throw [System.OperationCanceledException]::new('String decryption cancelled.') }
-        return Invoke-OSDCloudBootStringCrypto -Token $Token -Password $Password
+        return Invoke-OSDCloudWinPEProfileStringCrypto -Token $Token -Password $Password
     }
     finally {
         if ($ownsPassword -and $Password) { $Password.Dispose() }
