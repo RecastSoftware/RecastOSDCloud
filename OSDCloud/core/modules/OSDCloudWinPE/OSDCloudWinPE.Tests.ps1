@@ -182,11 +182,10 @@ Describe 'Module-owned BootMenu runtime' {
             Should -Invoke Start-Process -Times 0 -Exactly
         }
 
-        It 'gates BootPack and asset discovery before filesystem access' {
+        It 'gates asset discovery before filesystem access' {
             Mock Test-Path { throw 'Unexpected asset discovery' }
             Mock Get-ChildItem { throw 'Unexpected asset enumeration' }
             Mock Write-Warning { }
-            @(Expand-WinpeStartupBootPack -Path 'X:\OSDCloud\boot-packs' -Destination 'X:\WinpeStartup\core').Count | Should -Be 0
             Import-WinpeStartupAssets -Path @('X:\selected') -SystemDrive 'X:'
             Should -Invoke Test-Path -Times 0 -Exactly
             Should -Invoke Get-ChildItem -Times 0 -Exactly

@@ -39,7 +39,7 @@ examples. Do not execute stored commands during authoring or validation.
 | `env` | Map of environment variable names to strings; no secrets |
 | `encryptedEnv` | Map of environment names to password-encrypted `OSDBS1:` string tokens |
 | `password` | Optional `OSDBS1:` profile access token, not a plaintext password |
-| `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `installModule`, `buildPacks`, `importPacks` |
+| `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `installModule` |
 | `osdcloudBootStartup` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the BootMenu opens), `ipConfig`, `updateOSDCloud`, `installModules`, `startup`, `main`, `shutdown` |
 | `osdcloudBootMenu` | `enabled`, `command` (`Invoke-OSDCloudBootMenu`), `parameters` object |
 
@@ -52,15 +52,8 @@ examples. Do not execute stored commands during authoring or validation.
 - `osdcloudBoot.installModule` adds modules at build time. Entries may be module
   name strings or `{ "name": "Module", "version": "1.2.3", "source": "PSGallery", "enabled": true }`.
   Version and source are optional; disabled entries are skipped.
-- `osdcloudBoot.buildPacks` and `osdcloudBoot.importPacks` are arrays of
-  `{ "id": "<Pack GUID>", "name": "<display name>" }` references to OSDCloud
-  BootPacks (licensed). `id` is required and matched to `bootpack.json` `info.id`
-  in the build profile's `boot-packs` folder, then `boot-assets\boot-packs`; `name`
-  is informational. Build Packs are applied to the image when the profile is built.
-  Import Packs are copied to `OSDCloud\core\bootmenu-profiles\<profile>\boot-packs\<id>`
-  and applied by `Invoke-OSDCloudBootMenu` only when that profile is selected:
-  `.env`, `.reg`, and `.cer` items are imported, then Execute scripts run. Use the
-  OSDCloudBoot Packs page (or `Set-OSDCloudBootMenuProfilePack`) to edit them.
+- `osdcloudBoot.buildPacks` and `osdcloudBoot.importPacks` were removed with
+  BootPacks. Profiles containing either property are rejected; delete it.
 - `osdcloudBootStartup.installModules` is an array of names updated at runtime,
   not an image-injection list.
 - Each `startup`/`main`/`shutdown` object accepts `enabled`, `commands` (string

@@ -73,11 +73,9 @@ See [cache behavior](about_osdcorecache.md) for deployment safety and caching de
 |---|---|---|
 | `<drive>:\OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json` | Runtime BootMenu Profiles. | Searches X: first, then C: through Z: excluding the already-searched X:. Only this filename in immediate profile folders is discovered. The folder name matches `info.id`; `info.name` is the display name. Duplicate GUIDs use the first discovered profile. |
 | `<BootMenuRoot>\core\PSDefaultParameterValues.json` | Standalone BootMenu defaults. | Fixed module-relative input, not a drive scan. Explicit caller parameters override profile settings, which override these defaults. |
-| `X:\OSDCloud\boot-packs\<id>\bootpack.cab` and `bootpack.json` | Build-level Import Packs. | Immediate Pack folders; processed before standard startup initialization when licensed. |
-| `<selected-BootMenu-profile>\boot-packs\<id>\bootpack.cab` and `bootpack.json` | Selected-profile Import Packs. | Immediate Pack folders; processed after profile selection when licensed. |
 | `<drive>:\WinpeStartup\Drivers\*.inf` | Supplemental drivers loaded into the running WinPE session. | C: through Z:, recursively. The helper's `SubfolderPath` can override the default root. |
 | `<drive>:\WinpeStartup\Files` | Files copied into the WinPE RAM disk root. | C: through Z:. Content is copied without deleting destination-only files. `SubfolderPath` can override the root. |
-| `X:\WinpeStartup\core\<name>` | Core startup asset folders, including expanded build-level Import Packs. | Only immediate child folders contribute environment, registry, and certificate assets. |
+| `X:\WinpeStartup\core\<name>` | Core startup asset folders. | Only immediate child folders contribute environment, registry, and certificate assets. |
 | `<drive>:\WinpeStartup\profiles\<name>\winpestartup.json` | Legacy folder-based WinpeStartup profiles. | C: through Z:. These are separate from BootMenu Profiles. |
 | `<drive>:\WinpeStartup\profiles\*.json` | Legacy flat WinpeStartup profiles. | Immediate JSON files on C: through Z: remain supported; they have no selected-profile asset folder. |
 | `<ModuleRoot>\core\PSDefaultParameterValues.json` | Legacy WinpeStartup defaults. | Fixed module-relative input used by `Invoke-WinpeStartup`. |
@@ -85,9 +83,8 @@ See [cache behavior](about_osdcorecache.md) for deployment safety and caching de
 
 For each applicable asset root below, imports are nonrecursive and require a
 valid Recast license. Asset roots are immediate `X:\WinpeStartup\core\<name>`
-folders, the selected folder-based startup profile, and expanded selected-profile
-Import Pack folders. Build-level Packs expand under `X:\WinpeStartup\core`;
-selected-profile Packs expand under `X:\OSDCloud\bootpack-expanded`.
+folders and the selected folder-based startup profile. BootPack folders are not
+read.
 
 | Searched path within an asset root | Purpose | Discovery rules |
 |---|---|---|
@@ -97,7 +94,6 @@ selected-profile Packs expand under `X:\OSDCloud\bootpack-expanded`.
 
 Sources: [BootMenu profile discovery](../OSDCloud/core/modules/OSDCloudWinPE/private/Get-OSDCloudBootMenuProfileCandidates.ps1),
 [BootMenu runtime](../OSDCloud/core/modules/OSDCloudWinPE/public/Invoke-OSDCloudBootMenu.ps1),
-[Import Pack processing](../OSDCloud/core/modules/OSDCloudWinPE/private/Invoke-WinpeStartupBootPackScripts.ps1),
 [legacy profile discovery](../OSDCloud/private/Get-WinpeStartupProfileCandidates.ps1),
 [startup assets](../OSDCloud/private/WinpeStartup/Import-WinpeStartupAssets.ps1),
 [startup drivers](../OSDCloud/private/WinpeStartup/Initialize-WinpeStartupDrivers.ps1),

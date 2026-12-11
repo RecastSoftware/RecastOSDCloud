@@ -57,6 +57,10 @@ function Show-OSDCloudBootMenuProfileWindow {
         Indicates the device is online. When -WifiAvailable is set and this is
         not, the window opens on the Wi-Fi page.
 
+    .PARAMETER StartupStopwatch
+        Optional monotonic timer used to report the time until the selector is
+        first rendered during startup.
+
     .EXAMPLE
         $selected = Show-OSDCloudBootMenuProfileWindow -Profiles @(Get-OSDCloudBootMenuProfileCandidates)
 
@@ -79,7 +83,9 @@ function Show-OSDCloudBootMenuProfileWindow {
 
         [switch]$WifiAvailable,
 
-        [switch]$NetworkConnected
+        [switch]$NetworkConnected,
+
+        [System.Diagnostics.Stopwatch]$StartupStopwatch
     )
 
     $Error.Clear()
@@ -1256,6 +1262,9 @@ foreach ($interfaceName in $InterfaceNames) {
         })
 
     $window.Add_ContentRendered({
+            if ($StartupStopwatch) {
+                Write-WinpeStartupStatus -Status PASS -Stage 'BootMenu' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
+            }
             if ($wifiPage.Visibility -eq 'Visible') {
                 [void]$wifiNetworkList.Focus()
             }

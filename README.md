@@ -73,8 +73,9 @@ its private helpers, without rerunning
 is already detected. Synchronous utility failures are reported to the caller.
 
 Runtime profiles are discovered at `<drive>:\OSDCloud\core\bootmenu-profiles`;
-the old `<drive>:\OSDCloud\bootmenu-profiles` location is not searched or migrated. BootPack and
+the old `<drive>:\OSDCloud\bootmenu-profiles` location is not searched or migrated.
 `WinpeStartup\core`, `Drivers`, and `Files` content locations are unchanged.
+BootPacks (Build Packs and Import Packs) are no longer applied.
 Licensed asset imports retain the existing Recast validity policy.
 Legacy `Invoke-WinpeStartup`, its helpers, defaults, and profiles are unchanged.
 

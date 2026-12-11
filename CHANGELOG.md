@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- OSDCloud BootMenu startup status lines now use the same ISO timestamp as USB drive-letter messages. Routine progress is DarkGray; color is reserved for notable waits, successful outcomes and warnings/errors. Fixed-pause messages are replaced with firewall and boot-info progress, while DHCP lease renewal remains visibly marked.
 - Use the name **OSDCloud Post PreOOBE** consistently in window titles, status and log messages, the `OOBE.cmd` failure message and documentation. Command, module, file and log names such as `Invoke-OSDCloudPreOOBE` and `OSDCloudPreOOBE.log`, and the `:: RecastOSDCloud PreOOBE` block markers, are unchanged.
 - Stop reading `ID_REGISTEREDEMAIL` and the license email: `OSDCoreDevice` no longer has `idRegisteredEmail` (personal information), and the registered message no longer shows an email. `idRegisteredLicense` is unchanged.
 - OSDCloud BootMenu honors an optional `OSDCloud\core\bootmenu-profiles\order.json` (`schemaVersion` 1, `profiles` list of `info.id` GUIDs) written by the OSDCloud Boot builder. Ordered profiles are listed first in that order; unlisted profiles follow sorted by name, and a malformed file is ignored with a warning.
@@ -40,6 +41,10 @@ All notable changes to this project will be documented in this file.
 - PreOOBE runs Install staged drivers first, since OEM drivers may be needed for connectivity and time sync. For demos, the window waits for **Start** before running tasks, the step button reads **Start** during each countdown to begin that step immediately, and a **Continue to OOBE** button replaces the 15-second automatic completion countdown. A collapsible left pane lists each step with a checkbox; unchecking a step before it starts skips it. The resize border is widened to 8 pixels without changing the visible border.
 - Fix the PreOOBE connectivity probe failing with "The remote certificate is invalid". `https://www.msftconnecttest.com` serves a mismatched Akamai certificate; the probe now checks NCSI over HTTP and validates HTTPS against `https://sls.update.microsoft.com/`. Certificate failures log TLS, certificate chain, proxy, DNS and time-service diagnostics and run a ±1 hour clock shift test that always restores the clock.
 - Keep OOBE and SetupComplete menus topmost after rendering so ordinary Windows Setup windows cannot cover them. Log activation, topmost state and window bounds instead of claiming rendering proves visibility.
+
+### Removed
+
+- OSDCloud BootMenu no longer applies Import Packs or Build Packs. `X:\OSDCloud\boot-packs` and selected-profile `boot-packs` folders are ignored, and their `.env`, `.reg`, `.cer`, and script items are no longer imported or run. `osdcloudbootmenu.json` profiles containing `osdcloudBoot.buildPacks` or `osdcloudBoot.importPacks` are rejected with a message to delete the property. Normal `WinpeStartup\core` and selected-profile assets are unchanged.
 
 ### Added
 

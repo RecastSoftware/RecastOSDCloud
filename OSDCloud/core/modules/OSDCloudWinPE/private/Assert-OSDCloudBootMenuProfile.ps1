@@ -11,9 +11,8 @@ function Assert-OSDCloudBootMenuProfile {
         ignored without a warning so profiles written by newer OSDCloudBoot versions still
         load. Supported top-level sections are
         schemaVersion (must be 1), info, env, encryptedEnv, password, osdcloudBoot, osdcloudBootStartup,
-        and osdcloudBootMenu. osdcloudBoot.buildPacks and
-        osdcloudBoot.importPacks contain objects with a GUID id and an optional name that
-        reference OSDCloud BootPacks. Active profiles require at least one Main command; a
+        and osdcloudBootMenu. osdcloudBoot.buildPacks and osdcloudBoot.importPacks are
+        rejected because BootPacks were removed. Active profiles require at least one Main command; a
         legacy-disabled startup section or Main phase remains valid. Stored commands are not executed. Invalid content produces a
         terminating error that identifies the file. encryptedEnv maps environment names
         to OSDBS1 encrypted tokens. Validation never prompts or decrypts values.
@@ -237,21 +236,10 @@ function Assert-OSDCloudBootMenuProfile {
 
     $BootImage = & $AssertSection $profileData 'osdcloudBoot'
     if ($BootImage) {
-        & $AssertKeys $BootImage 'osdcloudBoot.' @('requireWinPE', 'requireWinRE', 'installModule', 'buildPacks', 'importPacks')
-        foreach ($PackKey in 'buildPacks', 'importPacks') {
-            $Packs = $BootImage.PSObject.Properties[$PackKey]
-            if (-not $Packs) { continue }
-            if ($Packs.Value -isnot [System.Array]) { & $Fail "'osdcloudBoot.$PackKey' must be a JSON array." }
-            $SeenPackIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-            foreach ($Pack in $Packs.Value) {
-                if (-not (& $IsObject $Pack)) { & $Fail "'osdcloudBoot.$PackKey' must contain JSON objects." }
-                & $AssertKeys $Pack "osdcloudBoot.$PackKey." @('id', 'name')
-                $PackId = [guid]::Empty
-                if ($Pack.id -isnot [System.String] -or -not [guid]::TryParse($Pack.id, [ref]$PackId) -or $PackId -eq [guid]::Empty) {
-                    & $Fail "'osdcloudBoot.$PackKey.id' must be a GUID string."
-                }
-                if (-not $SeenPackIds.Add($PackId.ToString())) { & $Fail "'osdcloudBoot.$PackKey' contains duplicate id '$($Pack.id)'." }
-                & $AssertString $Pack "osdcloudBoot.$PackKey." 'name'
+        & $AssertKeys $BootImage 'osdcloudBoot.' @('requireWinPE', 'requireWinRE', 'installModule')
+        foreach ($RemovedKey in 'buildPacks', 'importPacks') {
+            if ($BootImage.PSObject.Properties[$RemovedKey]) {
+                & $Fail "'osdcloudBoot.$RemovedKey' is no longer supported because BootPacks were removed. Delete the property."
             }
         }
         & $AssertBoolean $BootImage 'osdcloudBoot.' 'requireWinRE'

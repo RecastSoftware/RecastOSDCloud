@@ -14,4 +14,7 @@ function Invoke-WpeInit {
     param ()
 
     $null = & wpeinit.exe 2>&1
+    if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+        Write-Warning "Invoke-WpeInit: wpeinit.exe returned exit code $LASTEXITCODE."
+    }
 }

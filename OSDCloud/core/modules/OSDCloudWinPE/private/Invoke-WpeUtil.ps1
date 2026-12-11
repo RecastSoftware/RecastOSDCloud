@@ -20,4 +20,7 @@ function Invoke-WpeUtil {
     )
 
     $null = & wpeutil.exe $Command 2>&1
+    if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+        Write-Warning "Invoke-WpeUtil: wpeutil.exe $Command returned exit code $LASTEXITCODE."
+    }
 }

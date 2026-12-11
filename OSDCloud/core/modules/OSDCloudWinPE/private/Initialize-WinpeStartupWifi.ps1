@@ -39,6 +39,7 @@ function Initialize-WinpeStartupWifi {
 
     $profileFiles = @(Get-ChildItem -Path 'X:\WinpeStartup\core\*\wifi-profiles\*.xml' -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })
     if ($profileFiles.Count -eq 0) {
+        Write-WinpeStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No saved profiles'
         Write-Verbose 'Initialize-WinpeStartupWifi: No Wi-Fi profiles in the boot image.'
         return
     }
@@ -46,20 +47,30 @@ function Initialize-WinpeStartupWifi {
         return
     }
 
+    $wifiTimer = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         if (Test-WinpeStartupNetworkConnected) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Network connected. Adding Wi-Fi profiles"
+            Write-WinpeStartupStatus -Status START -Stage 'Wi-Fi' -Message 'Adding profiles to connected network'
             $null = Import-WinpeStartupWifiProfiles
+            Write-WinpeStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Saved profiles added'
             return
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Initialize Wi-Fi"
+        Write-WinpeStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Waiting for internet (30s each; Esc cancels)'
         $wifi = Import-WinpeStartupWifiProfiles -Connect -TimeoutSeconds 30
         if (-not $wifi.Connected -and $wifi.Imported.Count -gt 0) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not connected. Select a network in the BootMenu Wi-Fi page"
+            Write-WinpeStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No internet via saved profiles; check Wi-Fi or CLI'
+        }
+        elseif (-not $wifi.Connected) {
+            Write-WinpeStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No saved profile was added'
         }
     }
     catch {
         Write-Warning "Initialize-WinpeStartupWifi: $($_.Exception.Message)"
+        Write-WinpeStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Profile setup failed; continuing'
+    }
+    finally {
+        $wifiTimer.Stop()
+        Write-WinpeStartupStatus -Status INFO -Stage 'Wi-Fi' -Message ('Setup elapsed {0:N1}s' -f $wifiTimer.Elapsed.TotalSeconds)
     }
 }

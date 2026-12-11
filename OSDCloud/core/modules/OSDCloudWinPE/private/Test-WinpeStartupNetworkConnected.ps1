@@ -6,10 +6,11 @@ function Test-WinpeStartupNetworkConnected {
         Tests whether WinPE has an internet connection.
 
     .DESCRIPTION
-        Opens a TCP connection to 1.1.1.1:80 first because Test-NetConnection is
-        not available in WinPE. When that fails, requests the Microsoft NCSI test
-        URL (plain HTTP, what Windows uses natively) and then a generic HTTP
-        address with Test-OSDCloudInternetConnection.
+        Checks TCP 1.1.1.1:80, then the Microsoft NCSI URL and a generic HTTP
+        address. The total check is bounded by TimeoutSeconds.
+
+    .PARAMETER TimeoutSeconds
+        Maximum duration for all connection checks.
 
     .EXAMPLE
         PS> Test-WinpeStartupNetworkConnected
@@ -29,22 +30,48 @@ function Test-WinpeStartupNetworkConnected {
     #>
     [CmdletBinding()]
     [OutputType([bool])]
-    param ()
+    param (
+        [Parameter()]
+        [ValidateRange(1, 30)]
+        [int]$TimeoutSeconds = 6
+    )
 
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    Write-WinpeStartupStatus -Status INFO -Stage 'Network' -Message 'Checking internet'
     $tcpClient = $null
+    $asyncResult = $null
     try {
-        $tcpClient = [System.Net.Sockets.TcpClient]::new('1.1.1.1', 80)
-        return $true
+        $tcpClient = [System.Net.Sockets.TcpClient]::new()
+        $asyncResult = $tcpClient.BeginConnect('1.1.1.1', 80, $null, $null)
+        $waitMilliseconds = [int][Math]::Min(2000, [Math]::Max(1, [Math]::Floor($TimeoutSeconds * 1000 - $timer.Elapsed.TotalMilliseconds)))
+        if ($asyncResult.AsyncWaitHandle.WaitOne($waitMilliseconds, $false)) {
+            $tcpClient.EndConnect($asyncResult)
+            $timer.Stop()
+            Write-WinpeStartupStatus -Status PASS -Stage 'Network' -Message ('Internet reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+            return $true
+        }
+        Write-Verbose 'Test-WinpeStartupNetworkConnected: TCP probe timed out.'
     }
     catch {
         Write-Verbose 'Test-WinpeStartupNetworkConnected: TCP 1.1.1.1:80 is not reachable.'
     }
     finally {
+        if ($asyncResult) { $asyncResult.AsyncWaitHandle.Close() }
         if ($tcpClient) { $tcpClient.Close() }
     }
 
-    if (Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt') {
-        return $true
+    foreach ($uri in @('http://www.msftconnecttest.com/connecttest.txt', 'google.com')) {
+        $remainingSeconds = [int][Math]::Floor($TimeoutSeconds - $timer.Elapsed.TotalSeconds)
+        if ($remainingSeconds -lt 1) { break }
+        $probeTimeout = [Math]::Min(2, $remainingSeconds)
+        if (Test-OSDCloudInternetConnection -Uri $uri -TimeoutSec $probeTimeout) {
+            $timer.Stop()
+            Write-WinpeStartupStatus -Status PASS -Stage 'Network' -Message ('Internet reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+            return $true
+        }
     }
-    [bool](Test-OSDCloudInternetConnection)
+
+    $timer.Stop()
+    Write-WinpeStartupStatus -Status INFO -Stage 'Network' -Message ('Internet unavailable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+    return $false
 }

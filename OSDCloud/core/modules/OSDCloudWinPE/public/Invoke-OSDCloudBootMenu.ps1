@@ -11,7 +11,9 @@ function Invoke-OSDCloudBootMenu {
         apply a startup profile, and then run startup steps in order including
         environment setup, drivers, files, hardware checks, connectivity, module
         updates, script execution, and optional URL/command invocations.
-        Startup output is transcribed to X:\Windows\Temp\osdcloudbootmenu.log.
+        Concise startup progress is written to the console and transcript at
+        X:\Windows\Temp\osdcloudbootmenu.log. Wait messages state their purpose
+        and limit; stage durations help identify slow startup steps.
 
         Discovers only OSDCloud\core\bootmenu-profiles\<id>\osdcloudbootmenu.json on attached
         drives. Each folder name matches info.id; info.name is the display name.
@@ -75,8 +77,8 @@ function Invoke-OSDCloudBootMenu {
         one shared password. Authentication failures retry; empty input or Ctrl+C
         cancels without running selected-profile assets or commands. Malformed tokens
         stop execution. Existing system-wide initialization precedes profile selection.
-        Unlocked variables override selected-profile .env entries before Import Pack
-        scripts and command phases run. Original parent-process values are restored
+        Unlocked variables override selected-profile .env entries before command
+        phases run. Original parent-process values are restored
         when this function exits; children retain their inherited values. Values are
         plaintext in memory and must not be printed by consuming scripts.
 
@@ -93,18 +95,6 @@ function Invoke-OSDCloudBootMenu {
         are skipped without errors, warnings, or asset summaries. Profile JSON
         loading, its env section, and built-in shell setup are not
         license-gated.
-
-        OSDCloud Import Packs are also license-gated. Build-level Import Packs in
-        X:\OSDCloud\boot-packs\<id> are expanded to
-        X:\WinpeStartup\core\bootpack-<id> before Core assets are imported, so
-        their .env, winpe-reg, and winpe-root-cer files are applied with Core.
-        Their Execute scripts run after WinPE initialization and before
-        profiles are discovered. Import Packs attached to the selected profile
-        (<profile folder>\boot-packs\<id>) are expanded to
-        X:\OSDCloud\bootpack-expanded\<id> after the profile assets are
-        imported, then their assets are imported and Execute scripts run.
-        Command scripts (.cmd) run with cmd.exe and .ps1 scripts run with Windows
-        PowerShell. Invalid Packs and script failures warn and continue.
 
         This function only runs in WinPE where SystemDrive is X:. If it is called
         outside WinPE, it writes a warning and exits without running startup steps.
@@ -307,6 +297,7 @@ function Invoke-OSDCloudBootMenu {
         }
 
         $startupSystemDrive = $env:SystemDrive
+        $startupStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
         $startupLogPath = 'X:\Windows\Temp\osdcloudbootmenu.log'
         try {
             $startupLogDirectory = Split-Path -Path $startupLogPath -Parent
@@ -581,31 +572,44 @@ function Invoke-OSDCloudBootMenu {
             }
         }
 
-        # Expand build-level Import Packs into WinpeStartup Core asset folders before Core assets are imported
-        $buildImportPackPaths = @(Expand-WinpeStartupBootPack -Path "$startupSystemDrive\OSDCloud\boot-packs" `
-                -Destination "$startupSystemDrive\WinpeStartup\core" -Prefix 'bootpack-' -SystemDrive $startupSystemDrive)
-
-        # Initialize WinPE environment (shell folders, env vars, registry)
+        $stageTimer = [System.Diagnostics.Stopwatch]::StartNew()
+        Write-WinpeStartupStatus -Status START -Stage 'Environment' -Message 'Setting up WinPE'
         Initialize-WinpeStartupEnvironment
+        $stageTimer.Stop()
+        Write-WinpeStartupStatus -Status INFO -Stage 'Environment' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
-        # Load drivers from WinpeStartup\Drivers on attached drives
+        $stageTimer.Restart()
+        Write-WinpeStartupStatus -Status START -Stage 'Drivers' -Message 'Loading startup drivers'
         Initialize-WinpeStartupDrivers
+        $stageTimer.Stop()
+        Write-WinpeStartupStatus -Status INFO -Stage 'Drivers' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
-        # Copy files from WinpeStartup\Files on attached drives into the RAM disk
+        $stageTimer.Restart()
+        Write-WinpeStartupStatus -Status START -Stage 'Files' -Message 'Copying startup files'
         Initialize-WinpeStartupFiles
+        $stageTimer.Stop()
+        Write-WinpeStartupStatus -Status INFO -Stage 'Files' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
-        # Run wpeinit and wpeutil commands and wait for initialization to complete
+        $stageTimer.Restart()
+        Write-WinpeStartupStatus -Status START -Stage 'WinPE' -Message 'Initializing devices and network'
         Initialize-WinpeStartupMain
+        $stageTimer.Stop()
+        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
         Start-Sleep -Seconds 3
 
-        # Run build-level Import Pack scripts before the BootMenu is shown
-        Invoke-WinpeStartupBootPackScripts -Path $buildImportPackPaths
-
+        $stageTimer.Restart()
         try {
+            Write-WinpeStartupStatus -Status START -Stage 'Profiles' -Message 'Discovering profiles'
             $candidateProfiles = @(Get-OSDCloudBootMenuProfileCandidates -ErrorAction Stop)
+            $stageTimer.Stop()
+            Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+                -Message ("Found {0} profile(s) ({1:N1}s)" -f $candidateProfiles.Count, $stageTimer.Elapsed.TotalSeconds)
         }
         catch {
+            $stageTimer.Stop()
             Write-Warning "Invoke-OSDCloudBootMenu: Profile discovery failed: $($_.Exception.Message)"
+            Write-WinpeStartupStatus -Status FAIL -Stage 'Profiles' `
+                -Message ('Discovery failed ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
             $skipExecution = $true
             return
         }
@@ -625,6 +629,8 @@ function Invoke-OSDCloudBootMenu {
             if ($candidateProfiles.Count -eq 1) {
                 $selectedProfile = $orderedProfiles[0]
                 Write-Verbose "Invoke-OSDCloudBootMenu: Auto-selected only available profile '$($selectedProfile.Path)'"
+                Write-WinpeStartupStatus -Status PASS -Stage 'Profiles' `
+                    -Message ('Single profile selected ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             }
             $useConsolePrompt = [bool]$CLI
             $windowWifi = $null
@@ -639,7 +645,9 @@ function Invoke-OSDCloudBootMenu {
                                 NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
                             }
                         }
-                        $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles @windowWifi -ErrorAction Stop
+                        Write-WinpeStartupStatus -Status INFO -Stage 'BootMenu' -Message 'Opening profile selector'
+                        $selectedProfile = Show-OSDCloudBootMenuProfileWindow -Profiles $orderedProfiles @windowWifi `
+                            -StartupStopwatch $startupStopwatch -ErrorAction Stop
                         $wifiOffered = $true
                         if (-not $selectedProfile) {
                             Write-Warning 'Invoke-OSDCloudBootMenu: Select a profile to continue.'
@@ -652,6 +660,8 @@ function Invoke-OSDCloudBootMenu {
                     }
                 }
                 if (-not $selectedProfile -and $useConsolePrompt) {
+                    Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+                        -Message ('Console selector ready ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
                     if (-not $wifiOffered) {
                         Invoke-WinpeStartupManager WiFi
                         $wifiOffered = $true
@@ -659,7 +669,7 @@ function Invoke-OSDCloudBootMenu {
                     Write-Host ''
                     Write-Host -ForegroundColor Cyan 'OSDCloud BootMenu Profiles:'
                     $orderedProfiles |
-                        Select-Object Index, Profile, Path |
+                        Select-Object Index, Profile |
                         Format-Table -AutoSize | Out-String | Write-Host
 
                     while (-not $selectedProfile) {
@@ -706,8 +716,8 @@ function Invoke-OSDCloudBootMenu {
                 if ($environmentProperty) { $profileEnvironment = $profileDefaults['env'] }
 
                 Add-WinpeStartupDefaults -InputObject $profileDefaults -SourceName $selectedProfile.Path -KeyFormat Any
-                Write-Host "[$(Get-Date -format s)] BootMenu profile:"
-                Write-Host "  $($selectedProfile.Path)"
+                Write-WinpeStartupStatus -Status INFO -Stage 'Profile' -Message 'Selected profile; applying settings'
+                Write-Verbose "Invoke-OSDCloudBootMenu: Selected profile path '$($selectedProfile.Path)'"
             }
             catch {
                 Write-Warning "Invoke-OSDCloudBootMenu: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
@@ -716,6 +726,8 @@ function Invoke-OSDCloudBootMenu {
             }
         }
         else {
+            Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+                -Message ('No profiles; deployment starts ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             $resolvedDefaults['InvokeMainCommand'] = @('Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop', 'Deploy-OSDCloud')
         }
 
@@ -818,16 +830,8 @@ function Invoke-OSDCloudBootMenu {
             Set-WinpeStartupProfileEnvironment -InputObject $profileEnvironment -SourceName $selectedProfile.Path
         }
 
-        $profileImportPackPaths = @()
         if ($selectedProfile -and $selectedProfile.AssetPath) {
             Import-WinpeStartupAssets -Path $selectedProfile.AssetPath -SystemDrive $startupSystemDrive
-
-            # Apply Import Packs attached to the selected BootMenu profile
-            $profileImportPackPaths = @(Expand-WinpeStartupBootPack -Path ([IO.Path]::Combine($selectedProfile.AssetPath, 'boot-packs')) `
-                    -Destination "$startupSystemDrive\OSDCloud\bootpack-expanded" -SystemDrive $startupSystemDrive)
-            if ($profileImportPackPaths.Count -gt 0) {
-                Import-WinpeStartupAssets -Path $profileImportPackPaths -SystemDrive $startupSystemDrive
-            }
         }
 
         if ($unlockedEnvironment) {
@@ -835,9 +839,6 @@ function Invoke-OSDCloudBootMenu {
                 [Environment]::SetEnvironmentVariable($name, $unlockedEnvironment[$name], 'Process')
             }
             $unlockedEnvironment.Clear()
-        }
-        if ($profileImportPackPaths.Count -gt 0) {
-            Invoke-WinpeStartupBootPackScripts -Path $profileImportPackPaths
         }
 
         Write-Verbose 'Invoke-OSDCloudBootMenu: Starting full WinpeStartup sequence'

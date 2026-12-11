@@ -1,5 +1,6 @@
 BeforeAll {
     . "$PSScriptRoot\Initialize-WinpeStartupWifi.ps1"
+    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
     function Test-WinpeStartupWifiAvailable { param ([switch]$ShowReason) }
     function Test-WinpeStartupNetworkConnected { }
     function Import-WinpeStartupWifiProfiles { param ([switch]$Connect, [int]$TimeoutSeconds) }
@@ -12,6 +13,7 @@ Describe 'Initialize-WinpeStartupWifi' {
         Mock Test-WinpeStartupNetworkConnected { $false }
         Mock Import-WinpeStartupWifiProfiles { [pscustomobject]@{ Found = 1; Imported = @('Office'); Connected = 'Office'; Cancelled = $false } }
         Mock Write-Host { }
+        Mock Write-WinpeStartupStatus { }
     }
 
     It 'does nothing when the boot image has no Wi-Fi profiles' {
@@ -38,10 +40,12 @@ Describe 'Initialize-WinpeStartupWifi' {
         Should -Invoke Import-WinpeStartupWifiProfiles -Times 1 -Exactly -ParameterFilter { $Connect -and $TimeoutSeconds -eq 30 }
     }
 
-    It 'points to the BootMenu Wi-Fi page when no profile connects' {
+    It 'directs the user to Wi-Fi options when no saved profile reaches internet' {
         Mock Import-WinpeStartupWifiProfiles { [pscustomobject]@{ Found = 1; Imported = @('Office'); Connected = ''; Cancelled = $true } }
         Initialize-WinpeStartupWifi
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter { $Object -like '*BootMenu Wi-Fi page*' }
+        Should -Invoke Write-WinpeStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi' -and $Message -like '*No internet via saved profiles*'
+        }
     }
 
     It 'turns failures into a warning' {

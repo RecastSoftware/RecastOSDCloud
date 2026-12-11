@@ -37,7 +37,7 @@ button, and right-click or the keyboard context-menu key opens the row menu:
 Set Password writes an authenticated `OSDBS1:` token to the optional top-level
 `password` property. It does not store the password itself. Selecting or
 auto-selecting that profile in WinPE requires the password before any selected
-profile assets, Import Packs, or commands run. The normal WPF flow uses a masked
+profile assets or commands run. The normal WPF flow uses a masked
 password dialog; `-CLI` uses a masked console prompt. Incorrect passwords retry;
 Cancel or closing the password dialog returns to BootMenu profile selection,
 including after auto-selecting the only profile. After an incorrect password,
@@ -137,12 +137,12 @@ case-insensitively, and not also appear in `env`.
 4. All values must decrypt before any are assigned. Selected-profile assets and
    commands do not run if unlocking fails or is cancelled.
 5. Selected-profile `.env` assets are imported, then unlocked values take precedence
-   for their names before selected-profile Import Pack scripts and command phases.
+   for their names before selected-profile command phases.
 6. Original parent-process values are restored when BootMenu exits, including on
    errors. Child processes retain the values inherited at launch.
 
-System-wide initialization and build-level Import Pack scripts already run before
-profile selection; the password does not gate those actions.
+System-wide initialization already runs before profile selection; the password
+does not gate it.
 
 For automation, pass a SecureString with
 `Invoke-OSDCloudBootMenu -EnvironmentPassword $password`. A supplied incorrect

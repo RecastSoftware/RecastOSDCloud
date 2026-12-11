@@ -108,8 +108,6 @@ function Initialize-WinpeStartupEnvironment {
 
     process {
         if ($skipExecution) { return }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Initialize environment"
-
         $corePath = Join-Path -Path $systemDrive -ChildPath 'WinpeStartup\core'
         $coreFolders = @()
         $coreDiscoverySucceeded = $true

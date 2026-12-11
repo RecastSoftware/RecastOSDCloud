@@ -162,7 +162,7 @@ authority if the theme is deliberately changed.
 - Do not alter profile discovery, zero/one/multiple-profile routing, CLI
   selection, startup phases, module updates, licensing, or selected-profile
   execution as a side effect of appearance changes.
-- Never execute stored profile commands, import packs, startup scripts, or a
+- Never execute stored profile commands, startup scripts, or a
   deployment just to demonstrate a visual state.
 
 ## Implementation Workflow

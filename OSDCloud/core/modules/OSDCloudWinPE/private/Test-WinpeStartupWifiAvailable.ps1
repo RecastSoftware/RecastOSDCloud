@@ -41,7 +41,8 @@ function Test-WinpeStartupWifiAvailable {
         Where-Object { -not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$_")) }
     if ($missingWifiDlls) {
         if ($ShowReason) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. Wireless components are not in this WinPE: $($missingWifiDlls -join ', ')"
+            Write-WinpeStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wireless components are unavailable'
+            Write-Verbose "Test-WinpeStartupWifiAvailable: Missing components: $($missingWifiDlls -join ', ')"
         }
         return $false
     }
@@ -55,7 +56,7 @@ function Test-WinpeStartupWifiAvailable {
     }
     if ($wifiAdapters.Count -eq 0) {
         if ($ShowReason) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Wi-Fi not started. No wireless network adapter was found."
+            Write-WinpeStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No wireless adapter found'
         }
         return $false
     }

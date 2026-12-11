@@ -1,5 +1,6 @@
 BeforeAll {
     . "$PSScriptRoot\Invoke-OSDCloudBootMenu.ps1"
+    . "$PSScriptRoot\..\private\Write-WinpeStartupStatus.ps1"
     . "$PSScriptRoot\..\private\Assert-OSDCloudBootMenuProfile.ps1"
     . "$PSScriptRoot\..\private\ConvertFrom-OSDCloudBootMenuProfile.ps1"
     . "$PSScriptRoot\..\private\Get-OSDCloudBootMenuProfileCandidates.ps1"
@@ -23,11 +24,9 @@ BeforeAll {
     function Initialize-WinpeStartupMain { }
     function Import-WinpeStartupAssets { param ($Path, $SystemDrive) }
     function Invoke-WinpeStartupManager { param ($Step, $Value) }
-    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles, [switch]$WifiAvailable, [switch]$NetworkConnected) }
+    function Show-OSDCloudBootMenuProfileWindow { param ($Profiles, [switch]$WifiAvailable, [switch]$NetworkConnected, $StartupStopwatch) }
     function Test-WinpeStartupWifiAvailable { $false }
     function Test-WinpeStartupNetworkConnected { $true }
-    function Expand-WinpeStartupBootPack { param ($Path, $Destination, $Prefix, $SystemDrive) }
-    function Invoke-WinpeStartupBootPackScripts { param ($Path) }
     $script:originalDrive = $env:SystemDrive
     $script:originalSite = $env:BOOTMENU_TEST_SITE
     $script:originalProfile = $env:OSDCLOUDBOOTMENU_PROFILE
@@ -144,6 +143,14 @@ Describe 'OSDCloud BootMenu schema conversion' {
         ('{"schemaVersion":1,' + $Section + '}') | Set-Content -LiteralPath $file
         { Assert-OSDCloudBootMenuProfile -Path $file } | Should -Throw
     }
+
+    It 'rejects removed BootPack references' -ForEach @(
+        @{ Key = 'buildPacks' }, @{ Key = 'importPacks' }
+    ) {
+        $file = Join-Path $TestDrive 'removed-packs.json'
+        ('{"schemaVersion":1,"osdcloudBoot":{"' + $Key + '":[]}}') | Set-Content -LiteralPath $file
+        { Assert-OSDCloudBootMenuProfile -Path $file } | Should -Throw "*'osdcloudBoot.$Key' is no longer supported*Delete the property*"
+    }
 }
 
 Describe 'OSDCloud BootMenu runtime' {
@@ -159,13 +166,12 @@ Describe 'OSDCloud BootMenu runtime' {
         Mock Initialize-WinpeStartupMain { }
         Mock Import-WinpeStartupAssets { }
         Mock Invoke-WinpeStartupManager { }
-        Mock Expand-WinpeStartupBootPack { }
-        Mock Invoke-WinpeStartupBootPackScripts { }
         Mock Start-Sleep { }
         Mock Start-Transcript { }
         Mock Stop-Transcript { }
         Mock New-Item { }
         Mock Write-Warning { }
+        Mock Write-WinpeStartupStatus { }
         Mock Start-Process {
             $encoded = $ArgumentList[-1]
             $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded))
@@ -277,31 +283,11 @@ Describe 'OSDCloud BootMenu runtime' {
         Should -Invoke Show-OSDCloudBootMenuProfileWindow -Times (1 + [int](-not $SingleProfile)) -Exactly
     }
 
-    It 'applies build Import Packs before startup and profile Import Packs after selection' {
-        $script:packOrder = [System.Collections.Generic.List[string]]::new()
-        Mock Expand-WinpeStartupBootPack {
-            $script:packOrder.Add("expand:$Path")
-            if ($Prefix -eq 'bootpack-') { 'X:\WinpeStartup\core\bootpack-build' } else { 'X:\OSDCloud\bootpack-expanded\profile' }
-        }
-        Mock Initialize-WinpeStartupEnvironment { $script:packOrder.Add('environment') }
-        Mock Import-WinpeStartupAssets { $script:packOrder.Add("import:$($Path -join ',')") }
-        Mock Invoke-WinpeStartupBootPackScripts { $script:packOrder.Add("scripts:$($Path -join ',')") }
+    It 'imports selected profile assets once without BootPack processing' {
         Invoke-OSDCloudBootMenu
-        $buildIndex = $script:packOrder.IndexOf('expand:X:\OSDCloud\boot-packs')
-        $buildIndex | Should -BeGreaterOrEqual 0
-        $buildIndex | Should -BeLessThan $script:packOrder.IndexOf('environment')
-        $profileExpand = $script:packOrder.IndexOf("expand:$(Join-Path $TestDrive 'boot-packs')")
-        $profileExpand | Should -BeGreaterThan $script:packOrder.IndexOf('scripts:X:\WinpeStartup\core\bootpack-build')
-        $script:packOrder.IndexOf('import:X:\OSDCloud\bootpack-expanded\profile') | Should -BeGreaterThan $profileExpand
-        $script:packOrder.IndexOf('scripts:X:\OSDCloud\bootpack-expanded\profile') |
-            Should -BeGreaterThan $script:packOrder.IndexOf('import:X:\OSDCloud\bootpack-expanded\profile')
+        Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly -ParameterFilter { $Path -eq $TestDrive }
+        Should -Invoke Write-WinpeStartupStatus -Times 0 -Exactly -ParameterFilter { $Stage -eq 'Import Packs' }
         $script:commands.ToArray() | Should -Be @("Write-Output 'Menu'")
-    }
-
-    It 'does not import profile assets again when the profile has no Import Packs' {
-        Invoke-OSDCloudBootMenu
-        Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly
-        Should -Invoke Invoke-WinpeStartupBootPackScripts -Times 1 -Exactly
     }
 
     It 'allows explicit arguments to override JSON' {
@@ -449,10 +435,6 @@ Describe 'OSDCloud BootMenu runtime' {
                 [ordered]@{ BOOTMENU_TEST_UNLOCK = 'Synthetic unlocked' }
             }
             Mock Import-WinpeStartupAssets { $env:BOOTMENU_TEST_UNLOCK = 'Synthetic asset' }
-            Mock Expand-WinpeStartupBootPack { if (-not $Prefix) { 'Synthetic expanded' } }
-            Mock Invoke-WinpeStartupBootPackScripts {
-                if ($Path -contains 'Synthetic expanded') { $env:BOOTMENU_TEST_UNLOCK | Should -BeExactly 'Synthetic unlocked' }
-            }
             Mock Start-Process {
                 $env:BOOTMENU_TEST_UNLOCK | Should -BeExactly 'Synthetic unlocked'
                 [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1])) | Should -Not -Match 'Synthetic unlocked'
@@ -511,8 +493,6 @@ $module = Import-Module $ModulePath -PassThru
     function script:Initialize-WinpeStartupDrivers { }
     function script:Initialize-WinpeStartupFiles { }
     function script:Initialize-WinpeStartupMain { }
-    function script:Expand-WinpeStartupBootPack { }
-    function script:Invoke-WinpeStartupBootPackScripts { }
     function script:Start-Sleep { }
     function script:New-Item { }
     function script:Start-Transcript { }

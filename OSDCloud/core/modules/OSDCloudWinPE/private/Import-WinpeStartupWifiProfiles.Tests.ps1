@@ -1,6 +1,7 @@
 BeforeAll {
     . "$PSScriptRoot\Test-WinpeStartupAssetLicense.ps1"
     . "$PSScriptRoot\Test-OSDCloudInternetConnection.ps1"
+    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
     . "$PSScriptRoot\Import-WinpeStartupWifiProfiles.ps1"
 
     $script:writeProfile = {
@@ -20,10 +21,13 @@ Describe 'Import-WinpeStartupWifiProfiles' {
         & $script:writeProfile $script:folder 'Lab'
         @{ schemaVersion = 1; profiles = @('Lab.xml', 'Guest.xml') } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $script:folder 'order.json')
         $script:netsh = [System.Collections.Generic.List[string]]::new()
+        $script:internetChecks = 0
+        $script:probeTimeouts = [System.Collections.Generic.List[int]]::new()
         Mock Test-WinpeStartupAssetLicense { $true }
         Mock Get-Service { [pscustomobject]@{ Status = [System.ServiceProcess.ServiceControllerStatus]::Running } }
         Mock Start-Sleep { }
         Mock Write-Host { }
+        Mock Write-WinpeStartupStatus { }
         Mock Test-WinpeStartupEscapeKey { $false }
         Mock netsh {
             $script:netsh.Add(($args -join ' '))
@@ -44,11 +48,17 @@ Describe 'Import-WinpeStartupWifiProfiles' {
     }
 
     It 'connects with the first automatic profile that reaches the internet and skips manual profiles' {
-        $script:checks = 0
-        Mock Test-OSDCloudInternetConnection { $script:netsh[-1] -eq 'wlan connect name=Office' }
+        Mock Start-Sleep { [System.Threading.Thread]::Sleep($Milliseconds) }
+        Mock Test-OSDCloudInternetConnection {
+            $null = $script:internetChecks += 1
+            $script:probeTimeouts.Add($TimeoutSec)
+            $script:internetChecks -eq 2
+        }
         $result = Import-WinpeStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 1 -WarningVariable warnings 3>$null
 
         $result.Connected | Should -BeExactly 'Office'
+        $script:internetChecks | Should -Be 2
+        $script:probeTimeouts | Should -Be @(1, 1)
         @($script:netsh | Where-Object { $_ -like 'wlan connect*' }) | Should -Be @('wlan connect name=Lab', 'wlan connect name=Office')
         $warnings.Message | Should -BeLike "*'Lab' after 1 seconds*"
     }
@@ -73,7 +83,9 @@ Describe 'Import-WinpeStartupWifiProfiles' {
 
         $result.Imported | Should -Be @('Guest', 'Office')
         $warnings.Message | Should -BeLike "*could not add Wi-Fi profile 'Lab'*"
-        Should -Invoke Write-Host -ParameterFilter { $Object -like '*`[FAIL`] Initialize Wi-Fi profiles (2 of 3)' }
+        Should -Invoke Write-WinpeStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi Profiles' -and $Message -like 'Added 2/3*'
+        }
     }
 
     It 'rejects a profile with a DTD without calling netsh for it' {

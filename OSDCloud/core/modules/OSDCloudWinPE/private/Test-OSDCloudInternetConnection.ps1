@@ -1,8 +1,12 @@
 <#
 .SYNOPSIS
-Tests to see if a Uri by Invoke-WebRequest -Method Head
+Tests a Uri with a bounded Invoke-WebRequest HEAD request.
 .DESCRIPTION
-Tests to see if a Uri by Invoke-WebRequest -Method Head
+Returns whether a HEAD request succeeds before the timeout.
+.PARAMETER Uri
+The address to test.
+.PARAMETER TimeoutSec
+Maximum request duration in seconds.
 .LINK
 https://github.com/OSDeploy/OSD/tree/master/Docs
 #>
@@ -14,12 +18,17 @@ function Test-OSDCloudInternetConnection
         [Parameter(ValueFromPipeline)]
         # Uri to test
         [System.Uri]
-        $Uri = 'google.com'
+        $Uri = 'google.com',
+
+        [Parameter()]
+        [ValidateRange(1, 30)]
+        [int]$TimeoutSec = 5
     )
     $Params = @{
         Method = 'Head'
         Uri = $Uri
         UseBasicParsing = $true
+        TimeoutSec = $TimeoutSec
         Headers = @{'Cache-Control'='no-cache'}
     }
 

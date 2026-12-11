@@ -29,7 +29,6 @@
         'private\Confirm-OSDCloudBootMenuProfilePassword.ps1'
         'private\Show-OSDCloudBootPasswordDialog.ps1'
         'private\Assert-OSDCloudBootMenuProfile.ps1'
-        'private\Assert-OSDCloudBootPackManifest.ps1'
         'private\ConvertFrom-OSDCloudBootMenuProfile.ps1'
         'private\Get-OSDCloudBootMenuKeyboardLayout.ps1'
         'private\Get-OSDCloudBootMenuProfileCandidates.ps1'
@@ -46,7 +45,6 @@
         'private\Invoke-PEStartupCommand.ps1'
         'private\Invoke-PEStartupUpdateModule.ps1'
         'private\Invoke-Robocopy.ps1'
-        'private\Invoke-WinpeStartupBootPackScripts.ps1'
         'private\Invoke-WinpeStartupManager.ps1'
         'private\Invoke-WpeInit.ps1'
         'private\Invoke-WpeUtil.ps1'
@@ -66,5 +64,6 @@
         'private\Test-WinpeStartupWifiAvailable.ps1'
         'private\Update-WinpeStartupModule.ps1'
         'private\WinpeStartupWifiNetwork.ps1'
+        'private\Write-WinpeStartupStatus.ps1'
     )
 }
