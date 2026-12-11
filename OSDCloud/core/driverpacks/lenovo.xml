@@ -3544,7 +3544,7 @@
    <Type>20VJ</Type>
    <Type>20VH</Type>
   </Types>
-  <BIOS version="R1FET65W(1.39)_R1PET45W(1.37)" image="r1fp" date="2026-06-30" crc="5179bbe4dcefc269577454ea38c3a7281e9f3a441b93004762cb9463c553bb00" md5="bc8ca7d721228ae8b3cb5e755570771f">https://download.lenovo.com/pccbbs/mobiles/r1fpuj22ww.exe</BIOS>
+  <BIOS version="R1FET66W(1.40)_R1PET46W(1.38)" image="r1fp" date="2026-12-02" crc="3695dec8a5c2ecc6cc2a2b6bdaaeaa84af7fe5e9ad1f056669618313f73bf335" md5="26ce0f295ad774a0978e0b28e42ed38b">https://download.lenovo.com/pccbbs/mobiles/r1fpuj23ww.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-05-11" crc="6b9add0d4472fb8f853e09f3a641b017e6e415e563b973c710fa13f728e95f21" md5="867fdee32f642862b52dacd5fb6e6537">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_1909_202104.exe</SCCM>
   <SCCM os="win10" version="2004" date="2022-09-27" crc="7dedbb2861916706ed6eaea696eebe71eac2e413c9170d8f598b3e6690a0f106" md5="0fc0e42469d4c71c75f0e9dc5a1798c4">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_2004_202209.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-09-27" crc="9413593328484e4154e61fbdbba601d94e79be2d85cb2c148c72408b1f0fa81a" md5="bca978673caf06b548289d7c1bf94f70">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_20h2_202209.exe</SCCM>
@@ -3565,7 +3565,7 @@
    <Type>20VJ</Type>
    <Type>20VH</Type>
   </Types>
-  <BIOS version="R1FET65W(1.39)_R1PET45W(1.37)" image="r1fp" date="2026-06-30" crc="5179bbe4dcefc269577454ea38c3a7281e9f3a441b93004762cb9463c553bb00" md5="bc8ca7d721228ae8b3cb5e755570771f">https://download.lenovo.com/pccbbs/mobiles/r1fpuj22ww.exe</BIOS>
+  <BIOS version="R1FET66W(1.40)_R1PET46W(1.38)" image="r1fp" date="2026-12-02" crc="3695dec8a5c2ecc6cc2a2b6bdaaeaa84af7fe5e9ad1f056669618313f73bf335" md5="26ce0f295ad774a0978e0b28e42ed38b">https://download.lenovo.com/pccbbs/mobiles/r1fpuj23ww.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-05-11" crc="6b9add0d4472fb8f853e09f3a641b017e6e415e563b973c710fa13f728e95f21" md5="867fdee32f642862b52dacd5fb6e6537">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_1909_202104.exe</SCCM>
   <SCCM os="win10" version="2004" date="2022-09-27" crc="7dedbb2861916706ed6eaea696eebe71eac2e413c9170d8f598b3e6690a0f106" md5="0fc0e42469d4c71c75f0e9dc5a1798c4">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_2004_202209.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-09-27" crc="9413593328484e4154e61fbdbba601d94e79be2d85cb2c148c72408b1f0fa81a" md5="bca978673caf06b548289d7c1bf94f70">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_20h2_202209.exe</SCCM>
@@ -3580,7 +3580,7 @@
    <Type>20VK</Type>
    <Type>20VL</Type>
   </Types>
-  <BIOS version="R1FET65W(1.39)_R1PET45W(1.37)" image="r1fp" date="2026-06-30" crc="5179bbe4dcefc269577454ea38c3a7281e9f3a441b93004762cb9463c553bb00" md5="bc8ca7d721228ae8b3cb5e755570771f">https://download.lenovo.com/pccbbs/mobiles/r1fpuj22ww.exe</BIOS>
+  <BIOS version="R1FET66W(1.40)_R1PET46W(1.38)" image="r1fp" date="2026-12-02" crc="3695dec8a5c2ecc6cc2a2b6bdaaeaa84af7fe5e9ad1f056669618313f73bf335" md5="26ce0f295ad774a0978e0b28e42ed38b">https://download.lenovo.com/pccbbs/mobiles/r1fpuj23ww.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-05-11" crc="6b9add0d4472fb8f853e09f3a641b017e6e415e563b973c710fa13f728e95f21" md5="867fdee32f642862b52dacd5fb6e6537">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_1909_202104.exe</SCCM>
   <SCCM os="win10" version="2004" date="2022-09-27" crc="7dedbb2861916706ed6eaea696eebe71eac2e413c9170d8f598b3e6690a0f106" md5="0fc0e42469d4c71c75f0e9dc5a1798c4">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_2004_202209.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-09-27" crc="9413593328484e4154e61fbdbba601d94e79be2d85cb2c148c72408b1f0fa81a" md5="bca978673caf06b548289d7c1bf94f70">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_20h2_202209.exe</SCCM>
@@ -3601,7 +3601,7 @@
    <Type>20VK</Type>
    <Type>20VL</Type>
   </Types>
-  <BIOS version="R1FET65W(1.39)_R1PET45W(1.37)" image="r1fp" date="2026-06-30" crc="5179bbe4dcefc269577454ea38c3a7281e9f3a441b93004762cb9463c553bb00" md5="bc8ca7d721228ae8b3cb5e755570771f">https://download.lenovo.com/pccbbs/mobiles/r1fpuj22ww.exe</BIOS>
+  <BIOS version="R1FET66W(1.40)_R1PET46W(1.38)" image="r1fp" date="2026-12-02" crc="3695dec8a5c2ecc6cc2a2b6bdaaeaa84af7fe5e9ad1f056669618313f73bf335" md5="26ce0f295ad774a0978e0b28e42ed38b">https://download.lenovo.com/pccbbs/mobiles/r1fpuj23ww.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-05-11" crc="6b9add0d4472fb8f853e09f3a641b017e6e415e563b973c710fa13f728e95f21" md5="867fdee32f642862b52dacd5fb6e6537">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_1909_202104.exe</SCCM>
   <SCCM os="win10" version="2004" date="2022-09-27" crc="7dedbb2861916706ed6eaea696eebe71eac2e413c9170d8f598b3e6690a0f106" md5="0fc0e42469d4c71c75f0e9dc5a1798c4">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_2004_202209.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-09-27" crc="9413593328484e4154e61fbdbba601d94e79be2d85cb2c148c72408b1f0fa81a" md5="bca978673caf06b548289d7c1bf94f70">https://download.lenovo.com/pccbbs/mobiles/tp_s2-gen-6_s2-yoga-gen-6_l13-gen-2_l13-yoga-gen-2_w1064_20h2_202209.exe</SCCM>
@@ -3616,7 +3616,7 @@
    <Type>20RL</Type>
    <Type>20RK</Type>
   </Types>
-  <BIOS version="1.36" image="n2pe" date="2026-10-05" crc="642e8acdd706a9929f2d053d85d776c3750c85d42a7348c26eded633c77d0ab6" md5="8e8c9e8e0d940bf59600dd7b8ccee711">https://download.lenovo.com/pccbbs/mobiles/n2puj18w.exe</BIOS>
+  <BIOS version="1.37" image="n2pe" date="2026-11-30" crc="2fec36c37202e85bc4e73aab8a728a29da778b456ba725bed92b5c01a853bc0c" md5="547eca5eff85ff009300da575a447649">https://download.lenovo.com/pccbbs/mobiles/n2puj19w.exe</BIOS>
   <SCCM os="win10" version="2004" date="2021-09-29" crc="97174079cf7331596e23cc1be2548ef7a376ac03147766f6da1ffc196af8bcc4" md5="5fb38422d77f98164b999e0ce8688d96">https://download.lenovo.com/pccbbs/mobiles/tp_x1fold_mt20rk-20rl_w1064_2004_202109.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-10-24" crc="12c1c13f202f2d5bfa43513c962c440e8077ba71751bf2c1f1f76730e9a7bc55" md5="1b6f90131e1d9897636e309f39aee077">https://download.lenovo.com/pccbbs/mobiles/tp_x1fold_mt20rk-20rl_w1064_20h2_202209.exe</SCCM>
   <SCCM os="win10" version="21H1" date="2023-09-18" crc="152acf3620550537181872087315b35cc14c23749d7255552d80c9dc612a5cfc" md5="9e62a229af3c0e1142a44264a88e9b97">https://download.lenovo.com/pccbbs/mobiles/tp_x1fold_mt20rk-20rl_w1064_21h1_202209.exe</SCCM>
@@ -3839,7 +3839,7 @@
    <Type>20XX</Type>
    <Type>20XW</Type>
   </Types>
-  <BIOS version="1.79" image="n32e" date="2026-11-04" crc="0a08340d47224cdac0726d3240198aed1f38604853fcf8fe40df20c91eaf1719" md5="52d6b44c25ddcb9091d760c4b228410c">https://download.lenovo.com/pccbbs/mobiles/n32uj37w.exe</BIOS>
+  <BIOS version="1.80" image="n32e" date="2026-12-02" crc="c3f0132059bbf428a54fc1cd14086021269ed9a1ee22c16371151d53252b8b3f" md5="04600893f0b2400b4814f1363441e46e">https://download.lenovo.com/pccbbs/mobiles/n32uj38w.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-07-29" crc="e2c56fbad5b2689fbe6246dcfd68a72616a0c08d2dd915ed8a88802291cb89a2" md5="6a2ecdd9d562ec4a37abc4765265b7af">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_1909_202107.exe</SCCM>
   <SCCM os="win10" version="2004" date="2021-09-29" crc="c601c16d8bf97327ed30eebf17f4be131ce2da95b19594f398ad3af523dc40db" md5="126e374c950472e111d5f6eda06b2c1c">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_2004_202109.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-10-24" crc="d6b9734649a14e4326772461872e6196c18813fb2e4259fe0ff80c4a06bb5a0d" md5="f04c27875bfd016b7e46b7b47cdc5a67">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_20h2_202209.exe</SCCM>
@@ -3861,7 +3861,7 @@
    <Type>20Y0</Type>
    <Type>20XY</Type>
   </Types>
-  <BIOS version="1.79" image="n32e" date="2026-11-04" crc="0a08340d47224cdac0726d3240198aed1f38604853fcf8fe40df20c91eaf1719" md5="52d6b44c25ddcb9091d760c4b228410c">https://download.lenovo.com/pccbbs/mobiles/n32uj37w.exe</BIOS>
+  <BIOS version="1.80" image="n32e" date="2026-12-02" crc="c3f0132059bbf428a54fc1cd14086021269ed9a1ee22c16371151d53252b8b3f" md5="04600893f0b2400b4814f1363441e46e">https://download.lenovo.com/pccbbs/mobiles/n32uj38w.exe</BIOS>
   <SCCM os="win10" version="1909" date="2021-07-29" crc="e2c56fbad5b2689fbe6246dcfd68a72616a0c08d2dd915ed8a88802291cb89a2" md5="6a2ecdd9d562ec4a37abc4765265b7af">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_1909_202107.exe</SCCM>
   <SCCM os="win10" version="2004" date="2021-09-29" crc="c601c16d8bf97327ed30eebf17f4be131ce2da95b19594f398ad3af523dc40db" md5="126e374c950472e111d5f6eda06b2c1c">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_2004_202109.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2022-10-24" crc="d6b9734649a14e4326772461872e6196c18813fb2e4259fe0ff80c4a06bb5a0d" md5="f04c27875bfd016b7e46b7b47cdc5a67">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt20xw-20xx-x1yoga_mt20xy-20y0_w1064_20h2_202209.exe</SCCM>
@@ -4595,7 +4595,7 @@
    <Type>11JQ</Type>
    <Type>13E0</Type>
   </Types>
-  <BIOS version="M47KT41A_1.0.0.65" image="m47k" date="2026-07-30" crc="2b58b1bc3c8e3882ed8107596f4986474487095f1b6c8e32d7c89021c45ae824" md5="0c50b84f6ce05aba98f243d9600d6fdc">https://download.lenovo.com/pccbbs/thinkcentre_bios/m47jy41usa.exe</BIOS>
+  <BIOS version="M47KT42A_1.0.0.66" image="m47k" date="2026-12-10" crc="c2c34ef392202aa53abd09c95283f3ae090841e1c5f5afb036b4b7ddebf43e6f" md5="df299693d7f99daa30e536c0601ca1f8">https://download.lenovo.com/pccbbs/thinkcentre_bios/m47jy42usa.exe</BIOS>
   <SCCM os="win10" version="1809" date="2026-03-11" crc="03f10231e5801d71586d2619b46687f2bbf65158591fcdf1f5daa9b12944f910" md5="1114c693addbadaf262480376e9134f9">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75q_gen2_cezanne_w1064_1809_20h2_202108.exe</SCCM>
   <SCCM os="win10" version="20H2" date="2026-03-11" crc="03f10231e5801d71586d2619b46687f2bbf65158591fcdf1f5daa9b12944f910" md5="1114c693addbadaf262480376e9134f9">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75q_gen2_cezanne_w1064_1809_20h2_202108.exe</SCCM>
   <SCCM os="win10" version="21H2" date="2026-03-11" crc="84d3419f537b1f636811eb9a1701b0803c1fdf4b8a04bd42ee756a2dfb6a48d6" md5="e5890d0828d10e0d1749280461aef90e">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75tsq_gen2-m75tsq_gen2_cezanne-k_a1_w1064_21h2_22h2_202301.exe</SCCM>
@@ -4800,7 +4800,7 @@
    <Type>21CC</Type>
    <Type>21CB</Type>
   </Types>
-  <BIOS version="1.57" image="n3ae" date="2026-10-29" crc="ee6e8942c209a0c59fca699b198f3f9d79d99952bf74025e52751de44794a259" md5="7453c4f4e9d12cc4af85208707e322ab">https://download.lenovo.com/pccbbs/mobiles/n3auj36w.exe</BIOS>
+  <BIOS version="1.58" image="n3ae" date="2026-12-03" crc="52a82d5eb103359c3509074aa0f6f945464b4839afe62f2d1381052fe43d52ed" md5="2a5a8b4bf7d37c2cc4caa03bb120f90e">https://download.lenovo.com/pccbbs/mobiles/n3auj37w.exe</BIOS>
   <SCCM os="win10" version="20H2" date="2023-01-05" crc="bc11df09ad8bdb9ad752cee8e2721b0a9e1725811e4eab025801e03e78ba730d" md5="4cc51dd4d9bad85c50e1f99ea86f75ad">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_20h2_202212.exe</SCCM>
   <SCCM os="win10" version="21H1" date="2024-03-27" crc="eca9a263d721a88f194f3314df1a0170e07ad3408fb24950d33440a6dde9cbb3" md5="d245481c22aba516f9cdf813d1187661">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_21h1_202403.exe</SCCM>
   <SCCM os="win10" version="21H2" date="2024-03-27" crc="785fba74322a4ebb69c82fece1521e4c9caf06439bb2ce8b243e7abcac53edbd" md5="7cde3d861b49ea7b26148791c8624695">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_21h2_202403.exe</SCCM>
@@ -4820,7 +4820,7 @@
    <Type>21CD</Type>
    <Type>21CE</Type>
   </Types>
-  <BIOS version="1.57" image="n3ae" date="2026-10-29" crc="ee6e8942c209a0c59fca699b198f3f9d79d99952bf74025e52751de44794a259" md5="7453c4f4e9d12cc4af85208707e322ab">https://download.lenovo.com/pccbbs/mobiles/n3auj36w.exe</BIOS>
+  <BIOS version="1.58" image="n3ae" date="2026-12-03" crc="52a82d5eb103359c3509074aa0f6f945464b4839afe62f2d1381052fe43d52ed" md5="2a5a8b4bf7d37c2cc4caa03bb120f90e">https://download.lenovo.com/pccbbs/mobiles/n3auj37w.exe</BIOS>
   <SCCM os="win10" version="20H2" date="2023-01-05" crc="bc11df09ad8bdb9ad752cee8e2721b0a9e1725811e4eab025801e03e78ba730d" md5="4cc51dd4d9bad85c50e1f99ea86f75ad">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_20h2_202212.exe</SCCM>
   <SCCM os="win10" version="21H1" date="2024-03-27" crc="eca9a263d721a88f194f3314df1a0170e07ad3408fb24950d33440a6dde9cbb3" md5="d245481c22aba516f9cdf813d1187661">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_21h1_202403.exe</SCCM>
   <SCCM os="win10" version="21H2" date="2024-03-27" crc="785fba74322a4ebb69c82fece1521e4c9caf06439bb2ce8b243e7abcac53edbd" md5="7cde3d861b49ea7b26148791c8624695">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21cb-21cc-x1yoga_mt21cd-21ce_w1064_21h2_202403.exe</SCCM>
@@ -5160,7 +5160,7 @@
    <Type>21E4</Type>
    <Type>21E3</Type>
   </Types>
-  <BIOS version="1.35" image="r1se" date="2026-10-15" crc="b0e2fd53ef65d8588ed4c0c12ab083e1915868511462d41c5ccecc07ec1be6e7" md5="8862dc586680fe3cadace6fd359f58ec">https://download.lenovo.com/pccbbs/mobiles/r1suj64w.exe</BIOS>
+  <BIOS version="1.36" image="r1se" date="2026-12-02" crc="02af5fd8b1dc95181e937cc5e185e23825be61dca6d855a53f2a839491463ebf" md5="2519b46f58f34b4535961b73934ad951">https://download.lenovo.com/pccbbs/mobiles/r1suj65w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2023-12-18" crc="5dcb9f75d436fd787df1e4f1732e369254e168d9b0a01fb5efaece376daf67b3" md5="c23b0c2dc700235e1a4d8d2118c01353">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w1064_21h2_22h2_202311.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2023-12-18" crc="5dcb9f75d436fd787df1e4f1732e369254e168d9b0a01fb5efaece376daf67b3" md5="c23b0c2dc700235e1a4d8d2118c01353">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w1064_21h2_22h2_202311.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-11-05" crc="a12dbb0bd9b5f9ef302ff21ed95c29c8de198958d80a5f5966cf7749d09e342b" md5="ed5d44ef39771d3d714f7122c0fc14cd">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w11_21h2_22h2_24h2_202410.exe</SCCM>
@@ -5176,7 +5176,7 @@
    <Type>21E6</Type>
    <Type>21E7</Type>
   </Types>
-  <BIOS version="1.35" image="r1se" date="2026-10-15" crc="b0e2fd53ef65d8588ed4c0c12ab083e1915868511462d41c5ccecc07ec1be6e7" md5="8862dc586680fe3cadace6fd359f58ec">https://download.lenovo.com/pccbbs/mobiles/r1suj64w.exe</BIOS>
+  <BIOS version="1.36" image="r1se" date="2026-12-02" crc="02af5fd8b1dc95181e937cc5e185e23825be61dca6d855a53f2a839491463ebf" md5="2519b46f58f34b4535961b73934ad951">https://download.lenovo.com/pccbbs/mobiles/r1suj65w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2023-12-18" crc="5dcb9f75d436fd787df1e4f1732e369254e168d9b0a01fb5efaece376daf67b3" md5="c23b0c2dc700235e1a4d8d2118c01353">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w1064_21h2_22h2_202311.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2023-12-18" crc="5dcb9f75d436fd787df1e4f1732e369254e168d9b0a01fb5efaece376daf67b3" md5="c23b0c2dc700235e1a4d8d2118c01353">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w1064_21h2_22h2_202311.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-11-05" crc="a12dbb0bd9b5f9ef302ff21ed95c29c8de198958d80a5f5966cf7749d09e342b" md5="ed5d44ef39771d3d714f7122c0fc14cd">https://download.lenovo.com/pccbbs/mobiles/tp_e14_e15_gen_4_intel_mt21e3-21e4-21e5-21e6-21e7_w11_21h2_22h2_24h2_202410.exe</SCCM>
@@ -5641,7 +5641,7 @@
    <Type>21D2</Type>
    <Type>21D3</Type>
   </Types>
-  <BIOS version="1.81" image="n3ge" date="2026-08-31" crc="0a26ec9b6555dcb775c8a933898783bc8fc951b935b63042d7bb41f15f2fd2cc" md5="a9bdcc91c6b68072704a19c2f27be0d2">https://download.lenovo.com/pccbbs/mobiles/n3guj32w.exe</BIOS>
+  <BIOS version="1.82" image="n3ge" date="2026-11-30" crc="c1d8dadd04a6b92cca22a42b148d650b210bacfd5b46f2febbe373bbc15100a3" md5="e96c603aef51308a8509c4ae47761e35">https://download.lenovo.com/pccbbs/mobiles/n3guj33w.exe</BIOS>
   <SCCM os="win10" version="20H2" date="2023-03-13" crc="78aa358ca87ff87a63d963623a048355e9f7ecaf4548c4839e1cef1a653f1f72" md5="86a2c3522bd32b33ed90c6ba9e253ee2">https://download.lenovo.com/pccbbs/mobiles/tp_z13_mt21d2-21d3_w1064_20h2_202212.exe</SCCM>
   <SCCM os="win10" version="21H1" date="2024-03-27" crc="e0d83886d17ef95c85ca156193b26cdf2a68d4047e5fdd922f9979435c0101da" md5="3c1fae7b673870d623b45efd5ca61254">https://download.lenovo.com/pccbbs/mobiles/tp_z13_mt21d2-21d3_w1064_21h1_202403.exe</SCCM>
   <SCCM os="win10" version="21H2" date="2024-03-27" crc="d5ab6384cf2cf505b8917205cb2b22e39e0368810b59433f63e62b772ef75e47" md5="898305660e9baa17a34592307136129c">https://download.lenovo.com/pccbbs/mobiles/tp_z13_mt21d2-21d3_w1064_21h2_202403.exe</SCCM>
@@ -5661,7 +5661,7 @@
    <Type>21D5</Type>
    <Type>21D4</Type>
   </Types>
-  <BIOS version="1.81" image="n3ge" date="2026-08-31" crc="0a26ec9b6555dcb775c8a933898783bc8fc951b935b63042d7bb41f15f2fd2cc" md5="a9bdcc91c6b68072704a19c2f27be0d2">https://download.lenovo.com/pccbbs/mobiles/n3guj32w.exe</BIOS>
+  <BIOS version="1.82" image="n3ge" date="2026-11-30" crc="c1d8dadd04a6b92cca22a42b148d650b210bacfd5b46f2febbe373bbc15100a3" md5="e96c603aef51308a8509c4ae47761e35">https://download.lenovo.com/pccbbs/mobiles/n3guj33w.exe</BIOS>
   <SCCM os="win10" version="20H2" date="2023-03-13" crc="b1f821c91f2e738407f0020bf7c19d04ab88bc4170014056e84a7e375995a816" md5="181c906e491ea33b1131f33831f66a97">https://download.lenovo.com/pccbbs/mobiles/tp_z16_mt21d4-21d5_w1064_20h2_202212.exe</SCCM>
   <SCCM os="win10" version="21H1" date="2024-03-27" crc="ab9e2afbbc534b300da40ad0d1b446f5808a52bf8302419f0996bc766ec05676" md5="e7ffe665d5c8a75128f10ad5ede070b4">https://download.lenovo.com/pccbbs/mobiles/tp_z16_mt21d4-21d5_w1064_21h1_202403.exe</SCCM>
   <SCCM os="win10" version="21H2" date="2024-03-27" crc="a80a094cd0d0b93bee59837ac2d182860ae82a758de0e714d6c181b8976c5eae" md5="a3f8173a4737c5818e8c132001d41290">https://download.lenovo.com/pccbbs/mobiles/tp_z16_mt21d4-21d5_w1064_21h2_202403.exe</SCCM>
@@ -5717,7 +5717,7 @@
    <Type>21HM</Type>
    <Type>21HN</Type>
   </Types>
-  <BIOS version="1.43" image="n3xe" date="2026-09-10" crc="76cd362bb81d2f98e0534ca9e5096995f1c8e27b5d38ef302f82d9423648fb80" md5="e1a0832971860ed3ed49071dce856318">https://download.lenovo.com/pccbbs/mobiles/n3xuj34w.exe</BIOS>
+  <BIOS version="1.44" image="n3xe" date="2026-11-30" crc="6986e4875436fde1ea70efc0ae07570bfbe3d4ab4b9bc000f652596f29b9d93b" md5="ae854a64f24e80c5948195c28d40398d">https://download.lenovo.com/pccbbs/mobiles/n3xuj35w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-26" crc="72eed31f989aafed553a65ea656697d0f6edbe3550cc876fdcdceb637a520bcd" md5="537069535d66bbe7885cc18530e44c5e">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w1064_21h2_202506.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-07-01" crc="9ce8d15493621cf169bc97246cc89e466316092f880bdbbea1fe2f8a4694680c" md5="2113f91dd107f69dbe70dc68299c8657">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w1064_22h2_202506.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2023-12-13" crc="6a56f9af88715aeb016c69500e6872e41ee6067f38c7c902233d63b136457028" md5="580976e4e912ffeedc465bb18dec67fb">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w11_21_202312.exe</SCCM>
@@ -5840,7 +5840,7 @@
    <Type>21HR</Type>
    <Type>21HQ</Type>
   </Types>
-  <BIOS version="1.43" image="n3xe" date="2026-09-10" crc="76cd362bb81d2f98e0534ca9e5096995f1c8e27b5d38ef302f82d9423648fb80" md5="e1a0832971860ed3ed49071dce856318">https://download.lenovo.com/pccbbs/mobiles/n3xuj34w.exe</BIOS>
+  <BIOS version="1.44" image="n3xe" date="2026-11-30" crc="6986e4875436fde1ea70efc0ae07570bfbe3d4ab4b9bc000f652596f29b9d93b" md5="ae854a64f24e80c5948195c28d40398d">https://download.lenovo.com/pccbbs/mobiles/n3xuj35w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-26" crc="72eed31f989aafed553a65ea656697d0f6edbe3550cc876fdcdceb637a520bcd" md5="537069535d66bbe7885cc18530e44c5e">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w1064_21h2_202506.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-07-01" crc="9ce8d15493621cf169bc97246cc89e466316092f880bdbbea1fe2f8a4694680c" md5="2113f91dd107f69dbe70dc68299c8657">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w1064_22h2_202506.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2023-12-13" crc="6a56f9af88715aeb016c69500e6872e41ee6067f38c7c902233d63b136457028" md5="580976e4e912ffeedc465bb18dec67fb">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21hm-21hn-x1yoga_mt21hq-21hr_w11_21_202312.exe</SCCM>
@@ -6011,7 +6011,7 @@
    <Type>21HE</Type>
    <Type>21HD</Type>
   </Types>
-  <BIOS version="1.53" image="n3qe" date="2026-11-18" crc="af886fd5c9c415398f60875f5854fb722520ef0efe871def4dfd445af844c6dd" md5="6d1d6a371d5e9387402b3dd5f33320c7">https://download.lenovo.com/pccbbs/mobiles/n3quj17w.exe</BIOS>
+  <BIOS version="1.54" image="n3qe" date="2026-12-08" crc="ca9953fc06c486a03aa7a1ee83c774223497bd246ec44adca9fa41872e2841c8" md5="eaf50a935ac00101e37a035420739139">https://download.lenovo.com/pccbbs/mobiles/n3quj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-09-16" crc="6aee043309ef2271e2c33c306cd88c39180b1f0dfc0d4d41599e5c7d6b1c4efb" md5="0e23f4273d1f7bbe4236581f60388ed0">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_21h2_202508.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-09-16" crc="b853421398db703b085332469ac09b9965b84c7e7e94aebe9e9a3684dbc27a8d" md5="3b7782906a937a3719de88f34b93aa18">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_22h2_202508.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-07-01" crc="181d63eef3c1421a745f1bb5eee34532c0f0e1bbb94d00dbd01406cc2ee43cde" md5="8423660f5eefae373c674ed63cc2a5cd">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w11_21_202406.exe</SCCM>
@@ -6028,7 +6028,7 @@
    <Type>21HH</Type>
    <Type>21HJ</Type>
   </Types>
-  <BIOS version="1.53" image="n3qe" date="2026-11-18" crc="af886fd5c9c415398f60875f5854fb722520ef0efe871def4dfd445af844c6dd" md5="6d1d6a371d5e9387402b3dd5f33320c7">https://download.lenovo.com/pccbbs/mobiles/n3quj17w.exe</BIOS>
+  <BIOS version="1.54" image="n3qe" date="2026-12-08" crc="ca9953fc06c486a03aa7a1ee83c774223497bd246ec44adca9fa41872e2841c8" md5="eaf50a935ac00101e37a035420739139">https://download.lenovo.com/pccbbs/mobiles/n3quj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-09-16" crc="6aee043309ef2271e2c33c306cd88c39180b1f0dfc0d4d41599e5c7d6b1c4efb" md5="0e23f4273d1f7bbe4236581f60388ed0">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_21h2_202508.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-09-16" crc="b853421398db703b085332469ac09b9965b84c7e7e94aebe9e9a3684dbc27a8d" md5="3b7782906a937a3719de88f34b93aa18">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_22h2_202508.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-07-01" crc="181d63eef3c1421a745f1bb5eee34532c0f0e1bbb94d00dbd01406cc2ee43cde" md5="8423660f5eefae373c674ed63cc2a5cd">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w11_21_202406.exe</SCCM>
@@ -6064,7 +6064,7 @@
    <Type>30EW</Type>
    <Type>30EY</Type>
   </Types>
-  <BIOS version="S09KT25A_1.37" image="s09k" date="2026-07-09" crc="23e76664d103dcaa83f60dcd37569015ce3a3bb8dfadf77cd39a76d3996dd094" md5="481379423b464211732b027d076cd9be">https://download.lenovo.com/pccbbs/thinkcentre_bios/s09jy25usa.exe</BIOS>
+  <BIOS version="S09KT26A_1.38" image="s09k" date="2026-12-09" crc="5feabe2b7f89d4c8d0cdaa1071edc7e59be6116bb25c8219e4297451cc044f93" md5="3beb64842b3ba8dac448e6b09d754345">https://download.lenovo.com/pccbbs/thinkcentre_bios/s09jy26usa.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-08-10" crc="472caeacd9e0f73d5ca632c960089d90af13245061f889079c6a2363ecde439f" md5="e1836f4c80eb950c151c06a098ad67cf">https://download.lenovo.com/pccbbs/thinkcentre_drivers/ts_px_w1064_21h2_202410.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-08-10" crc="709ea663e99658f4711dbecf32444b3d70057c3e77a3ce91c614229e971cb039" md5="2b95676e9b730124056919c681b2bab5">https://download.lenovo.com/pccbbs/thinkcentre_drivers/ts_p7_intel_p5_intel_px_w1064_22h2_202607.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2026-08-10" crc="46ff427a50506390e24067277dcde95ee75fd40cdcf87e02a7c3e02fd32e6cf0" md5="af0bf40ba5aff522eb35263e6636697b">https://download.lenovo.com/pccbbs/thinkcentre_drivers/ts_px_w1164_21h2_202405.exe</SCCM>
@@ -6174,7 +6174,7 @@
    <Type>21HF</Type>
    <Type>21HG</Type>
   </Types>
-  <BIOS version="1.53" image="n3qe" date="2026-11-18" crc="af886fd5c9c415398f60875f5854fb722520ef0efe871def4dfd445af844c6dd" md5="6d1d6a371d5e9387402b3dd5f33320c7">https://download.lenovo.com/pccbbs/mobiles/n3quj17w.exe</BIOS>
+  <BIOS version="1.54" image="n3qe" date="2026-12-08" crc="ca9953fc06c486a03aa7a1ee83c774223497bd246ec44adca9fa41872e2841c8" md5="eaf50a935ac00101e37a035420739139">https://download.lenovo.com/pccbbs/mobiles/n3quj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-09-16" crc="6aee043309ef2271e2c33c306cd88c39180b1f0dfc0d4d41599e5c7d6b1c4efb" md5="0e23f4273d1f7bbe4236581f60388ed0">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_21h2_202508.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-09-16" crc="b853421398db703b085332469ac09b9965b84c7e7e94aebe9e9a3684dbc27a8d" md5="3b7782906a937a3719de88f34b93aa18">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_22h2_202508.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-07-01" crc="181d63eef3c1421a745f1bb5eee34532c0f0e1bbb94d00dbd01406cc2ee43cde" md5="8423660f5eefae373c674ed63cc2a5cd">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w11_21_202406.exe</SCCM>
@@ -6213,7 +6213,7 @@
    <Type>21HK</Type>
    <Type>21HL</Type>
   </Types>
-  <BIOS version="1.53" image="n3qe" date="2026-11-18" crc="af886fd5c9c415398f60875f5854fb722520ef0efe871def4dfd445af844c6dd" md5="6d1d6a371d5e9387402b3dd5f33320c7">https://download.lenovo.com/pccbbs/mobiles/n3quj17w.exe</BIOS>
+  <BIOS version="1.54" image="n3qe" date="2026-12-08" crc="ca9953fc06c486a03aa7a1ee83c774223497bd246ec44adca9fa41872e2841c8" md5="eaf50a935ac00101e37a035420739139">https://download.lenovo.com/pccbbs/mobiles/n3quj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-09-16" crc="6aee043309ef2271e2c33c306cd88c39180b1f0dfc0d4d41599e5c7d6b1c4efb" md5="0e23f4273d1f7bbe4236581f60388ed0">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_21h2_202508.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-09-16" crc="b853421398db703b085332469ac09b9965b84c7e7e94aebe9e9a3684dbc27a8d" md5="3b7782906a937a3719de88f34b93aa18">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w1064_22h2_202508.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2024-07-01" crc="181d63eef3c1421a745f1bb5eee34532c0f0e1bbb94d00dbd01406cc2ee43cde" md5="8423660f5eefae373c674ed63cc2a5cd">https://download.lenovo.com/pccbbs/mobiles/tp_t14_p14s_gen4_t16_p16s_gen2_w11_21_202406.exe</SCCM>
@@ -6420,7 +6420,7 @@
    <Type>21J3</Type>
    <Type>21J4</Type>
   </Types>
-  <BIOS version="1.41" image="r29e" date="2026-09-30" crc="6bb69ad7fee4c45b31f16a5b4b6c55facf66326c400db2e5668f3c758f7a703b" md5="e52b6d55a292a26eec29b9bfb6d0ea74">https://download.lenovo.com/pccbbs/mobiles/r29uj20w.exe</BIOS>
+  <BIOS version="1.42" image="r29e" date="2026-12-08" crc="8d1bf77e0565911ee5b965ab773f50749853ce817ffc7e7fed5b164e32ddd347" md5="4c10c5e58e301d3ec736e6f12025daf6">https://download.lenovo.com/pccbbs/mobiles/r29uj21w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-02" crc="7569ee5c706c03a986950075613ce9539c972e759a2c5883fb9befaef0876359" md5="8a3827fd67fc98d5343e885cb59240c0">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen_4a_w1064_21h2_22h2_202605.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-06-02" crc="7569ee5c706c03a986950075613ce9539c972e759a2c5883fb9befaef0876359" md5="8a3827fd67fc98d5343e885cb59240c0">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen_4a_w1064_21h2_22h2_202605.exe</SCCM>
   <SCCM os="win11" version="21H2" date="2026-06-02" crc="515776e4096ee08d193a9e0fcd4d64368bf50d5b075b5e874fbbd6a08938c018" md5="e61e453131e818835e09159b21a0abc9">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen_4a_w11_21_22_24_25_202605.exe</SCCM>
@@ -6569,7 +6569,7 @@
    <Type>21KC</Type>
    <Type>21KD</Type>
   </Types>
-  <BIOS version="1.51" image="n3ye" date="2026-09-29" crc="3c70e6751080b0af6716e38f65140af519c1450b894a17f3671d40bdb16e8b42" md5="a4197f59590121d5c5522c175b52e852">https://download.lenovo.com/pccbbs/mobiles/n3yuj24w.exe</BIOS>
+  <BIOS version="1.53" image="n3ye" date="2026-11-30" crc="cf19ceeffd3967ef325dd5edaeef95cb097a903304c7b8237ac06465bbb8fbb7" md5="0d624297871323abff9447c745c01d73">https://download.lenovo.com/pccbbs/mobiles/n3yuj26w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-12-23" crc="811de882f44ea0adb03b3c83e8efc11ac09b23e2a8867b6e4e48bc70002b3449" md5="3009123c4fc78fcea97e178da2131752">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w1064_21h2_202512.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-12-23" crc="2c421699f1ae88bfa5805b69a6df0471580582d0b6e31054dd8fd4c10650c3c8" md5="3501c31e52a0c06426307e60caa0373f">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w1064_22h2_202512.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-14" crc="7d20f24ffbe730415b9874a380bfc5b586da589a6c39185df8347bce5e382894" md5="2539d95187248576632e04785bd27042">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w11_22_202408.exe</SCCM>
@@ -6637,7 +6637,7 @@
    <Type>21KF</Type>
    <Type>21KE</Type>
   </Types>
-  <BIOS version="1.51" image="n3ye" date="2026-09-29" crc="3c70e6751080b0af6716e38f65140af519c1450b894a17f3671d40bdb16e8b42" md5="a4197f59590121d5c5522c175b52e852">https://download.lenovo.com/pccbbs/mobiles/n3yuj24w.exe</BIOS>
+  <BIOS version="1.53" image="n3ye" date="2026-11-30" crc="cf19ceeffd3967ef325dd5edaeef95cb097a903304c7b8237ac06465bbb8fbb7" md5="0d624297871323abff9447c745c01d73">https://download.lenovo.com/pccbbs/mobiles/n3yuj26w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2025-12-23" crc="811de882f44ea0adb03b3c83e8efc11ac09b23e2a8867b6e4e48bc70002b3449" md5="3009123c4fc78fcea97e178da2131752">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w1064_21h2_202512.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2025-12-23" crc="2c421699f1ae88bfa5805b69a6df0471580582d0b6e31054dd8fd4c10650c3c8" md5="3501c31e52a0c06426307e60caa0373f">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w1064_22h2_202512.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-14" crc="7d20f24ffbe730415b9874a380bfc5b586da589a6c39185df8347bce5e382894" md5="2539d95187248576632e04785bd27042">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21kc-21kd-x1_2-in-1_mt21ke-21kf_w11_22_202408.exe</SCCM>
@@ -6653,7 +6653,7 @@
    <Type>21LW</Type>
    <Type>21LX</Type>
   </Types>
-  <BIOS version="1.20" image="n45e" date="2026-09-30" crc="e9b87ab4a5ed02e0ac9f2a26db55f25d2c59e60a1b7cd4ea639402ed5fdceffd" md5="052f7999cd1eb4ed4705aa33737a193a">https://download.lenovo.com/pccbbs/mobiles/n45uj13w.exe</BIOS>
+  <BIOS version="1.22" image="n45e" date="2026-12-08" crc="74e49e8e52402cc017746d396e0b1dba7e083cf666bad48c8d545dd0d513c495" md5="feafc5c6b2ddb28da68f24630eb27cbf">https://download.lenovo.com/pccbbs/mobiles/n45uj15w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-07-06" crc="a15f11b0211d53a7a8cbeee1548b32e3b59afb7f3ff1b751927b666d17a49370" md5="7925effa326795a65c8db17d8ec8b9c9">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w10_21h2_202606.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-07-06" crc="6e8f0de037eafa73b5c8431d82de1a9d2efee08fcd066436f507154af47520a0" md5="12b9178de1bd209fa74c37422dd40348">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w10_22h2_202606.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-09-02" crc="999bb0222a5d498be65b97691ff3a4a0b2928ba9cf07065005304f548f7a6327" md5="971e63acaa702fe900ea7c4640797fa3">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w11_22_202408.exe</SCCM>
@@ -6669,7 +6669,7 @@
    <Type>21LU</Type>
    <Type>21LV</Type>
   </Types>
-  <BIOS version="1.20" image="n45e" date="2026-09-30" crc="e9b87ab4a5ed02e0ac9f2a26db55f25d2c59e60a1b7cd4ea639402ed5fdceffd" md5="052f7999cd1eb4ed4705aa33737a193a">https://download.lenovo.com/pccbbs/mobiles/n45uj13w.exe</BIOS>
+  <BIOS version="1.22" image="n45e" date="2026-12-08" crc="74e49e8e52402cc017746d396e0b1dba7e083cf666bad48c8d545dd0d513c495" md5="feafc5c6b2ddb28da68f24630eb27cbf">https://download.lenovo.com/pccbbs/mobiles/n45uj15w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-07-06" crc="a15f11b0211d53a7a8cbeee1548b32e3b59afb7f3ff1b751927b666d17a49370" md5="7925effa326795a65c8db17d8ec8b9c9">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w10_21h2_202606.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-07-06" crc="6e8f0de037eafa73b5c8431d82de1a9d2efee08fcd066436f507154af47520a0" md5="12b9178de1bd209fa74c37422dd40348">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w10_22h2_202606.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-09-02" crc="999bb0222a5d498be65b97691ff3a4a0b2928ba9cf07065005304f548f7a6327" md5="971e63acaa702fe900ea7c4640797fa3">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen5_mt21lu-21lv-x13_2-in-1_gen5_mt21lw-21lx_w11_22_202408.exe</SCCM>
@@ -6685,7 +6685,7 @@
    <Type>21M8</Type>
    <Type>21M7</Type>
   </Types>
-  <BIOS version="1.25" image="r2je" date="2026-06-09" crc="23666eccde736d6108f8a449e4b5b3b759be562d8597274054a04e6cf14cc56b" md5="d85c6f05f923483006a766e264f3f30b">https://download.lenovo.com/pccbbs/mobiles/r2juj48w.exe</BIOS>
+  <BIOS version="1.28" image="r2je" date="2026-12-08" crc="1225fbaa083afc568e65c5f76a8973f2384e05d2a96b070c35c4cc98a33d9f04" md5="7e2aafe4f0362d2f70e40b6ec616a759">https://download.lenovo.com/pccbbs/mobiles/r2juj51w.exe</BIOS>
   <SCCM os="win11" version="22H2" date="2026-09-02" crc="df452e6d81a51f8b7b9d7d5d5ab16cc0354f10db23f9fa7851f2a3cbe533f358" md5="e6ef191bd6ea982c5f0886ca9f81e6ab">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_22h2_24h2_25h2_202608.exe</SCCM>
   <SCCM os="win11" version="23H2" date="2026-04-24" crc="10577222a2bd0f62dc4a888fa447f1f8e8d9687fd763b0860442754c1c96c437" md5="051dcff66b8e384a7358e1683809d76a">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_23h2_24h2_202604.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-09-02" crc="df452e6d81a51f8b7b9d7d5d5ab16cc0354f10db23f9fa7851f2a3cbe533f358" md5="e6ef191bd6ea982c5f0886ca9f81e6ab">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_22h2_24h2_25h2_202608.exe</SCCM>
@@ -6698,7 +6698,7 @@
    <Type>21MB</Type>
    <Type>21MA</Type>
   </Types>
-  <BIOS version="1.25" image="r2je" date="2026-06-09" crc="23666eccde736d6108f8a449e4b5b3b759be562d8597274054a04e6cf14cc56b" md5="d85c6f05f923483006a766e264f3f30b">https://download.lenovo.com/pccbbs/mobiles/r2juj48w.exe</BIOS>
+  <BIOS version="1.28" image="r2je" date="2026-12-08" crc="1225fbaa083afc568e65c5f76a8973f2384e05d2a96b070c35c4cc98a33d9f04" md5="7e2aafe4f0362d2f70e40b6ec616a759">https://download.lenovo.com/pccbbs/mobiles/r2juj51w.exe</BIOS>
   <SCCM os="win11" version="22H2" date="2026-09-02" crc="df452e6d81a51f8b7b9d7d5d5ab16cc0354f10db23f9fa7851f2a3cbe533f358" md5="e6ef191bd6ea982c5f0886ca9f81e6ab">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_22h2_24h2_25h2_202608.exe</SCCM>
   <SCCM os="win11" version="23H2" date="2026-04-24" crc="10577222a2bd0f62dc4a888fa447f1f8e8d9687fd763b0860442754c1c96c437" md5="051dcff66b8e384a7358e1683809d76a">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_23h2_24h2_202604.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-09-02" crc="df452e6d81a51f8b7b9d7d5d5ab16cc0354f10db23f9fa7851f2a3cbe533f358" md5="e6ef191bd6ea982c5f0886ca9f81e6ab">https://download.lenovo.com/pccbbs/mobiles/tp_e14_r14_g6_e16_g2_mt21m7_m8_m9_ma_mb_w11_22h2_24h2_25h2_202608.exe</SCCM>
@@ -6745,7 +6745,7 @@
    <Type>21LM</Type>
    <Type>21LN</Type>
   </Types>
-  <BIOS version="1.26" image="r2ge" date="2026-10-13" crc="3e59b6e3ec9bb6b3ae4794495ff3da2104a9848207eab5a2860d67f9b3d726cb" md5="51e566019c9cffb062168444c0fb0aff">https://download.lenovo.com/pccbbs/mobiles/r2guj16w.exe</BIOS>
+  <BIOS version="1.28" image="r2ge" date="2026-12-08" crc="fc5ad84a3924c4879810538b30e71342c1e5ba04ee71bfa77ba097fecf774146" md5="639bc28b7c7cba4defdc61ffb9a52dcf">https://download.lenovo.com/pccbbs/mobiles/r2guj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-02" crc="f1862c29d998a59a12e2bf5abb095ea7c7c4abb2006df24556113cbcab765aed" md5="19f6c5a6ca73b1c78544b7c33fd1fb51">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w10_21h2_202605.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-06-02" crc="e10229ccbadb11e45319112ad12a9d507e951135ef8e5ef4603bd5f5b124cef8" md5="d12b634598ed2d60a6eda732b1c68479">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w10_22h2_202605.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-13" crc="b2ffc0ce1b241dc0423ea5de868e031ff52d31d8cc36ae624093bb748272575b" md5="0d153d0a5db027c47d995151d3705ca9">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w11_22h2_202408.exe</SCCM>
@@ -6763,7 +6763,7 @@
    <Type>21LB</Type>
    <Type>21LC</Type>
   </Types>
-  <BIOS version="1.26" image="r2ge" date="2026-10-13" crc="3e59b6e3ec9bb6b3ae4794495ff3da2104a9848207eab5a2860d67f9b3d726cb" md5="51e566019c9cffb062168444c0fb0aff">https://download.lenovo.com/pccbbs/mobiles/r2guj16w.exe</BIOS>
+  <BIOS version="1.28" image="r2ge" date="2026-12-08" crc="fc5ad84a3924c4879810538b30e71342c1e5ba04ee71bfa77ba097fecf774146" md5="639bc28b7c7cba4defdc61ffb9a52dcf">https://download.lenovo.com/pccbbs/mobiles/r2guj18w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-02" crc="f1862c29d998a59a12e2bf5abb095ea7c7c4abb2006df24556113cbcab765aed" md5="19f6c5a6ca73b1c78544b7c33fd1fb51">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w10_21h2_202605.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-06-02" crc="e10229ccbadb11e45319112ad12a9d507e951135ef8e5ef4603bd5f5b124cef8" md5="d12b634598ed2d60a6eda732b1c68479">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w10_22h2_202605.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-13" crc="b2ffc0ce1b241dc0423ea5de868e031ff52d31d8cc36ae624093bb748272575b" md5="0d153d0a5db027c47d995151d3705ca9">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-5_s2-gen-9_l13-2-in-1-gen-5_intel_w11_22h2_202408.exe</SCCM>
@@ -6807,7 +6807,7 @@
    <Type>21L1</Type>
    <Type>21L2</Type>
   </Types>
-  <BIOS version="1.30" image="r2he" date="2026-09-29" crc="87cdcfe18171db27f1346c5355a2985828eefb19e50e5cb6155b9019ed814564" md5="1003eb358f5dd4e2ac69dcfd75be1310">https://download.lenovo.com/pccbbs/mobiles/r2huj17w.exe</BIOS>
+  <BIOS version="1.32" image="r2he" date="2026-12-08" crc="518ba01a0994414be1e452328ce22e7159f0b4c341c313524e81293759b3c770" md5="5f3b0a863ac0fe0f663c1f2e51865893">https://download.lenovo.com/pccbbs/mobiles/r2huj19w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-02" crc="82956e18836908e54e2985ff9206a7ade15adb23266dfa484f7acf00600a152e" md5="84e6b7ad783fb0ea5d538dccfafd85b9">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w10_21h2_202605.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-02-11" crc="75e431d61f691e83f3d59886f13d668e46aa2e24c44a3252c1a42dc3e4308775" md5="0b8383480d38ad32d35accfccbbef9a5">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w10_22h2_202605.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-08" crc="d9ccc8980492f9200db085565ab6940bce65e19afc7ff60681db2fab596c8651" md5="42aa3178c4b5cd8ee070c3b07d9d8cde">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w11_22h2_202408.exe</SCCM>
@@ -6823,7 +6823,7 @@
    <Type>21L3</Type>
    <Type>21L4</Type>
   </Types>
-  <BIOS version="1.30" image="r2he" date="2026-09-29" crc="87cdcfe18171db27f1346c5355a2985828eefb19e50e5cb6155b9019ed814564" md5="1003eb358f5dd4e2ac69dcfd75be1310">https://download.lenovo.com/pccbbs/mobiles/r2huj17w.exe</BIOS>
+  <BIOS version="1.32" image="r2he" date="2026-12-08" crc="518ba01a0994414be1e452328ce22e7159f0b4c341c313524e81293759b3c770" md5="5f3b0a863ac0fe0f663c1f2e51865893">https://download.lenovo.com/pccbbs/mobiles/r2huj19w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-06-02" crc="82956e18836908e54e2985ff9206a7ade15adb23266dfa484f7acf00600a152e" md5="84e6b7ad783fb0ea5d538dccfafd85b9">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w10_21h2_202605.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-02-11" crc="75e431d61f691e83f3d59886f13d668e46aa2e24c44a3252c1a42dc3e4308775" md5="0b8383480d38ad32d35accfccbbef9a5">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w10_22h2_202605.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-08" crc="d9ccc8980492f9200db085565ab6940bce65e19afc7ff60681db2fab596c8651" md5="42aa3178c4b5cd8ee070c3b07d9d8cde">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21l1_mt21l2_l16_mt21l3_mt21l4_w11_22h2_202408.exe</SCCM>
@@ -6839,7 +6839,7 @@
    <Type>21ML</Type>
    <Type>21MM</Type>
   </Types>
-  <BIOS version="1.19" image="n47e" date="2026-10-20" crc="e6de27305a764160a7856bdb2ed22384664e3b5d0e517978199826f2b7c3620d" md5="cccdaa33ee00d4dec2b8c5e74a1f1f64">https://download.lenovo.com/pccbbs/mobiles/n47uj14w.exe</BIOS>
+  <BIOS version="1.21" image="n47e" date="2026-12-08" crc="9bb8b4e28252e20e9e7737d0ecc2f71d5932bdd1ac4aa0dd9140c13e4c7d261d" md5="9f9f5b093cf0df236c5b9636ecabfea8">https://download.lenovo.com/pccbbs/mobiles/n47uj16w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-12-01" crc="53f2aaded8aa85d882eddd725ac70d4a1575f1d6afeeb4493e21804495e5feb5" md5="b2845a7c84b32dce42c7b64bb59edbc6">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen5_mt21ml-21mm-t16_gen3_mt21mn-21mq_w1064_21h2_202610.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-12-01" crc="3ba4da9e8cafa6689aa3e16735b36d751f74247e8bc9cfe98967feb58a2faa15" md5="ab6353b8d7211b3fe60c4351299cd405">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen5_mt21ml-21mm-t16_gen3_mt21mn-21mq_w1064_22h2_202610.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-09-02" crc="5bc6825ae0ccfe067795dcea8df008947c5d89df4395a68eb608173c04386b90" md5="b9b91ebf05cc537573226b0cad3eee40">https://download.lenovo.com/pccbbs/mobiles/tp_t14_Gen5_mt21ml-21mm-t16_Gen3_mt21mn-21mq_w11_22_202408.exe</SCCM>
@@ -6855,7 +6855,7 @@
    <Type>21LT</Type>
    <Type>21LS</Type>
   </Types>
-  <BIOS version="1.18" image="n46e" date="2026-09-30" crc="a172c54bc88d1e0c93171928050f9f0fa02b368f40a00037c73d3b4d4f067688" md5="77a0de6c929fc5351c9ae77cbe302617">https://download.lenovo.com/pccbbs/mobiles/n46uj13w.exe</BIOS>
+  <BIOS version="1.20" image="n46e" date="2026-12-08" crc="71b7fb3d345a8b512e2f5079ce670278b4ffe89b8165629fc74baed48eb9ff16" md5="554fb88c8da3d6d7f215560474b00418">https://download.lenovo.com/pccbbs/mobiles/n46uj15w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-07-06" crc="686637d88a0542754605ff1c08baaa90b2feb636eebd89e042f8eea1b3c7c3cf" md5="5d196a5a02ed601e6f82456e730c03b8">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen5_21ls_21lt_w1064_21h2_202606.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-07-06" crc="2eafef36a073a3406e1a91ad8326fd0e6b4a18474d341d0976a1d93fc550e4d0" md5="c9927d295b278729ae0ce8993a8c9189">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen5_21ls_21lt_w1064_22h2_202606.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-09-02" crc="b80822ceaaae1e01d6f28fe8af34136becc5d9b8db5f79bc9f2bd8524da643bb" md5="67f9b022001366c8abffdbb2cf198317">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen5_21ls_21lt_w11_22_202408.exe</SCCM>
@@ -6871,7 +6871,7 @@
    <Type>21MN</Type>
    <Type>21MQ</Type>
   </Types>
-  <BIOS version="1.19" image="n47e" date="2026-10-20" crc="e6de27305a764160a7856bdb2ed22384664e3b5d0e517978199826f2b7c3620d" md5="cccdaa33ee00d4dec2b8c5e74a1f1f64">https://download.lenovo.com/pccbbs/mobiles/n47uj14w.exe</BIOS>
+  <BIOS version="1.21" image="n47e" date="2026-12-08" crc="9bb8b4e28252e20e9e7737d0ecc2f71d5932bdd1ac4aa0dd9140c13e4c7d261d" md5="9f9f5b093cf0df236c5b9636ecabfea8">https://download.lenovo.com/pccbbs/mobiles/n47uj16w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-12-01" crc="53f2aaded8aa85d882eddd725ac70d4a1575f1d6afeeb4493e21804495e5feb5" md5="b2845a7c84b32dce42c7b64bb59edbc6">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen5_mt21ml-21mm-t16_gen3_mt21mn-21mq_w1064_21h2_202610.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-12-01" crc="3ba4da9e8cafa6689aa3e16735b36d751f74247e8bc9cfe98967feb58a2faa15" md5="ab6353b8d7211b3fe60c4351299cd405">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen5_mt21ml-21mm-t16_gen3_mt21mn-21mq_w1064_22h2_202610.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-09-02" crc="5bc6825ae0ccfe067795dcea8df008947c5d89df4395a68eb608173c04386b90" md5="b9b91ebf05cc537573226b0cad3eee40">https://download.lenovo.com/pccbbs/mobiles/tp_t14_Gen5_mt21ml-21mm-t16_Gen3_mt21mn-21mq_w11_22_202408.exe</SCCM>
@@ -6912,7 +6912,7 @@
    <Type>21LL</Type>
    <Type>21LK</Type>
   </Types>
-  <BIOS version="1.28" image="n43e" date="2026-10-05" crc="c81caf847114c5bdf80d0c4d916c54d031165e3dcf94843058ea2d2326e4897e" md5="7ce6face33f661fcb42210ee7d647a08">https://download.lenovo.com/pccbbs/mobiles/n43uj21w.exe</BIOS>
+  <BIOS version="1.30" image="n43e" date="2026-12-03" crc="eac7893d59655c190d8f4723b3f13940234d41f96678d677cc261d33d6d61444" md5="00c38fbf6b52a8e9475f2383519d9807">https://download.lenovo.com/pccbbs/mobiles/n43uj23w.exe</BIOS>
   <SCCM os="win10" version="22H2" date="2026-08-12" crc="2afde28c2b601b992651f6d04f07b55f750d910ffef8be37a085ae38e558432c" md5="85935caa95a67ed4771977ef5e7b9ff1">https://download.lenovo.com/pccbbs/mobiles/tp_x12detachable_gen2_mt21lk-21ll_w1064_22h2_202608.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-08-14" crc="1c002f5214b80b4024fb80d5ea2e45f64e523df8b908f6d5682afb332980b181" md5="954369c4289e1ddd9f80a9a9414e5581">https://download.lenovo.com/pccbbs/mobiles/tp_x12detachable_gen2_mt21lk-21ll_w11_22_202408.exe</SCCM>
   <SCCM os="win11" version="23H2" date="2025-12-23" crc="fae8841ad906aef6bff4af0cd86949b49bfa89679644fa2ffe9a07bc2681d34c" md5="806e424003efb1b545bbcba87e949725">https://download.lenovo.com/pccbbs/mobiles/tp_x12detachable_gen2_mt21lk-21ll_w11_23_202512.exe</SCCM>
@@ -6951,7 +6951,7 @@
    <Type>12V8</Type>
    <Type>12V3</Type>
   </Types>
-  <BIOS version="M4SKT7EA_1.0.0.126" image="m4sk" date="2026-06-29" crc="ed595e25677ed3c3b1148bfe61b57b4f9930b1c87d841384c217360acdae6095" md5="64cf36e644628fb31a47b9c3c99e3d61">https://download.lenovo.com/pccbbs/thinkcentre_bios/m4sjy7eusa.exe</BIOS>
+  <BIOS version="M4SKT7FA_1.0.0.127" image="m4sk" date="2026-09-18" crc="bcbeada0def8a50a3591714ba74053aa34b86af67c1f4a686c7e7b7f367959fd" md5="509c9d42a3b6b7d840388ddaa006b3d4">https://download.lenovo.com/pccbbs/thinkcentre_bios/m4sjy7fusa.exe</BIOS>
   <SCCM os="win10" version="22H2" date="2026-06-05" crc="fb21b1bd46b76d477bb9c3a8c4c97ef077dab9bfe8441fb8bc62cefd22904ed8" md5="6c1c558fe48755a95ceebdeac8b97ce6">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w1064_22h2_202405.exe</SCCM>
   <SCCM os="win11" version="23H2" date="2026-06-05" crc="e11e58fbb644385693a33838e7d4fd27089527ed6337ddda6d4d2ab2a5c3ebbc" md5="f7c679b2c5f6fb553dd14119830207a9">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w11_23_202404.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-06-05" crc="a44803272d1652af95f0d71d480638c5445ae963c96769eb98d3e8071483cbc6" md5="5891362479e6ccb944820bebbe3292d5">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w11_24_25_202604.exe</SCCM>
@@ -6989,7 +6989,7 @@
    <Type>12V6</Type>
    <Type>12V5</Type>
   </Types>
-  <BIOS version="M4SKT7EA_1.0.0.126" image="m4sk" date="2026-06-29" crc="ed595e25677ed3c3b1148bfe61b57b4f9930b1c87d841384c217360acdae6095" md5="64cf36e644628fb31a47b9c3c99e3d61">https://download.lenovo.com/pccbbs/thinkcentre_bios/m4sjy7eusa.exe</BIOS>
+  <BIOS version="M4SKT7FA_1.0.0.127" image="m4sk" date="2026-09-18" crc="bcbeada0def8a50a3591714ba74053aa34b86af67c1f4a686c7e7b7f367959fd" md5="509c9d42a3b6b7d840388ddaa006b3d4">https://download.lenovo.com/pccbbs/thinkcentre_bios/m4sjy7fusa.exe</BIOS>
   <SCCM os="win10" version="22H2" date="2026-06-05" crc="fb21b1bd46b76d477bb9c3a8c4c97ef077dab9bfe8441fb8bc62cefd22904ed8" md5="6c1c558fe48755a95ceebdeac8b97ce6">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w1064_22h2_202405.exe</SCCM>
   <SCCM os="win11" version="23H2" date="2026-06-05" crc="e11e58fbb644385693a33838e7d4fd27089527ed6337ddda6d4d2ab2a5c3ebbc" md5="f7c679b2c5f6fb553dd14119830207a9">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w11_23_202404.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-06-05" crc="a44803272d1652af95f0d71d480638c5445ae963c96769eb98d3e8071483cbc6" md5="5891362479e6ccb944820bebbe3292d5">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen5-m90tsq_gen5-n50t_gen5-n_ultra_w11_24_25_202604.exe</SCCM>
@@ -7084,7 +7084,7 @@
    <Type>21KW</Type>
    <Type>21KV</Type>
   </Types>
-  <BIOS version="1.23" image="n48e" date="2026-10-05" crc="eb22f16b4e6f8b12eddab9275446aaa500cb2dc5e59b2f88cb19cdb96d8f3ac0" md5="053e46cd8e6bb1ecc88b77a72ba86c61">https://download.lenovo.com/pccbbs/mobiles/n48uj22w.exe</BIOS>
+  <BIOS version="1.25" image="n48e" date="2026-12-02" crc="42bcb412be0c7a677c99f651abd6f700aee79bd065b955176d5e29fd0002b481" md5="77be0375149798c2566c32fd2304c19e">https://download.lenovo.com/pccbbs/mobiles/n48uj24w.exe</BIOS>
   <SCCM os="win10" version="21H2" date="2026-04-24" crc="65a18e10b0ab996c6a753a1419f55d50051b324e3800ef2cb8c89ef6ef800c74" md5="1d0170185aedd9160d9a8ba7f5c7f078">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21kv-21kw_w1064_21h2_202604.exe</SCCM>
   <SCCM os="win10" version="22H2" date="2026-04-24" crc="929e6bf9c969f65e235b25679d2c398512a73f2d215ec1181a86fd8098f49827" md5="c900edc7d526cb96639c4b97619eefc2">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21kv-21kw_w1064_22h2_202604.exe</SCCM>
   <SCCM os="win11" version="22H2" date="2024-06-06" crc="2fe5621584bb8ee82bfb96206c2d618ecb3c6b347a735944c2cc013586f5337a" md5="abac539a409bcc934b54c5472acdca36">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21kv-21kw_w11_22_202405.exe</SCCM>
@@ -7226,7 +7226,7 @@
    <Type>21NS</Type>
    <Type>21NT</Type>
   </Types>
-  <BIOS version="1.30" image="n4be" date="2026-09-28" crc="d6480ede6d7aef666ae285c218a9047105df6befc1c759a9fadd6b1d418456d7" md5="07274f9e34b703af12e781266785f10c">https://download.lenovo.com/pccbbs/mobiles/n4buj31w.exe</BIOS>
+  <BIOS version="1.32" image="n4be" date="2026-11-30" crc="55077d2143bb1e571a382c9b686f68e6dd8f8e42806a9fae0e15c598078adbaa" md5="1863e91f5ac88b4bbcd857589f50858d">https://download.lenovo.com/pccbbs/mobiles/n4buj33w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-12-22" crc="bc8ac58e4101bd43ca003ef520be105be02ec2f740f6965604310c44f775766a" md5="fec1020d926672beac2834df75c05f46">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_23_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-12" crc="803fb7e3e2dd5c5435d205a14a0d4d2f7e940a20a62b6211f6174f3ef10e6f44" md5="9625e1c91de1d174f7d2dd903d5c7f5e">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_24_202608.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-12" crc="9e02391e66214e41b159b2264eaddf763585fd0805b001e35ec72b5cd82ac9bd" md5="62e45231ab14120c3e343bd6e2ba5aba">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_25_202608.exe</SCCM>
@@ -7238,7 +7238,7 @@
    <Type>21QB</Type>
    <Type>21QA</Type>
   </Types>
-  <BIOS version="1.25" image="n4de" date="2026-09-28" crc="198b51c91bfbee96b5762917b5b786fd3509ca3dc56aa5c523b8adc7de4cf153" md5="54a79a74c83ac99438c6da1e221fd405">https://download.lenovo.com/pccbbs/mobiles/n4duj15w.exe</BIOS>
+  <BIOS version="1.27" image="n4de" date="2026-12-02" crc="cb1f2f67d269859665782f9cadaf461c4a4e1a65cee14cb4002b191cbf3d6122" md5="a63eb008172018b82e450aa988fd25f3">https://download.lenovo.com/pccbbs/mobiles/n4duj17w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-01-06" crc="bff045265a7b1644fed62729b1ad74f4f157df441cd5c5b4e04493998b65d816" md5="d5a108cc948af00568134083c7f5fc83">https://download.lenovo.com/pccbbs/mobiles/tp_x9-14_gen1_mt21qa-21qb_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-19" crc="69b809b4d3c06d3b441575fec5a29d54e43820045ef4548968d3623490c6a251" md5="aa364a04d22496a8704f02f25f5666b9">https://download.lenovo.com/pccbbs/mobiles/tp_x9-14_gen1_mt21qa-21qb_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-19" crc="6ffb8552f491b4d6b792510b00179919a7a7afceac1be6e605cd45680047aa5d" md5="30e20e4b5ded816470cd9d3835a377a3">https://download.lenovo.com/pccbbs/mobiles/tp_x9-14_gen1_mt21qa-21qb_w11_25h2_202610.exe</SCCM>
@@ -7252,7 +7252,7 @@
   </Types>
   <BIOS version="1.22" image="n4ce" date="2026-10-16" crc="671212f830a07abf39af94d04af8cb87e5a147f98a833205302f1dad415be955" md5="2edbc700e1beb5da1f2f01759f09b730">https://download.lenovo.com/pccbbs/mobiles/n4cuj10w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2025-12-22" crc="5edfd83aa5bc96f3a4f52b53fdc55721a00c3375a07d76933ea8067631360b92" md5="ba3cb8af0e56455095983049a6782287">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15_gen1_mt21q6-21q7_w11_24h2_202512.exe</SCCM>
-  <SCCM os="win11" version="25H2" date="2026-07-01" crc="2f66323cf80ab64936a503310b7769e19855733d3807214ef2e560d44e75f188" md5="aa9fa5a3e5a38b2956a710b4376b3f3a">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15_gen1_mt21q6-21q7_w11_25h2_202607.exe</SCCM>
+  <SCCM os="win11" version="25H2" date="2026-10-01" crc="f898dc19ce96209763c17ef10d121945c9dc8581c3cba1fb994597a81357b365" md5="25ceb7ffc72d30583585a65cdd66a25f">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15_Gen1_mt21q6-21q7_w11_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2025-01-20" crc="4531a70756b4b38c6ed06be002fae69dfeecd52958f63c7ab53790e0a30529b2" md5="6e1f5361d1a6ce4bc0e82324d6deaa7f">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15_Gen1_mt21q6-21q7_hsa_w11_24h2_202501.exe</HSA>
  </Model>
  <Model name="ThinkPad T14S Gen 6 Type 21QX 21QY" arch="Intel">
@@ -7260,7 +7260,7 @@
    <Type>21QY</Type>
    <Type>21QX</Type>
   </Types>
-  <BIOS version="1.17" image="n4ie" date="2026-10-13" crc="f01aa52701056a04cc0db10c62cb28055f9219446a25ba8e84a8e3ba184db6a5" md5="b852745e4f360c5596f162628dac7ac1">https://download.lenovo.com/pccbbs/mobiles/n4iuj11w.exe</BIOS>
+  <BIOS version="1.19" image="n4ie" date="2026-12-03" crc="c4752af97a813810aed6d8c6e2736488a59c7af4922b09f0ce0080ea3361f8fc" md5="4049c542d33b3ff63b5195a64c320118">https://download.lenovo.com/pccbbs/mobiles/n4iuj12w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-11-13" crc="49aa8e895e347a90437a22bfa1420bdf07e40ee8154a2606bdd6da8717b86f49" md5="74d567b23291c1a28ec927e0b98d3833">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_21qx_21qy_w11_23_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-11-06" crc="d6e77d396786f3e395bffe709ee27e6b205ecf337f4213f3637422e9c3110cc3" md5="3b4cc3dedb2bccffa0ec0f32f74d4994">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_21qx_21qy_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-06" crc="fb9c39068661188f92b9ca4ffa1ee4faca819b6a8e7fb1175217c478f65fa21b" md5="8cb06ef96d8996046e9eca218ca411c6">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_21qx_21qy_w11_25h2_202610.exe</SCCM>
@@ -7272,7 +7272,7 @@
    <Type>21NU</Type>
    <Type>21NV</Type>
   </Types>
-  <BIOS version="1.30" image="n4be" date="2026-09-28" crc="d6480ede6d7aef666ae285c218a9047105df6befc1c759a9fadd6b1d418456d7" md5="07274f9e34b703af12e781266785f10c">https://download.lenovo.com/pccbbs/mobiles/n4buj31w.exe</BIOS>
+  <BIOS version="1.32" image="n4be" date="2026-11-30" crc="55077d2143bb1e571a382c9b686f68e6dd8f8e42806a9fae0e15c598078adbaa" md5="1863e91f5ac88b4bbcd857589f50858d">https://download.lenovo.com/pccbbs/mobiles/n4buj33w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-12-22" crc="bc8ac58e4101bd43ca003ef520be105be02ec2f740f6965604310c44f775766a" md5="fec1020d926672beac2834df75c05f46">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_23_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-12" crc="803fb7e3e2dd5c5435d205a14a0d4d2f7e940a20a62b6211f6174f3ef10e6f44" md5="9625e1c91de1d174f7d2dd903d5c7f5e">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_24_202608.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-12" crc="9e02391e66214e41b159b2264eaddf763585fd0805b001e35ec72b5cd82ac9bd" md5="62e45231ab14120c3e343bd6e2ba5aba">https://download.lenovo.com/pccbbs/mobiles/tp_x1carbon_mt21ns-21nt-x1_2-in-1_mt21nu-21nv_w11_25_202608.exe</SCCM>
@@ -7296,7 +7296,7 @@
   <Types>
    <Type>21UA</Type>
   </Types>
-  <BIOS version="1.60" image="r30e" date="2026-10-13" crc="6fcf0820b77d295e876f9836505b2d5b093d701cf0eb3f8b37b9294f3bc74607" md5="0ee9606fea9b50f5565d0f2629d8f7a5">https://download.lenovo.com/pccbbs/mobiles/r30uj60w.exe</BIOS>
+  <BIOS version="1.62" image="r30e" date="2026-12-08" crc="15fa86724eee6716fa3686a072eca0a311e83d7fec70e2ba87e40005f9aa5b12" md5="bdb1ba832c90105914f5d02a175560a0">https://download.lenovo.com/pccbbs/mobiles/r30uj62w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-01-21" crc="f4a125072f7a396de1155c23fba08e483749c696aae8ba3b364891c72877655a" md5="cc0c6954ae43970b51034b369dddbbbe">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_hsa_24h2_25h2_202512.exe</HSA>
@@ -7320,7 +7320,7 @@
    <Type>21QS</Type>
    <Type>21QR</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7332,7 +7332,7 @@
    <Type>21RY</Type>
    <Type>21RX</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7344,7 +7344,7 @@
    <Type>21SY</Type>
    <Type>21SX</Type>
   </Types>
-  <BIOS version="1.60" image="r30e" date="2026-10-13" crc="6fcf0820b77d295e876f9836505b2d5b093d701cf0eb3f8b37b9294f3bc74607" md5="0ee9606fea9b50f5565d0f2629d8f7a5">https://download.lenovo.com/pccbbs/mobiles/r30uj60w.exe</BIOS>
+  <BIOS version="1.62" image="r30e" date="2026-12-08" crc="15fa86724eee6716fa3686a072eca0a311e83d7fec70e2ba87e40005f9aa5b12" md5="bdb1ba832c90105914f5d02a175560a0">https://download.lenovo.com/pccbbs/mobiles/r30uj62w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-01-21" crc="f4a125072f7a396de1155c23fba08e483749c696aae8ba3b364891c72877655a" md5="cc0c6954ae43970b51034b369dddbbbe">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_hsa_24h2_25h2_202512.exe</HSA>
@@ -7355,7 +7355,7 @@
    <Type>21SR</Type>
    <Type>21SS</Type>
   </Types>
-  <BIOS version="1.60" image="r30e" date="2026-10-13" crc="6fcf0820b77d295e876f9836505b2d5b093d701cf0eb3f8b37b9294f3bc74607" md5="0ee9606fea9b50f5565d0f2629d8f7a5">https://download.lenovo.com/pccbbs/mobiles/r30uj60w.exe</BIOS>
+  <BIOS version="1.62" image="r30e" date="2026-12-08" crc="15fa86724eee6716fa3686a072eca0a311e83d7fec70e2ba87e40005f9aa5b12" md5="bdb1ba832c90105914f5d02a175560a0">https://download.lenovo.com/pccbbs/mobiles/r30uj62w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-20" crc="a24604980f6d365042a82e03ec0fdd7fb3e7eac0e0576c475254501ca81eea6b" md5="b7a397ef46c2b89871e24ab9007e8216">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-01-21" crc="f4a125072f7a396de1155c23fba08e483749c696aae8ba3b364891c72877655a" md5="cc0c6954ae43970b51034b369dddbbbe">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21sx-sy-sr-ss-ua_hsa_24h2_25h2_202512.exe</HSA>
@@ -7366,7 +7366,7 @@
    <Type>21TA</Type>
    <Type>21T9</Type>
   </Types>
-  <BIOS version="1.16" image="r2ye" date="2026-10-14" crc="2495222892070ea415bae948c7d6aeb57d0fc675a7acb9caa4e2b2dd8a4315f9" md5="5ad366d617a5a98e517013cb731196b4">https://download.lenovo.com/pccbbs/mobiles/r2yuj27w_v2.exe</BIOS>
+  <BIOS version="1.18" image="r2ye" date="2026-12-08" crc="66574a6b76cfe0ee51b567d4877284641ab8572fe49ce6ac4b6b27363fac8a16" md5="4ba694ad3b23bd6af30a732dd508dd48">https://download.lenovo.com/pccbbs/mobiles/r2yuj29w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-18" crc="c202f81d938db275b9bd6675939dbc2f4883a64907a176f4373ab04ada411af8" md5="59a96d664b1fe2b8060519dff686cae2">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-18" crc="c202f81d938db275b9bd6675939dbc2f4883a64907a176f4373ab04ada411af8" md5="59a96d664b1fe2b8060519dff686cae2">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2025-06-06" crc="fbbe5f56605c4b3ebbeab442f5a3980760927de1cb7fc0ffc1215ea4d8cea943" md5="4fd590e810b569d389aed4933dcfda7a">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_202602.exe</HSA>
@@ -7377,7 +7377,7 @@
    <Type>21TG</Type>
    <Type>21TF</Type>
   </Types>
-  <BIOS version="1.16" image="r2ye" date="2026-10-14" crc="2495222892070ea415bae948c7d6aeb57d0fc675a7acb9caa4e2b2dd8a4315f9" md5="5ad366d617a5a98e517013cb731196b4">https://download.lenovo.com/pccbbs/mobiles/r2yuj27w_v2.exe</BIOS>
+  <BIOS version="1.18" image="r2ye" date="2026-12-08" crc="66574a6b76cfe0ee51b567d4877284641ab8572fe49ce6ac4b6b27363fac8a16" md5="4ba694ad3b23bd6af30a732dd508dd48">https://download.lenovo.com/pccbbs/mobiles/r2yuj29w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-18" crc="c202f81d938db275b9bd6675939dbc2f4883a64907a176f4373ab04ada411af8" md5="59a96d664b1fe2b8060519dff686cae2">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-18" crc="c202f81d938db275b9bd6675939dbc2f4883a64907a176f4373ab04ada411af8" md5="59a96d664b1fe2b8060519dff686cae2">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2025-06-06" crc="fbbe5f56605c4b3ebbeab442f5a3980760927de1cb7fc0ffc1215ea4d8cea943" md5="4fd590e810b569d389aed4933dcfda7a">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14p_g6_mt21t9-ta-tf-tg-ub_w11_24h2_202602.exe</HSA>
@@ -7388,7 +7388,7 @@
    <Type>21QM</Type>
    <Type>21QL</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7400,7 +7400,7 @@
    <Type>21RW</Type>
    <Type>21RV</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7412,7 +7412,7 @@
    <Type>21QJ</Type>
    <Type>21QK</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7424,7 +7424,7 @@
    <Type>21QQ</Type>
    <Type>21QN</Type>
   </Types>
-  <BIOS version="1.23" image="r2xe" date="2026-11-10" crc="db0b58d0465e3b289549109b488065ce8a84c3dcc493706098ef1f9143ec4927" md5="e878b717d58d892ef77033edcccc8868">https://download.lenovo.com/pccbbs/mobiles/r2xuj43w.exe</BIOS>
+  <BIOS version="1.24" image="r2xe" date="2026-12-10" crc="ae4bea3b14c88170a06b1a34bdefa6987c723a43e38dc9e6dd0bd3967e4064e4" md5="1c0c15d1ac510a119300587ae74be3dc">https://download.lenovo.com/pccbbs/mobiles/r2xuj44w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-06-06" crc="375eedfe831334ccf6d51ea37026f05cdb10112161414152f04873f5c7dcbd5d" md5="a72f324c817494f185815a9e4fceb881">https://download.lenovo.com/pccbbs/mobiles/tp_t14p14sgen6_t16p16sgen4_amd_win11_23h2_202506.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-07-15" crc="02d174bd551ed6d4f6bf350b23f456e0436a77666b54b0bd2bbfe772b4010e0f" md5="faa06e82629812194a8a3e6781e3b4f1">https://download.lenovo.com/pccbbs/mobiles/tp_t14-p14s_gen_6a-t16-p16s_gen_4a_w11_24h2_25h2_202607.exe</SCCM>
@@ -7436,7 +7436,7 @@
    <Type>21NX</Type>
    <Type>21NY</Type>
   </Types>
-  <BIOS version="1.19" image="n4me" date="2026-10-13" crc="eb821bf844d153323ffbeee4db2083ebfa3728ee61b62efd719077ef9bfe76a4" md5="ec744dd5ec113e316f8876a544384165">https://download.lenovo.com/pccbbs/mobiles/n4muj10w.exe</BIOS>
+  <BIOS version="1.21" image="n4me" date="2026-12-04" crc="169579c05039d67723b28a30ada5229a48231e794b07f1a26eb58fdf4e4e2846" md5="bc6d8ec2542117bb2a44494e57ac4582">https://download.lenovo.com/pccbbs/mobiles/n4muj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-10" crc="a14612780db593a53b578b2bb80d54760bfe78b9b7ccff2b31e4cd3e466e1a39" md5="a3ce0697de556aea25a564bc3e427278">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-29" crc="6af9bf5bc465a98a59af99be143a5f57dde2fe085bae90f2e1f4946d766a834f" md5="1290a84aeb09d45d0fd1a956764480ff">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-29" crc="48e95bac524a2c1d52cf42e465bcf84a1d0fc5923805e51b8c2d9b45190c58ab" md5="9b0498251ea64e1d7e74ab405b5c6721">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_25h2_202610.exe</SCCM>
@@ -7461,7 +7461,7 @@
    <Type>21Q0</Type>
    <Type>21Q1</Type>
   </Types>
-  <BIOS version="1.19" image="n4me" date="2026-10-13" crc="eb821bf844d153323ffbeee4db2083ebfa3728ee61b62efd719077ef9bfe76a4" md5="ec744dd5ec113e316f8876a544384165">https://download.lenovo.com/pccbbs/mobiles/n4muj10w.exe</BIOS>
+  <BIOS version="1.21" image="n4me" date="2026-12-04" crc="169579c05039d67723b28a30ada5229a48231e794b07f1a26eb58fdf4e4e2846" md5="bc6d8ec2542117bb2a44494e57ac4582">https://download.lenovo.com/pccbbs/mobiles/n4muj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-10" crc="a14612780db593a53b578b2bb80d54760bfe78b9b7ccff2b31e4cd3e466e1a39" md5="a3ce0697de556aea25a564bc3e427278">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-29" crc="6af9bf5bc465a98a59af99be143a5f57dde2fe085bae90f2e1f4946d766a834f" md5="1290a84aeb09d45d0fd1a956764480ff">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-29" crc="48e95bac524a2c1d52cf42e465bcf84a1d0fc5923805e51b8c2d9b45190c58ab" md5="9b0498251ea64e1d7e74ab405b5c6721">https://download.lenovo.com/pccbbs/mobiles/tp_x1_carbon_gen13_mt21nx_mt21ny_x1_2-in-1_gen10_mt21q0_mt21q1_w11_25h2_202610.exe</SCCM>
@@ -7545,7 +7545,7 @@
    <Type>21RL</Type>
    <Type>21RK</Type>
   </Types>
-  <BIOS version="1.15" image="n4le" date="2026-08-11" crc="79afd9ccff17050bf32bab1213171fd4fe1d6f0aee0d172c169e5c7b6c47c1e2" md5="8c92359ff6c748678fa35a5ad79c0eee">https://download.lenovo.com/pccbbs/mobiles/n4luj08w.exe</BIOS>
+  <BIOS version="1.18" image="n4le" date="2026-12-04" crc="319975bf094c62d5f1bb19b56b1ab287ae9dee4e7c8613cddd369530969815f2" md5="ffc8f009e6c9712cc2c7e881405d8cc1">https://download.lenovo.com/pccbbs/mobiles/n4luj09w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-10-30" crc="05b25f580958af5e217d96b2c3e5f3a794bb27e323e1f327e659a0c9f4efe93c" md5="5f2c4b13daba626e8eced8347d373a92">https://download.lenovo.com/pccbbs/mobiles/tp_x13g6_mt21rk_21rl_w11_23_sccm_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-28" crc="d5c90a4b7066b5ac69d9febe7e4a7466e6718f31732aceab065dc5ac7b034f4c" md5="69129a8da4e215639aa78090ed041a40">https://download.lenovo.com/pccbbs/mobiles/tp_x13g6_mt21rk_21rl_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-28" crc="e90b647c33dce575e0f97f20d14af984eb0be5c705df07fea86b71883e50c017" md5="e87a46ebf9fc0f02b6ace661d49db7c3">https://download.lenovo.com/pccbbs/mobiles/tp_x13g6_mt21rk_21rl_w11_25h2_202610.exe</SCCM>
@@ -7557,7 +7557,7 @@
    <Type>21QH</Type>
    <Type>21QG</Type>
   </Types>
-  <BIOS version="1.16" image="n4he" date="2026-10-01" crc="a5a1facab5d2f3d6dc8696aa7ce1f8317ba0a76cbfbf3ebcb64e342be3025b75" md5="a30016c610e0f026a743f56b14442a8c">https://download.lenovo.com/pccbbs/mobiles/n4huj11w.exe</BIOS>
+  <BIOS version="1.18" image="n4he" date="2026-12-04" crc="e145bd8c92dfbc8eb1c0a44f05850495ea4efc52cc3d627cfc06f48e56cb8df3" md5="8302b77bb1feb02ef71fe3fed5af6207">https://download.lenovo.com/pccbbs/mobiles/n4huj13w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-09" crc="74697275aa1aa3654556d867e45221ba9459786bf8090678d5337b7dbe3d4b36" md5="4089cd369e81f2f9d683ae2b2a2fdc85">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt21qg_21qh_22aw_22ax_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-06" crc="4e23f3ec5c8d6d5c65c8d5ded4c7013467d14a7bf4f13637bacc9e16aac6ae5e" md5="87f1f76c672b9fdc66561c50254e14bc">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt21qg_21qh_22aw_22ax_w11_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2025-06-10" crc="c4f063b1fe5081e05223d0065cf0e546a5ed16206d5a1d46edd53d10a0350e26" md5="c5171e6b2d1490bd47e93f3c26fa5d46">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_mt21qg-21qh_hsa_w11_24h2_202506.exe</HSA>
@@ -7568,7 +7568,7 @@
    <Type>21QD</Type>
    <Type>21QC</Type>
   </Types>
-  <BIOS version="1.19" image="n4je" date="2026-10-13" crc="776994e77a15c233a484dcfb5ddc06b1ccb5d2593d1e6b96b81c8ca05617e007" md5="fd74356489775c2c6a681dc371b6966a">https://download.lenovo.com/pccbbs/mobiles/n4juj14w.exe</BIOS>
+  <BIOS version="1.21" image="n4je" date="2026-12-07" crc="93b8ebfb7513c6095d7a1de04e47ca6ec9470502a800fcadb804d129c0f9e617" md5="1f4d9f4a53c515f844046970eaa58380">https://download.lenovo.com/pccbbs/mobiles/n4juj16w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-10" crc="139cc2672349823534514ddddc84d1ec712ced7844dcd25e65c1c0399bc53ab6" md5="8f6b7727898c1ea136c27c705531eb53">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-11-05" crc="745f133750ca512a7df85f9be0d9050d2c4a8e3911a15c3725cc334c4fb3defe" md5="dd358df9bb4a78a65e6832e7c275fdef">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-05" crc="0e50eef608ae53f7145b1fdee5bd864835184479ba90fd5800a445eed43d2963" md5="19f7523477afcdb63cfd07c2ea6a2c9b">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_25h2_202610.exe</SCCM>
@@ -7581,7 +7581,7 @@
    <Type>21QE</Type>
    <Type>21QF</Type>
   </Types>
-  <BIOS version="1.19" image="n4je" date="2026-10-13" crc="776994e77a15c233a484dcfb5ddc06b1ccb5d2593d1e6b96b81c8ca05617e007" md5="fd74356489775c2c6a681dc371b6966a">https://download.lenovo.com/pccbbs/mobiles/n4juj14w.exe</BIOS>
+  <BIOS version="1.21" image="n4je" date="2026-12-07" crc="93b8ebfb7513c6095d7a1de04e47ca6ec9470502a800fcadb804d129c0f9e617" md5="1f4d9f4a53c515f844046970eaa58380">https://download.lenovo.com/pccbbs/mobiles/n4juj16w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-10" crc="139cc2672349823534514ddddc84d1ec712ced7844dcd25e65c1c0399bc53ab6" md5="8f6b7727898c1ea136c27c705531eb53">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-11-05" crc="745f133750ca512a7df85f9be0d9050d2c4a8e3911a15c3725cc334c4fb3defe" md5="dd358df9bb4a78a65e6832e7c275fdef">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-05" crc="0e50eef608ae53f7145b1fdee5bd864835184479ba90fd5800a445eed43d2963" md5="19f7523477afcdb63cfd07c2ea6a2c9b">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt_21qc-21qd_21qe_21qf_w11_25h2_202610.exe</SCCM>
@@ -7621,7 +7621,7 @@
    <Type>13HH</Type>
    <Type>13HL</Type>
   </Types>
-  <BIOS version="M5QKT31A" image="m5qk" date="2026-09-07" crc="eb631d1b8e838fc74eda4860ebea2453e321e6a7f05206204d67efe7ed177a36" md5="c736095a14bbf6bf9e319ffb2f4426fb">https://download.lenovo.com/pccbbs/thinkcentre_bios/m5qjy31usa.exe</BIOS>
+  <BIOS version="M5QKT32A" image="m5qk" date="2026-12-02" crc="cdcb849295e4255260b5132823ef587c534da2e14c9dd49d2ff95ef2269e22aa" md5="246adb10744eba2f1934b556e9efd58a">https://download.lenovo.com/pccbbs/thinkcentre_bios/m5qjy32usa.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
   <SCCM os="win11 IoT" version="24H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
@@ -7636,7 +7636,7 @@
    <Type>21T0</Type>
    <Type>21T1</Type>
   </Types>
-  <BIOS version="1.28" image="r2ze" date="2026-11-10" crc="dd4276c2079f0cd6600e70924363298f2aa4fd033b91018ded83969a5797332b" md5="d9822c9514f3f14d7225542c245eb6a2">https://download.lenovo.com/pccbbs/mobiles/r2zuj39w.exe</BIOS>
+  <BIOS version="1.29" image="r2ze" date="2026-12-04" crc="eacf9651a1123bc9d72eb798a3d031cdfa73304722245c6aeeb1a94c85f81b7b" md5="4dfd7f0cbfb6bebb8a512760d76c0a7c">https://download.lenovo.com/pccbbs/mobiles/r2zuj40w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-01-26" crc="96fb8886651daddd11b998ae2372b59b1444c5c64df302e62a4907103b0ae1e3" md5="caba9ae943e6f761c12569b45021915d">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_21t0_21t1_21su_21st_amd_win11_202601.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-11" crc="2e9f2fc2cf0468ddd814375894553bb81d88c58ea7f7f6ef8729cf47f507fed5" md5="bb35dff3f0689e6d934cdb3b609d9fbf">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_21t0_21t1_21su_21st_win11_24h2_25h2_202607.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-04-02" crc="967e545cf7dac2d434ff7524987e9a8b9490c4fe162925286e109e8c72fa49cd" md5="5a9d80f29fcb3cd495bcae58d13ff2d8">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_amd_hsa_win11_202504.exe</HSA>
@@ -7647,7 +7647,7 @@
    <Type>21SU</Type>
    <Type>21ST</Type>
   </Types>
-  <BIOS version="1.28" image="r2ze" date="2026-11-10" crc="dd4276c2079f0cd6600e70924363298f2aa4fd033b91018ded83969a5797332b" md5="d9822c9514f3f14d7225542c245eb6a2">https://download.lenovo.com/pccbbs/mobiles/r2zuj39w.exe</BIOS>
+  <BIOS version="1.29" image="r2ze" date="2026-12-04" crc="eacf9651a1123bc9d72eb798a3d031cdfa73304722245c6aeeb1a94c85f81b7b" md5="4dfd7f0cbfb6bebb8a512760d76c0a7c">https://download.lenovo.com/pccbbs/mobiles/r2zuj40w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-01-26" crc="96fb8886651daddd11b998ae2372b59b1444c5c64df302e62a4907103b0ae1e3" md5="caba9ae943e6f761c12569b45021915d">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_21t0_21t1_21su_21st_amd_win11_202601.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-11" crc="2e9f2fc2cf0468ddd814375894553bb81d88c58ea7f7f6ef8729cf47f507fed5" md5="bb35dff3f0689e6d934cdb3b609d9fbf">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_21t0_21t1_21su_21st_win11_24h2_25h2_202607.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-04-02" crc="967e545cf7dac2d434ff7524987e9a8b9490c4fe162925286e109e8c72fa49cd" md5="5a9d80f29fcb3cd495bcae58d13ff2d8">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen7_e16gen3_amd_hsa_win11_202504.exe</HSA>
@@ -7680,7 +7680,7 @@
    <Type>21R6</Type>
    <Type>21R5</Type>
   </Types>
-  <BIOS version="1.18" image="r2re" date="2026-10-13" crc="e4eee45bace800e859a412946ff6019b8f22a99ca4a83d2e8da53f3a3858e616" md5="e22888932825115a353a3000a9bbeab1">https://download.lenovo.com/pccbbs/mobiles/r2ruj10w.exe</BIOS>
+  <BIOS version="1.19" image="r2re" date="2026-12-08" crc="fce0966fc7fc7dd267bcf3578218d3780737255e62b81fd6c4bc8719ef85dcdd" md5="261080691c19ae424e583633bd7393cf">https://download.lenovo.com/pccbbs/mobiles/r2ruj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-03" crc="0d532063550628eb0be3a94ce766bba7c7ddcbfa405e4e557da7670dc5522fa0" md5="bde8b2302375176e2a6c2b89c5d887bb">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_s2-gen-10_l13-2-in-1-gen-6_s2-2-in-1-gen-10_intel_w11_23h2_202601.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-09-23" crc="802f033352a9777696375995a8364c06148cec54b34303a339802b924c50817e" md5="1780d8b3eb0add0d56a60ac4f641b618">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_intel_w11_24h2_202609.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-09-23" crc="8f0d8c5c0eb13202c63edc52b88c372650e44f5b64c871fdc84d1de5f9bb1f04" md5="f7aa88d7fcb7cde05bedb41422b60665">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_intel_w11_25h2_202609.exe</SCCM>
@@ -7692,7 +7692,7 @@
    <Type>21R3</Type>
    <Type>21R4</Type>
   </Types>
-  <BIOS version="1.13" image="n4ke" date="2026-08-06" crc="24e91937dad43bc86f9dfaef4cb94c1afe731562ef5be0d1c329f3b662e0209c" md5="a8739b1c254969ba79523840c18a5a25">https://download.lenovo.com/pccbbs/mobiles/n4kuj08w.exe</BIOS>
+  <BIOS version="1.16" image="n4ke" date="2026-12-03" crc="70098a813f7e85146c3e5fede0937a46364a7428dcc5616b7770335391f5cbed" md5="bbbe4728e01fe4e0634e0f4706ceee2d">https://download.lenovo.com/pccbbs/mobiles/n4kuj09w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-11-06" crc="297503476088da3ecae61100e7200c75cecff4872f14f46ac2afb8c4a69110bd" md5="b820109f60199ecf5d5baab3f23c783a">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_23_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-11-06" crc="a5a7d0a7673d9bd4e7a81f8e42e3f7d2eeffc90796acb7762c0e1bd91874c115" md5="0dfbbfa3d14942cb4ec6e9b3ede99c86">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-06" crc="1ea3b7fe89f9d7b18962d608655fd9619b446fd292636d4f6e374bade2611981" md5="2d003f14eff788056fd377bfc04311c4">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_25h2_202610.exe</SCCM>
@@ -7705,7 +7705,7 @@
    <Type>21R2</Type>
    <Type>21R1</Type>
   </Types>
-  <BIOS version="1.13" image="n4ke" date="2026-08-06" crc="24e91937dad43bc86f9dfaef4cb94c1afe731562ef5be0d1c329f3b662e0209c" md5="a8739b1c254969ba79523840c18a5a25">https://download.lenovo.com/pccbbs/mobiles/n4kuj08w.exe</BIOS>
+  <BIOS version="1.16" image="n4ke" date="2026-12-03" crc="70098a813f7e85146c3e5fede0937a46364a7428dcc5616b7770335391f5cbed" md5="bbbe4728e01fe4e0634e0f4706ceee2d">https://download.lenovo.com/pccbbs/mobiles/n4kuj09w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-11-06" crc="297503476088da3ecae61100e7200c75cecff4872f14f46ac2afb8c4a69110bd" md5="b820109f60199ecf5d5baab3f23c783a">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_23_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-11-06" crc="a5a7d0a7673d9bd4e7a81f8e42e3f7d2eeffc90796acb7762c0e1bd91874c115" md5="0dfbbfa3d14942cb4ec6e9b3ede99c86">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-06" crc="1ea3b7fe89f9d7b18962d608655fd9619b446fd292636d4f6e374bade2611981" md5="2d003f14eff788056fd377bfc04311c4">https://download.lenovo.com/pccbbs/mobiles/tp_t14s_gen6_mt21r1-21r2-t14s_2-in-1_gen1_mt21r3-21r4_w11_25h2_202610.exe</SCCM>
@@ -7816,7 +7816,7 @@
    <Type>21RC</Type>
    <Type>21RB</Type>
   </Types>
-  <BIOS version="1.19" image="r2te" date="2026-09-08" crc="f9196fda0a11229bc21a6c52689b2abe7339f721800ad150dcc5b642d9067d92" md5="40ec3cb80c82736c5fd720de78dd9b5d">https://download.lenovo.com/pccbbs/mobiles/r2tuj10w.exe</BIOS>
+  <BIOS version="1.32" image="r2te" date="2026-12-08" crc="8835cd3a9c74d0e4763d6eecafe44a8866a325151f15f37a36a8213349e45995" md5="0af3ba6928ecb363495e8b37949a199c">https://download.lenovo.com/pccbbs/mobiles/r2tuj12w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-05-06" crc="d1a0dadc8cfc871e314846296405b7c826ab71399299e454afd61d164e586e77" md5="16fd07d39e61fffc602a554de03bb37d">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_23h2_202604.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-26" crc="bd8cc6d7867a913f10275b69170399297a67893a7d0e288722ea1b07b54f2a29" md5="e5b555552ab2673fa0a4541be72fc4c0">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_24h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-26" crc="54ee6da7d65a57f86c8e0f44b470effc3faa1ae11929a06ac39c3ca9e18838fa" md5="279b27e457050bdb3f6a1610bc31b35e">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_25h2_202607.exe</SCCM>
@@ -7828,7 +7828,7 @@
    <Type>21U2</Type>
    <Type>21U3</Type>
   </Types>
-  <BIOS version="1.42" image="r34e" date="2026-10-13" crc="82a820734327a228777860eb57355b2f99e75674e7e77cf3d6ba92f5561c4023" md5="d751ebd47932b2ac65b5fe5fe72d5df5">https://download.lenovo.com/pccbbs/mobiles/r34uj42w.exe</BIOS>
+  <BIOS version="1.44" image="r34e" date="2026-12-08" crc="7ca2c2fef058d32649d57e0c30a6e6f055f1dbd2d4d57517729fbb479fcf73a6" md5="b1923c3fed53e895904e6dd6fdff01b6">https://download.lenovo.com/pccbbs/mobiles/r34uj44w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-20" crc="77a42e5cd84ebe65506f13cb52b9fc3d4a9346c82ef79986861c8e0ff4e5062d" md5="41105ec7681c128730fc60079279aa13">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14_g6_mt21u2_u3_22b0_ay_b1_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-20" crc="77a42e5cd84ebe65506f13cb52b9fc3d4a9346c82ef79986861c8e0ff4e5062d" md5="41105ec7681c128730fc60079279aa13">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14_g6_mt21u2_u3_22b0_ay_b1_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-01-20" crc="d868e4dc26d6ad98bfdcea68001efcbb11f120f8c193f0b6af7c07fbcd2357ee" md5="9a5a563842277030c29993ae7e57fd6e">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_mt21u2_u3_e16_g3_l14p_g6_mt22ay_b0_b1_hsa_24h2_25h2_202512.exe</HSA>
@@ -7854,7 +7854,7 @@
    <Type>21SF</Type>
    <Type>21SE</Type>
   </Types>
-  <BIOS version="1.27" image="r2ve" date="2026-11-10" crc="0cb61810eda39d45ae8656cc6c13cf569e752620cfe332c5b76dfcbe70b8aba7" md5="054e8cd2dc4f203c77981284203c929d">https://download.lenovo.com/pccbbs/mobiles/r2vuj10w.exe</BIOS>
+  <BIOS version="1.28" image="r2ve" date="2026-12-09" crc="821a9a485c0d6689867dcd091dc260bf96e02bcf874a144da8417305f433bdf8" md5="224d8d4e0ab707d7153aff3b6e42385b">https://download.lenovo.com/pccbbs/mobiles/r2vuj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-11" crc="cb9aa2449598d052f8f8e902bf0229ff9c5df1906eb43a14f016a235d67147ee" md5="b72eef54937847bfab0662422dac1450">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-26" crc="7f3e680d820de5dc2e3443bc5c13d03302688c27644145ee3fa34312f6c9f76a" md5="91a17260bd4ea449c37e61b9aa21ef37">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_24h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-26" crc="fd583b97900a7ba20ddd0119d8677dfd5a3c36a989e3ac2c4de20cc99245e845" md5="2a041f7e32f1d7245d4c82e03ff3e050">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_25h2_202607.exe</SCCM>
@@ -7866,7 +7866,7 @@
    <Type>21RJ</Type>
    <Type>21RH</Type>
   </Types>
-  <BIOS version="1.27" image="r2ve" date="2026-11-10" crc="0cb61810eda39d45ae8656cc6c13cf569e752620cfe332c5b76dfcbe70b8aba7" md5="054e8cd2dc4f203c77981284203c929d">https://download.lenovo.com/pccbbs/mobiles/r2vuj10w.exe</BIOS>
+  <BIOS version="1.28" image="r2ve" date="2026-12-09" crc="821a9a485c0d6689867dcd091dc260bf96e02bcf874a144da8417305f433bdf8" md5="224d8d4e0ab707d7153aff3b6e42385b">https://download.lenovo.com/pccbbs/mobiles/r2vuj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-11" crc="cb9aa2449598d052f8f8e902bf0229ff9c5df1906eb43a14f016a235d67147ee" md5="b72eef54937847bfab0662422dac1450">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_23h2_202512.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-26" crc="7f3e680d820de5dc2e3443bc5c13d03302688c27644145ee3fa34312f6c9f76a" md5="91a17260bd4ea449c37e61b9aa21ef37">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_24h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-26" crc="fd583b97900a7ba20ddd0119d8677dfd5a3c36a989e3ac2c4de20cc99245e845" md5="2a041f7e32f1d7245d4c82e03ff3e050">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21se_mt21sf_l16_mt21rh_mt21rj_w11_25h2_202607.exe</SCCM>
@@ -7925,7 +7925,7 @@
    <Type>21Q9</Type>
    <Type>21Q8</Type>
   </Types>
-  <BIOS version="1.12" image="n4ee" date="2026-10-13" crc="e8a0f5d1ee57cd6e33bf73bccb802673dd720366aaa5955d35424ab48e1f45ff" md5="1c47246f00daeb3bb7936c449215ba6e">https://download.lenovo.com/pccbbs/mobiles/n4euj07w.exe</BIOS>
+  <BIOS version="1.14" image="n4ee" date="2026-12-02" crc="3f98a78c017f2c3a380926ab7495285b888261e6021af281bd3915fb38346966" md5="b7ebd66b55a1e5cabe7e8f90c3c92351">https://download.lenovo.com/pccbbs/mobiles/n4euj09w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-10-01" crc="1e897d6372ae33a9aade2cd0cc8257f81bd7280f0b0699b6d55a69ebb12956c4" md5="c665cf2a635ac337531480fca2c1c398">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_23_202510.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-20" crc="44971f44447d2d7e13525fb1757467b19e71030617619558f38e478e156128ce" md5="9d9081bc63e83ced398ca5757a82d094">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_24_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-20" crc="3117306b247df5cfe2ec97a5e647541c4da0d74f4d5dad2293f05f4d5f22a37f" md5="da66375087d698886d072fe24f891b20">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_25_202610.exe</SCCM>
@@ -7953,7 +7953,7 @@
    <Type>21TE</Type>
    <Type>21TD</Type>
   </Types>
-  <BIOS version="1.12" image="n4ee" date="2026-10-13" crc="e8a0f5d1ee57cd6e33bf73bccb802673dd720366aaa5955d35424ab48e1f45ff" md5="1c47246f00daeb3bb7936c449215ba6e">https://download.lenovo.com/pccbbs/mobiles/n4euj07w.exe</BIOS>
+  <BIOS version="1.14" image="n4ee" date="2026-12-02" crc="3f98a78c017f2c3a380926ab7495285b888261e6021af281bd3915fb38346966" md5="b7ebd66b55a1e5cabe7e8f90c3c92351">https://download.lenovo.com/pccbbs/mobiles/n4euj09w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2025-10-01" crc="1e897d6372ae33a9aade2cd0cc8257f81bd7280f0b0699b6d55a69ebb12956c4" md5="c665cf2a635ac337531480fca2c1c398">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_23_202510.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-10-20" crc="44971f44447d2d7e13525fb1757467b19e71030617619558f38e478e156128ce" md5="9d9081bc63e83ced398ca5757a82d094">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_24_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-20" crc="3117306b247df5cfe2ec97a5e647541c4da0d74f4d5dad2293f05f4d5f22a37f" md5="da66375087d698886d072fe24f891b20">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21q8-21q9_t1g_mt21td-21te_w11_25_202610.exe</SCCM>
@@ -7968,7 +7968,7 @@
    <Type>21R8</Type>
    <Type>21R7</Type>
   </Types>
-  <BIOS version="1.18" image="r2re" date="2026-10-13" crc="e4eee45bace800e859a412946ff6019b8f22a99ca4a83d2e8da53f3a3858e616" md5="e22888932825115a353a3000a9bbeab1">https://download.lenovo.com/pccbbs/mobiles/r2ruj10w.exe</BIOS>
+  <BIOS version="1.19" image="r2re" date="2026-12-08" crc="fce0966fc7fc7dd267bcf3578218d3780737255e62b81fd6c4bc8719ef85dcdd" md5="261080691c19ae424e583633bd7393cf">https://download.lenovo.com/pccbbs/mobiles/r2ruj11w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-02-03" crc="0d532063550628eb0be3a94ce766bba7c7ddcbfa405e4e557da7670dc5522fa0" md5="bde8b2302375176e2a6c2b89c5d887bb">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_s2-gen-10_l13-2-in-1-gen-6_s2-2-in-1-gen-10_intel_w11_23h2_202601.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-09-23" crc="802f033352a9777696375995a8364c06148cec54b34303a339802b924c50817e" md5="1780d8b3eb0add0d56a60ac4f641b618">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_intel_w11_24h2_202609.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-09-23" crc="8f0d8c5c0eb13202c63edc52b88c372650e44f5b64c871fdc84d1de5f9bb1f04" md5="f7aa88d7fcb7cde05bedb41422b60665">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_intel_w11_25h2_202609.exe</SCCM>
@@ -7980,7 +7980,7 @@
    <Type>21RE</Type>
    <Type>21RD</Type>
   </Types>
-  <BIOS version="1.19" image="r2te" date="2026-09-08" crc="f9196fda0a11229bc21a6c52689b2abe7339f721800ad150dcc5b642d9067d92" md5="40ec3cb80c82736c5fd720de78dd9b5d">https://download.lenovo.com/pccbbs/mobiles/r2tuj10w.exe</BIOS>
+  <BIOS version="1.32" image="r2te" date="2026-12-08" crc="8835cd3a9c74d0e4763d6eecafe44a8866a325151f15f37a36a8213349e45995" md5="0af3ba6928ecb363495e8b37949a199c">https://download.lenovo.com/pccbbs/mobiles/r2tuj12w.exe</BIOS>
   <SCCM os="win11" version="23H2" date="2026-05-06" crc="d1a0dadc8cfc871e314846296405b7c826ab71399299e454afd61d164e586e77" md5="16fd07d39e61fffc602a554de03bb37d">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_23h2_202604.exe</SCCM>
   <SCCM os="win11" version="24H2" date="2026-08-26" crc="bd8cc6d7867a913f10275b69170399297a67893a7d0e288722ea1b07b54f2a29" md5="e5b555552ab2673fa0a4541be72fc4c0">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_24h2_202607.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-08-26" crc="54ee6da7d65a57f86c8e0f44b470effc3faa1ae11929a06ac39c3ca9e18838fa" md5="279b27e457050bdb3f6a1610bc31b35e">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-6_l13-2-in-1-gen-6_amd_w11_25h2_202607.exe</SCCM>
@@ -8041,7 +8041,7 @@
    <Type>22AW</Type>
    <Type>22AX</Type>
   </Types>
-  <BIOS version="1.16" image="n4he" date="2026-10-01" crc="a5a1facab5d2f3d6dc8696aa7ce1f8317ba0a76cbfbf3ebcb64e342be3025b75" md5="a30016c610e0f026a743f56b14442a8c">https://download.lenovo.com/pccbbs/mobiles/n4huj11w.exe</BIOS>
+  <BIOS version="1.18" image="n4he" date="2026-12-04" crc="e145bd8c92dfbc8eb1c0a44f05850495ea4efc52cc3d627cfc06f48e56cb8df3" md5="8302b77bb1feb02ef71fe3fed5af6207">https://download.lenovo.com/pccbbs/mobiles/n4huj13w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-09" crc="74697275aa1aa3654556d867e45221ba9459786bf8090678d5337b7dbe3d4b36" md5="4089cd369e81f2f9d683ae2b2a2fdc85">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt21qg_21qh_22aw_22ax_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-06" crc="4e23f3ec5c8d6d5c65c8d5ded4c7013467d14a7bf4f13637bacc9e16aac6ae5e" md5="87f1f76c672b9fdc66561c50254e14bc">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen6_t16_gen4_mt21qg_21qh_22aw_22ax_w11_25h2_202610.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-01-30" crc="d52129fcb2e43d53309f9cea1d6636f4d4779714ae9c6e12f00a79e210fbfd9c" md5="ec54d4fd4553c09089a69258188e7ab6">https://download.lenovo.com/pccbbs/mobiles/tp_t16_gen4_mt22aw-22ax_hsa_w11_25h2_202601.exe</HSA>
@@ -8052,8 +8052,8 @@
    <Type>21VV</Type>
   </Types>
   <BIOS version="1.17" image="n4qe" date="2026-10-16" crc="62e3caab0718852ced2fd0ae47ded3828af2d1c8291d07610a3e44313658b2a4" md5="e2ca0942bb8b8e37c85f30a758047826">https://download.lenovo.com/pccbbs/mobiles/n4quj08w.exe</BIOS>
-  <SCCM os="win11" version="24H2" date="2026-07-01" crc="776b7178c65be807a7f1e5cb52c8997b46062c0a390666abb062f17fb8e5398e" md5="b557671a497a908a17958618a60bfd61">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_gen1_mt21vw-21vv_w11_24h2_25h2_202607.exe</SCCM>
-  <SCCM os="win11" version="25H2" date="2026-07-01" crc="776b7178c65be807a7f1e5cb52c8997b46062c0a390666abb062f17fb8e5398e" md5="b557671a497a908a17958618a60bfd61">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_gen1_mt21vw-21vv_w11_24h2_25h2_202607.exe</SCCM>
+  <SCCM os="win11" version="24H2" date="2026-10-23" crc="776ab75bc6e40c1fbb9639c3c13c4534a76b6f64fc202421fd0a39519a861f32" md5="6d451d63146f4fcdfe48e76b61422134">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_gen1_mt21vw-21vv_w11_24h2_25h2_20261105.exe</SCCM>
+  <SCCM os="win11" version="25H2" date="2026-10-23" crc="776ab75bc6e40c1fbb9639c3c13c4534a76b6f64fc202421fd0a39519a861f32" md5="6d451d63146f4fcdfe48e76b61422134">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_gen1_mt21vw-21vv_w11_24h2_25h2_20261105.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-03-16" crc="2f44ba34aa269b25ce58032d8f723dce6027abe2df4e45cf94154c376a8fd7d2" md5="b029fdb41e40ead4cdc61ad8a693a660">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_Gen1_mt21vv-21vw_hsa_w11_24h2_25h2_202602.exe</HSA>
   <HSA os="win11" version="25H2" date="2026-03-16" crc="2f44ba34aa269b25ce58032d8f723dce6027abe2df4e45cf94154c376a8fd7d2" md5="b029fdb41e40ead4cdc61ad8a693a660">https://download.lenovo.com/pccbbs/mobiles/tp_x9-15p_Gen1_mt21vv-21vw_hsa_w11_24h2_25h2_202602.exe</HSA>
  </Model>
@@ -8062,7 +8062,7 @@
    <Type>22AY</Type>
    <Type>22B0</Type>
   </Types>
-  <BIOS version="1.42" image="r34e" date="2026-10-13" crc="82a820734327a228777860eb57355b2f99e75674e7e77cf3d6ba92f5561c4023" md5="d751ebd47932b2ac65b5fe5fe72d5df5">https://download.lenovo.com/pccbbs/mobiles/r34uj42w.exe</BIOS>
+  <BIOS version="1.44" image="r34e" date="2026-12-08" crc="7ca2c2fef058d32649d57e0c30a6e6f055f1dbd2d4d57517729fbb479fcf73a6" md5="b1923c3fed53e895904e6dd6fdff01b6">https://download.lenovo.com/pccbbs/mobiles/r34uj44w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-20" crc="77a42e5cd84ebe65506f13cb52b9fc3d4a9346c82ef79986861c8e0ff4e5062d" md5="41105ec7681c128730fc60079279aa13">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14_g6_mt21u2_u3_22b0_ay_b1_w11_24h2_25h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-20" crc="77a42e5cd84ebe65506f13cb52b9fc3d4a9346c82ef79986861c8e0ff4e5062d" md5="41105ec7681c128730fc60079279aa13">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_e16_g3_l14_g6_mt21u2_u3_22b0_ay_b1_w11_24h2_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-01-20" crc="d868e4dc26d6ad98bfdcea68001efcbb11f120f8c193f0b6af7c07fbcd2357ee" md5="9a5a563842277030c29993ae7e57fd6e">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g7_mt21u2_u3_e16_g3_l14p_g6_mt22ay_b0_b1_hsa_24h2_25h2_202512.exe</HSA>
@@ -8091,7 +8091,7 @@
    <Type>13HL</Type>
    <Type>13HA</Type>
   </Types>
-  <BIOS version="M5QKT31A" image="m5qk" date="2026-09-07" crc="eb631d1b8e838fc74eda4860ebea2453e321e6a7f05206204d67efe7ed177a36" md5="c736095a14bbf6bf9e319ffb2f4426fb">https://download.lenovo.com/pccbbs/thinkcentre_bios/m5qjy31usa.exe</BIOS>
+  <BIOS version="M5QKT32A" image="m5qk" date="2026-12-02" crc="cdcb849295e4255260b5132823ef587c534da2e14c9dd49d2ff95ef2269e22aa" md5="246adb10744eba2f1934b556e9efd58a">https://download.lenovo.com/pccbbs/thinkcentre_bios/m5qjy32usa.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
   <SCCM os="win11 IoT" version="24H2" date="2026-04-30" crc="531a9074177f47380b7e3c57fb305753d28c2580c4fbebc7ec5be27c08c27a2d" md5="f3d213d237fb0877761cd73cbf45ccfd">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m70tsq_gen6-m90tsq_gen6-n50t_gen6-n_ultra_gen2_w11_24_25_202604.exe</SCCM>
@@ -8129,7 +8129,7 @@
    <Type>13H5</Type>
    <Type>13H4</Type>
   </Types>
-  <BIOS version="M6GKT22A" image="m6gk" date="2026-09-21" crc="039bdf4740871b516b5ea36587d0087ddf1bf4a3095f810fb7e5ac271a96c5f2" md5="dda13bd7d6a3e2408c1fa1a446c012b1">https://download.lenovo.com/pccbbs/thinkcentre_bios/m6gjy22usa.exe</BIOS>
+  <BIOS version="M6GKT23A" image="m6gk" date="2026-12-04" crc="b908e0d9b377a8b0ecf9ae14387fd91e3ecbc19e2e89ff129af6d6ef2672adfa" md5="34670ddccc778760e0a397cdd28d4914">https://download.lenovo.com/pccbbs/thinkcentre_bios/m6gjy23usa.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-04-15" crc="85c35a86ee19d869e598209ce4a966cdd07d6252245383d8480063c09ba715f4" md5="5faffd051fd10639704412ea65289f38">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_x_w11_25_202604.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-04-02" crc="9acc96f55f6bff3d135e7cb3beed0c51599bdd6975359198df7282db9cd1b9b6" md5="c88530e1b69f6095461477e9f0b461a9">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_x_hsa_w11_25_202604.exe</HSA>
  </Model>
@@ -8168,7 +8168,7 @@
    <Type>21Y6</Type>
    <Type>21Y7</Type>
   </Types>
-  <BIOS version="1.11" image="r35e" date="2026-07-16" crc="8d7714bb6535cb2d7fa2df35252fe1fc9fad8b514d250182c9ccc029f11f8e8f" md5="4da8355526c0c21428b104f2efa2e523">https://download.lenovo.com/pccbbs/mobiles/r35uj32w.exe</BIOS>
+  <BIOS version="1.16" image="r35e" date="2026-12-08" crc="01d43a9313a607d7546af05bd20c770d9e16817038475e73c25261265c8941ea" md5="780972c9c359297ef33bd6609aabded8">https://download.lenovo.com/pccbbs/mobiles/r35uj37w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-09-14" crc="4165e00494a758d1d8a4ebabebd232031338e9a6bd578cdfda3a5148c010910a" md5="1d47196de96e30c7828a1d29f2db1754">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y6-y7-ya-yc-yd_w11_25h2_202608.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-04-17" crc="08e8dc4cb256cc9ada4fbaeb580a9d6bdee473d1c554a1748806a1b222509acc" md5="ae057bbc659f49d416e1914723ad7d4f">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y6-y7-ya-yc-yd_w11_25h2_hsa_syn_202603.exe</HSA>
  </Model>
@@ -8177,7 +8177,7 @@
    <Type>21YD</Type>
    <Type>21YC</Type>
   </Types>
-  <BIOS version="1.11" image="r35e" date="2026-07-16" crc="8d7714bb6535cb2d7fa2df35252fe1fc9fad8b514d250182c9ccc029f11f8e8f" md5="4da8355526c0c21428b104f2efa2e523">https://download.lenovo.com/pccbbs/mobiles/r35uj32w.exe</BIOS>
+  <BIOS version="1.16" image="r35e" date="2026-12-08" crc="01d43a9313a607d7546af05bd20c770d9e16817038475e73c25261265c8941ea" md5="780972c9c359297ef33bd6609aabded8">https://download.lenovo.com/pccbbs/mobiles/r35uj37w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-09-14" crc="4165e00494a758d1d8a4ebabebd232031338e9a6bd578cdfda3a5148c010910a" md5="1d47196de96e30c7828a1d29f2db1754">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y6-y7-ya-yc-yd_w11_25h2_202608.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-04-17" crc="08e8dc4cb256cc9ada4fbaeb580a9d6bdee473d1c554a1748806a1b222509acc" md5="ae057bbc659f49d416e1914723ad7d4f">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y6-y7-ya-yc-yd_w11_25h2_hsa_syn_202603.exe</HSA>
  </Model>
@@ -8206,7 +8206,7 @@
    <Type>22AL</Type>
    <Type>22AM</Type>
   </Types>
-  <BIOS version="1.19" image="r3ke" date="2026-11-10" crc="00cce4bbfd3a9b90a4493eb4cef3e6b66d158b427c1e06970a30e14573988aaf" md5="762444ea59175b17bdc225d429c1892d">https://download.lenovo.com/pccbbs/mobiles/r3kuj35w.exe</BIOS>
+  <BIOS version="1.20" image="r3ke" date="2026-12-09" crc="5ce77adb47a14c88e39061065c7bbbf5599b3255cfc8a7253711dbbd880afdbb" md5="d8e247d01d6fda4e8e55f1ba8c4f4a10">https://download.lenovo.com/pccbbs/mobiles/r3kuj36w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-09-15" crc="a8a567e2f61a2b37ac0af3cb7f972abeb1bec20338658b55d0ee74c007da088a" md5="1cb20b4a90e8b9812c08a342f6a0d6ae">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_w11_24h2_25h2_202609.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-09-15" crc="a8a567e2f61a2b37ac0af3cb7f972abeb1bec20338658b55d0ee74c007da088a" md5="1cb20b4a90e8b9812c08a342f6a0d6ae">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_w11_24h2_25h2_202609.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-04-21" crc="f3b3acfec35f62a1da1c4d67422a927055162767091b8d460fc403dc5f90f05c" md5="dff2c80cdb0d69cf5081b64c4db6abe4">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_hsa_w11_25_202603.exe</HSA>
@@ -8227,7 +8227,7 @@
    <Type>22AQ</Type>
    <Type>22AN</Type>
   </Types>
-  <BIOS version="1.19" image="r3ke" date="2026-11-10" crc="00cce4bbfd3a9b90a4493eb4cef3e6b66d158b427c1e06970a30e14573988aaf" md5="762444ea59175b17bdc225d429c1892d">https://download.lenovo.com/pccbbs/mobiles/r3kuj35w.exe</BIOS>
+  <BIOS version="1.20" image="r3ke" date="2026-12-09" crc="5ce77adb47a14c88e39061065c7bbbf5599b3255cfc8a7253711dbbd880afdbb" md5="d8e247d01d6fda4e8e55f1ba8c4f4a10">https://download.lenovo.com/pccbbs/mobiles/r3kuj36w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-09-15" crc="a8a567e2f61a2b37ac0af3cb7f972abeb1bec20338658b55d0ee74c007da088a" md5="1cb20b4a90e8b9812c08a342f6a0d6ae">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_w11_24h2_25h2_202609.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-09-15" crc="a8a567e2f61a2b37ac0af3cb7f972abeb1bec20338658b55d0ee74c007da088a" md5="1cb20b4a90e8b9812c08a342f6a0d6ae">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_w11_24h2_25h2_202609.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-04-21" crc="f3b3acfec35f62a1da1c4d67422a927055162767091b8d460fc403dc5f90f05c" md5="dff2c80cdb0d69cf5081b64c4db6abe4">https://download.lenovo.com/pccbbs/mobiles/tp_t14_gen_7a_mt22al-22am_t16_gen_5a_mt22an-22aq_hsa_w11_25_202603.exe</HSA>
@@ -8238,7 +8238,7 @@
    <Type>21YH</Type>
    <Type>21YJ</Type>
   </Types>
-  <BIOS version="1.08" image="n4ve" date="2026-10-01" crc="135e8ba11ffe595d5c5916f9f6b6ba59b5bd62ff14823c5c6a182b17e1dfbdd3" md5="d787914de99cc00d41a966bbf083fdb4">https://download.lenovo.com/pccbbs/mobiles/n4vuj03w.exe</BIOS>
+  <BIOS version="1.10" image="n4ve" date="2026-12-03" crc="32bda9db58fd3723e1453d9b5b4eeca8e19d822ca86050324a4d232ac507abdf" md5="73ac91956119ac2e24247ea4493918cf">https://download.lenovo.com/pccbbs/mobiles/n4vuj05w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-10-28" crc="75ae845f2c5878c0699523b920ab94a63d3bf13d1fdbf8ec4fa5dee9d983f418" md5="1fff2e88986a8b2c0f98f51aa319816a">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen7_intel_mt21yh-21yj_w11_24h2_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-18" crc="079feaaa8cead048acc4106aad257e12308e38354efe965b854bee7664727aa8" md5="31d13a70ec46700d48424187e3324438">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen7_intel_mt21yh-21yj_w11_25h2_202610.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-04-08" crc="08a3b8cbea40e93b5859eabc9e753a7fa1d7286bbf84601b51d474f26cf1eda6" md5="f249aa54e87713bec84da868932181e1">https://download.lenovo.com/pccbbs/mobiles/tp_x13_gen7_intel_mt21yh-21yj_hsa_w11_202604.exe</HSA>
@@ -8271,7 +8271,7 @@
    <Type>21X2</Type>
    <Type>21X3</Type>
   </Types>
-  <BIOS version="1.10" image="r3ee" date="2026-11-17" crc="5260135e26f307ccf9dd04d1bff633a92f51dea744cd0d18d736abf7011cb0a3" md5="a48d278d0ea2b34a10097d199e884b3f">https://download.lenovo.com/pccbbs/mobiles/r3euj03w_v2.exe</BIOS>
+  <BIOS version="1.12" image="r3ee" date="2026-12-08" crc="1cd6d13c7da67fead5f31d95929e260467cf2607fb4873cf47263907ecc592fb" md5="45fc742d2668193de5a5c4133cf67edb">https://download.lenovo.com/pccbbs/mobiles/r3euj05w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-24" crc="c2b33149d80a5e025a790a373ca4d33536688e0e12173f3971598c6c232d0a2a" md5="3d954495e0ea6e3009543155626c444d">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_no_wwan_w11_24h2_202611.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-24" crc="6de81a9c26f477fe67d426ceb03289face48f3494c42cb37cca5e049ee578924" md5="7c7cbc849fb6ebebb133dbb3daf99786">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_no_wwan_w11_25h2_202611.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-05-12" crc="ef757f274771fd7dd3b7ee73403722e47ce6102b4bcdd269181f447871f41e34" md5="a830d5790e91ee90ee2c032e0a52cecc">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_hsa_w11_24h2_202604.exe</HSA>
@@ -8282,7 +8282,7 @@
    <Type>21X8</Type>
    <Type>21X9</Type>
   </Types>
-  <BIOS version="1.10" image="r3ee" date="2026-11-17" crc="5260135e26f307ccf9dd04d1bff633a92f51dea744cd0d18d736abf7011cb0a3" md5="a48d278d0ea2b34a10097d199e884b3f">https://download.lenovo.com/pccbbs/mobiles/r3euj03w_v2.exe</BIOS>
+  <BIOS version="1.12" image="r3ee" date="2026-12-08" crc="1cd6d13c7da67fead5f31d95929e260467cf2607fb4873cf47263907ecc592fb" md5="45fc742d2668193de5a5c4133cf67edb">https://download.lenovo.com/pccbbs/mobiles/r3euj05w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-24" crc="c2b33149d80a5e025a790a373ca4d33536688e0e12173f3971598c6c232d0a2a" md5="3d954495e0ea6e3009543155626c444d">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_no_wwan_w11_24h2_202611.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-24" crc="6de81a9c26f477fe67d426ceb03289face48f3494c42cb37cca5e049ee578924" md5="7c7cbc849fb6ebebb133dbb3daf99786">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_no_wwan_w11_25h2_202611.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-05-12" crc="ef757f274771fd7dd3b7ee73403722e47ce6102b4bcdd269181f447871f41e34" md5="a830d5790e91ee90ee2c032e0a52cecc">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt21x2_mt21x3_l16_mt21x8_mt21x9_hsa_w11_24h2_202604.exe</HSA>
@@ -8333,7 +8333,7 @@
    <Type>21Y2</Type>
    <Type>21Y3</Type>
   </Types>
-  <BIOS version="1.08" image="r37e" date="2026-11-10" crc="acac2befe9624f1bd9a918863e8b4b7660bb45bb93417fb555cb3d99f0f4b080" md5="d828cbb7060fd145f2f38384a8740591">https://download.lenovo.com/pccbbs/mobiles/r37uj25w.exe</BIOS>
+  <BIOS version="1.09" image="r37e" date="2026-12-04" crc="aad62ec8cc56f83be51c154475a65c0646d4960444044d4380a1dc3b4f9ad708" md5="c050a7a954d274a81bf38a5f1b3a2792">https://download.lenovo.com/pccbbs/mobiles/r37uj26w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-05-20" crc="6020c3619af488cc57431c5a0297d6176744244dcd5fb627a920e32570972648" md5="ad12f8ab33e39c3728ad0eafc3f4bce3">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen8_e16gen4_amd_win11_25h2_202604.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-05-19" crc="0e83ad8c63c0b92565c58f6189d2274f6b8c4d3e5bd80ff525f4cc13defcf11f" md5="b16e2f013d7aacf6a82baa188bbeddf6">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen8_e16gen4_amd_hsa_win11_syn_touchpad_202604.exe</HSA>
  </Model>
@@ -8342,7 +8342,7 @@
    <Type>21Y5</Type>
    <Type>21Y4</Type>
   </Types>
-  <BIOS version="1.08" image="r37e" date="2026-11-10" crc="acac2befe9624f1bd9a918863e8b4b7660bb45bb93417fb555cb3d99f0f4b080" md5="d828cbb7060fd145f2f38384a8740591">https://download.lenovo.com/pccbbs/mobiles/r37uj25w.exe</BIOS>
+  <BIOS version="1.09" image="r37e" date="2026-12-04" crc="aad62ec8cc56f83be51c154475a65c0646d4960444044d4380a1dc3b4f9ad708" md5="c050a7a954d274a81bf38a5f1b3a2792">https://download.lenovo.com/pccbbs/mobiles/r37uj26w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-05-20" crc="6020c3619af488cc57431c5a0297d6176744244dcd5fb627a920e32570972648" md5="ad12f8ab33e39c3728ad0eafc3f4bce3">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen8_e16gen4_amd_win11_25h2_202604.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-05-19" crc="0e83ad8c63c0b92565c58f6189d2274f6b8c4d3e5bd80ff525f4cc13defcf11f" md5="b16e2f013d7aacf6a82baa188bbeddf6">https://download.lenovo.com/pccbbs/mobiles/tp_e14gen8_e16gen4_amd_hsa_win11_syn_touchpad_202604.exe</HSA>
  </Model>
@@ -8396,7 +8396,7 @@
    <Type>21XU</Type>
    <Type>21XT</Type>
   </Types>
-  <BIOS version="1.08" image="r3me" date="2026-09-05" crc="6352bbb9b708e87e4e890c0c322e29998fe04d2f6934278894d632208adbb0e5" md5="4616b69bef2a02870fdf193a44456e6d">https://download.lenovo.com/pccbbs/mobiles/r3muj03w.exe</BIOS>
+  <BIOS version="1.10" image="r3me" date="2026-12-08" crc="640203c267defc17210fa5caa84fdc3cd972cc15f62fa9e3cadc2f2e5801ae39" md5="7455fe298b498c9604ec2713d7eca565">https://download.lenovo.com/pccbbs/mobiles/r3muj05w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-24" crc="d784c632ee1a79a91b7dff27ae5cc049324ec0405b4d99b97b7a7c0e2ac5453e" md5="bbe7456d4a21a13d40f53d2c870c9c5b">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_w11_24h2_202611.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-24" crc="68641d0a78d2b0e2a9dc9010c51db58c9bd0c8ea726d2ad7be25bcc67f806b8f" md5="301a9e5009e3afcd38c8eb4767bc6a15">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_w11_25h2_202611.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-06-18" crc="d73db2e24ca231ba86f650cdd069edec1de13d5dcc72ae51b4410ddf94cae03f" md5="1b4616be02485486237640604954f51f">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_hsa_w11_24h2_202605.exe</HSA>
@@ -8407,7 +8407,7 @@
    <Type>21XS</Type>
    <Type>21XR</Type>
   </Types>
-  <BIOS version="1.08" image="r3me" date="2026-09-05" crc="6352bbb9b708e87e4e890c0c322e29998fe04d2f6934278894d632208adbb0e5" md5="4616b69bef2a02870fdf193a44456e6d">https://download.lenovo.com/pccbbs/mobiles/r3muj03w.exe</BIOS>
+  <BIOS version="1.10" image="r3me" date="2026-12-08" crc="640203c267defc17210fa5caa84fdc3cd972cc15f62fa9e3cadc2f2e5801ae39" md5="7455fe298b498c9604ec2713d7eca565">https://download.lenovo.com/pccbbs/mobiles/r3muj05w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-11-24" crc="d784c632ee1a79a91b7dff27ae5cc049324ec0405b4d99b97b7a7c0e2ac5453e" md5="bbe7456d4a21a13d40f53d2c870c9c5b">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_w11_24h2_202611.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-11-24" crc="68641d0a78d2b0e2a9dc9010c51db58c9bd0c8ea726d2ad7be25bcc67f806b8f" md5="301a9e5009e3afcd38c8eb4767bc6a15">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_w11_25h2_202611.exe</SCCM>
   <HSA os="win11" version="24H2" date="2026-06-18" crc="d73db2e24ca231ba86f650cdd069edec1de13d5dcc72ae51b4410ddf94cae03f" md5="1b4616be02485486237640604954f51f">https://download.lenovo.com/pccbbs/mobiles/tp_l13-gen-7_l13-2-in-1-gen-7_intel_hsa_w11_24h2_202605.exe</HSA>
@@ -8418,7 +8418,7 @@
    <Type>21UF</Type>
    <Type>21UE</Type>
   </Types>
-  <BIOS version="1.17" image="n4se" date="2026-10-13" crc="7ac47d45db0e58ee62c73fcfb4f8d96899135658cd9136435a6401ff93b22b9d" md5="755a40564233ccfac8a0c6ad1c1cd013">https://download.lenovo.com/pccbbs/mobiles/n4suj07w.exe</BIOS>
+  <BIOS version="1.19" image="n4se" date="2026-12-01" crc="4ba3d41ef73091bd53cd87a803c40773acfe6470d03d026de0ebf323eba18523" md5="b8bd39691f3b065ca6f0d584f705d9b9">https://download.lenovo.com/pccbbs/mobiles/n4suj09w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-10-20" crc="ba441ee1ea4fc643cd837b035a42d8f90359c4f32860857583ae41cf8c3933ac" md5="f9fcc8a1e294ae7bbe7eebfadfb9ad31">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_w11_24_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-20" crc="2ae064ec5bf317986a7140004c559909757f03900fbb5e013b21db3f72433984" md5="632b0fc03bd6f534fbb11277be095393">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_w11_25_202610.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-06-08" crc="88025fb277e85db9972da44aacf8d49c7e7068188a83083aa845cb8ff295f442" md5="81509a0e40c2ff378c34e91b6b527c52">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_hsa_w11_25_202606.exe</HSA>
@@ -8430,7 +8430,7 @@
    <Type>21UH</Type>
    <Type>21UG</Type>
   </Types>
-  <BIOS version="1.17" image="n4se" date="2026-10-13" crc="7ac47d45db0e58ee62c73fcfb4f8d96899135658cd9136435a6401ff93b22b9d" md5="755a40564233ccfac8a0c6ad1c1cd013">https://download.lenovo.com/pccbbs/mobiles/n4suj07w.exe</BIOS>
+  <BIOS version="1.19" image="n4se" date="2026-12-01" crc="4ba3d41ef73091bd53cd87a803c40773acfe6470d03d026de0ebf323eba18523" md5="b8bd39691f3b065ca6f0d584f705d9b9">https://download.lenovo.com/pccbbs/mobiles/n4suj09w.exe</BIOS>
   <SCCM os="win11" version="24H2" date="2026-10-20" crc="ba441ee1ea4fc643cd837b035a42d8f90359c4f32860857583ae41cf8c3933ac" md5="f9fcc8a1e294ae7bbe7eebfadfb9ad31">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_w11_24_202610.exe</SCCM>
   <SCCM os="win11" version="25H2" date="2026-10-20" crc="2ae064ec5bf317986a7140004c559909757f03900fbb5e013b21db3f72433984" md5="632b0fc03bd6f534fbb11277be095393">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_w11_25_202610.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-06-08" crc="88025fb277e85db9972da44aacf8d49c7e7068188a83083aa845cb8ff295f442" md5="81509a0e40c2ff378c34e91b6b527c52">https://download.lenovo.com/pccbbs/mobiles/tp_p1_mt21ue-21uf_t1g_mt21ug-21uh_hsa_w11_25_202606.exe</HSA>
@@ -8442,7 +8442,7 @@
    <Type>21Y9</Type>
    <Type>21Y8</Type>
   </Types>
-  <BIOS version="1.06" image="r36e" date="2026-09-08" crc="5c553f7608838ae42cc1e968cba26a382fdb849ce65a7b9b71e08a880fa42636" md5="53822a594cf96189df7f37a0f5ac5ada">https://download.lenovo.com/pccbbs/mobiles/r36uj06w.exe</BIOS>
+  <BIOS version="1.08" image="r36e" date="2026-12-08" crc="413df482596a292a906aa7a7c77db7a3f0ba186328d6b4e903f4cceb05955bae" md5="85eacfe166f5759572cc747818d616a9">https://download.lenovo.com/pccbbs/mobiles/r36uj08w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-06-19" crc="d7b61d0f0011be2c5e5b554edafc10131958fc535144d5e903ef593cbcb18f1c" md5="fa330674b5d376d64910c2b9d2073efc">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y8-y9-yb-ye-yf_w11_25h2_20260528.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-09-22" crc="5b72821bea692ef744e77de0876040c28e7cd46d9ad47ffa410bc32389de07f3" md5="7e5679227335ad09da936dc451c4b5e3">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y8-y9-yb-ye-yf_w11_25h2_hsa_syn_202605.exe</HSA>
  </Model>
@@ -8451,7 +8451,7 @@
    <Type>21YE</Type>
    <Type>21YF</Type>
   </Types>
-  <BIOS version="1.06" image="r36e" date="2026-09-08" crc="5c553f7608838ae42cc1e968cba26a382fdb849ce65a7b9b71e08a880fa42636" md5="53822a594cf96189df7f37a0f5ac5ada">https://download.lenovo.com/pccbbs/mobiles/r36uj06w.exe</BIOS>
+  <BIOS version="1.08" image="r36e" date="2026-12-08" crc="413df482596a292a906aa7a7c77db7a3f0ba186328d6b4e903f4cceb05955bae" md5="85eacfe166f5759572cc747818d616a9">https://download.lenovo.com/pccbbs/mobiles/r36uj08w.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-06-19" crc="d7b61d0f0011be2c5e5b554edafc10131958fc535144d5e903ef593cbcb18f1c" md5="fa330674b5d376d64910c2b9d2073efc">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y8-y9-yb-ye-yf_w11_25h2_20260528.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-09-22" crc="5b72821bea692ef744e77de0876040c28e7cd46d9ad47ffa410bc32389de07f3" md5="7e5679227335ad09da936dc451c4b5e3">https://download.lenovo.com/pccbbs/mobiles/tp_e14_g8_l14p_g7_e16_g4_mt21y8-y9-yb-ye-yf_w11_25h2_hsa_syn_202605.exe</HSA>
  </Model>
@@ -8505,7 +8505,7 @@
    <Type>13JU</Type>
    <Type>13K0</Type>
   </Types>
-  <BIOS version="M6CKT1CA" image="m6ck" date="2026-09-28" crc="e46cf224b901554e8597833a49432bc27f10aabf457598bd22f54ffa49ff6246" md5="ee636e8d93551566cc77eae80f370cfc">https://download.lenovo.com/pccbbs/thinkcentre_bios/m6cjy1cusa.exe</BIOS>
+  <BIOS version="M6CKT1DA" image="m6ck" date="2026-11-19" crc="92b89a0698cafd74f712b4cfa4ee325643532d4a96e4067f1314a5fe3243f9a7" md5="a45881ba17381c529556ce0e72667044">https://download.lenovo.com/pccbbs/thinkcentre_bios/m6cjy1dusa.exe</BIOS>
   <SCCM os="win11" version="25H2" date="2026-08-28" crc="b839860e37531b794e59a06a1c64cd7123aea6d3154b7f66933eaff6ba2e73ea" md5="479af557369141deb6a65685b3ed9e1b">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75tsq_gen6_w11_25_202607.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-07-17" crc="99c054077e276741c1453026ce1b3db623cf67fac61c4b36ce0e70dde62ca7c1" md5="757d9b8121e19358158ab532b11abe2f">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75tsq_gen6_hsa_w11_25_202607.exe</HSA>
  </Model>
@@ -8539,6 +8539,28 @@
   <SCCM os="win11" version="25H2" date="2026-08-28" crc="b839860e37531b794e59a06a1c64cd7123aea6d3154b7f66933eaff6ba2e73ea" md5="479af557369141deb6a65685b3ed9e1b">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75tsq_gen6_w11_25_202607.exe</SCCM>
   <HSA os="win11" version="25H2" date="2026-07-17" crc="99c054077e276741c1453026ce1b3db623cf67fac61c4b36ce0e70dde62ca7c1" md5="757d9b8121e19358158ab532b11abe2f">https://download.lenovo.com/pccbbs/thinkcentre_drivers/tc_m75tsq_gen6_hsa_w11_25_202607.exe</HSA>
  </Model>
+ <Model name="ThinkPad L14 Gen 7 Type 22GH 22GJ" arch="AMD">
+  <Types>
+   <Type>22GH</Type>
+   <Type>22GJ</Type>
+  </Types>
+  <BIOS version="1.11" image="r3ye" date="2026-12-02" crc="028e33917baf67979889bac82f077476c4a9d62680261abe9bb64597d51abf10" md5="2be2d67a108e3c4e7bd8d491af3c9c43">https://download.lenovo.com/pccbbs/mobiles/r3yuj02w.exe</BIOS>
+  <SCCM os="win11" version="24H2" date="2026-10-21" crc="2e121bbe8e9fa4d9dfd84c2f430f2ae9356eb94c9639f39997df0a9cd193fb58" md5="b8689cc667962a3c24223c7aac67d75a">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_w11_24h2_202609.exe</SCCM>
+  <SCCM os="win11" version="25H2" date="2026-10-21" crc="1d7f6be7147d0b206b8ef42fb8633ad0e30ef7e1dc737e7f45422595ce75b217" md5="788b15533a1fed776585a9c3eaf8df42">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_w11_25h2_202609.exe</SCCM>
+  <HSA os="win11" version="24H2" date="2026-10-21" crc="85a17b963a079e4695b569d1c21212e28498718d7b97475b199b99df33a68fb4" md5="a4b81cbb7edee2f020828af84e33fbfc">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_hsa_w11_24h2_202609.exe</HSA>
+  <HSA os="win11" version="25H2" date="2026-10-21" crc="a364c4b6de37b89576fb9168af95e5601dcd20e1348cec5905905dbed0e2fe67" md5="e94cb6ddbfdf0ca6d07c1eb72919ef88">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_hsa_w11_25h2_202609.exe</HSA>
+ </Model>
+ <Model name="ThinkPad L16 Gen 3 Type 22GK 22GL" arch="AMD">
+  <Types>
+   <Type>22GL</Type>
+   <Type>22GK</Type>
+  </Types>
+  <BIOS version="1.11" image="r3ye" date="2026-12-02" crc="028e33917baf67979889bac82f077476c4a9d62680261abe9bb64597d51abf10" md5="2be2d67a108e3c4e7bd8d491af3c9c43">https://download.lenovo.com/pccbbs/mobiles/r3yuj02w.exe</BIOS>
+  <SCCM os="win11" version="24H2" date="2026-10-21" crc="2e121bbe8e9fa4d9dfd84c2f430f2ae9356eb94c9639f39997df0a9cd193fb58" md5="b8689cc667962a3c24223c7aac67d75a">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_w11_24h2_202609.exe</SCCM>
+  <SCCM os="win11" version="25H2" date="2026-10-21" crc="1d7f6be7147d0b206b8ef42fb8633ad0e30ef7e1dc737e7f45422595ce75b217" md5="788b15533a1fed776585a9c3eaf8df42">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_w11_25h2_202609.exe</SCCM>
+  <HSA os="win11" version="24H2" date="2026-10-21" crc="85a17b963a079e4695b569d1c21212e28498718d7b97475b199b99df33a68fb4" md5="a4b81cbb7edee2f020828af84e33fbfc">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_hsa_w11_24h2_202609.exe</HSA>
+  <HSA os="win11" version="25H2" date="2026-10-21" crc="a364c4b6de37b89576fb9168af95e5601dcd20e1348cec5905905dbed0e2fe67" md5="e94cb6ddbfdf0ca6d07c1eb72919ef88">https://download.lenovo.com/pccbbs/mobiles/tp_l14_mt22gh_mt22gj_l16_mt22gk_mt22gl_hsa_w11_25h2_202609.exe</HSA>
+ </Model>
  <ToolList>
   <Tool name="Lenovo Dock Manager" sha256="e68d8440cd293c4a3d90032665b0f1ec1eb159bcdb6511e23e2f7f5df978bdf2" version="1.5.2.2">https://download.lenovo.com/consumer/options/dockManagersetup_1.5.2.2.exe</Tool>
   <Tool name="Lenovo System Update" sha256="e66794dc561a3e58e3dc68556eb053ee32b674ac9d99638e473ef7322f353e0d" version="5.08.03.59">https://download.lenovo.com/pccbbs/thinkvantage_en/system_update_5.08.03.59.exe</Tool>
@@ -8546,4 +8568,4 @@
   <Tool name="Lenovo Update Retriever" sha256="56fe3209c1690b7554dc53847fdad9d4763628ef81a487d2ee22c21e622e481a" version="5.08.01.30">https://download.lenovo.com/pccbbs/thinkvantage_en/updateretriever_5.08.01.30.exe</Tool>
   <Tool name="Windows Utility To Read and Write Asset ID Information" sha256="71bb404d5df053e660062acbb86c4ca6dbc09f96e2b4c03841bd57079ccd1c5d" version="1.02">https://download.lenovo.com/pccbbs/mobiles/giaw03ww.exe</Tool>
  </ToolList>
-<Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" /><DigestValue>Ka9UKn2c24MCmUX0sQ6nXLPMhiNuzHZgrqHFo5ttIt8=</DigestValue></Reference></SignedInfo><SignatureValue>AwzQ5ZFp7DXLgr/9KSBoInmyKOOZdOPATPAeEEu+tlpGpT9V9HPxMC2YRLHC/cOpfYc3yxUZ9bVnETRuSEXpHidOVzMnnGjLNoGFliIs+bw0uRas5b/7pimRG9tgQjclEosJ4nhAMcSJKHeSxStVFR/UbewJ+oxb8gHVfxmCCn9vbVTEDq6Z+qUzRWVMntCeWcRsQeKGO4rtv1gr8UktpO8K9TwnCjc0A6dhEwa5RPU0CwhNv4I7V9Fetqo3uRw0Kacyu98kfM/tWqEgZ4itlVEwIz5uTjqDSVwPWqeFQAYT/GvqjWBvml5M7Ysi+eEMnHGrUyetH4zcP3uqwxxVqWhnWog576enwT4F/HlniEeLr/8xyK7cAGJHBT/2Dk/vRoaXrsJHp3xrkKOxZNtTU+0uaYc/NnjG9ujoE1VyogXTfHvuHbs/zJR7GlJCIQ3aI5Gv1/QbohDpoU9OhRDYD+AGrpr4AXrc2Fgau+h1RZ/BmgvqsiolimY+HnEtzNq52sY4OSf2K59P8FZtrjHB94ycmglW6ll6vZPqh9wb2FTaMkGSxxQTiTtcB1jlKX14mjl0ePjDmN6qv0xPItXwtWgbpkZxIjKHjRE3Kk1fqj+klDicdiaglv95/NpW7hVtEYuKlGotlG6f3vr5R8xbuP6DZ0lJRr7PWgFTVdg5HKI=</SignatureValue><KeyInfo><KeyValue><RSAKeyValue><Modulus>tVpyofJ2OaqjpsXa0fBwRM+Q5kuA+/W0l4h6uktx+bEuhfjQaxSJjmX3oHXdtx8qMoElC8eyPkPTxF8aeJ8r6wawBfzEKBpg0vGrQI4qfnUaAssw2DOUTitH/yZQy5YrZ8pezbh2afu14Tb577Z3P8Z8deCsAg+8ivg8351kAV6iPr/B+kssdle1AvEpWa0MVzuBBmQzpnyjQesfZ5fYxU1DBtlla9JCGpE3rr8sxxfFss/xIBvqcpEITF+VsjmL4ykSr7E52InGQ/l0LmytDfUkYsN2Fu4BxQkR1cBPOA/WlP2Kze5Zmbd+ujvUq99rRcvAFlZHa63yxDopSF3Q2yZ3lzR/Y+IPa5N32YNYdDfhu72YO6dlp5ZmsiVQ/0wnxMwzzZqj/i2MU0rmbdOFlRsIbCh6l6derzKNsowqoce9ygljRKaQAiVTNahEFtEL643RPBxHTjyxkM+j5kKB040s+uOewhT43G6F8MyePhRhuRFu2+cn5TQ7gS75qNFLzsuL6M3aMesAG8BRe08nsOSTFNN9qynOV/G56ipUpwYue7g9QC2EqDeDiGV4aB6juz6SsQMDPK90Gdj5vxR1Ef8ELEOvsbnKz9sIw8TNxQVPkuutUEc7o3ZTrmJiRqbMSjiiSusI0UMk9kLUb+k2V5N6Ihp1I9NPS0kY8r6cOjU=</Modulus><Exponent>AQAB</Exponent></RSAKeyValue></KeyValue><X509Data><X509IssuerSerial><X509IssuerName>CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US</X509IssuerName><X509SerialNumber>7290074165818260535661349442281740437</X509SerialNumber></X509IssuerSerial><X509SubjectName>CN=Lenovo, O=Lenovo, L=Morrisville, S=North Carolina, C=US</X509SubjectName><X509Certificate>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</X509Certificate></X509Data></KeyInfo><Object><SignatureProperties><SignatureProperty Target="#"><IssuerCertificate xmlns="namespaceURI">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</IssuerCertificate></SignatureProperty></SignatureProperties></Object></Signature></ModelList>
+<Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" /><DigestValue>3ZmU0c1iddnR7DsLLW81n23tv7/I9iTExrGXxXVqPbk=</DigestValue></Reference></SignedInfo><SignatureValue>cWzI9+ZPgcuk1K+xZomhJYwAcDoZccpZh0JPHvX5JRhGaq4W0dwWrAoVLmjrj18R8hm/Mn3dAZg/PxNg4aRsyEQAZFeACOndy0nFCVBYWIFp6KMrcvhixu34SWMK/OXBCnQo0q4kul5l9dFq3faYsS376f7GmL8W4b2LUS7wvvHuffFoqqGPqPjuaNMZGnQKEKoFzFPdxQ0jlLHI8mau4EoT2opmV71sTZFkweLpA9OAzXn00z69Lo/xqL9md0vm54ctoqPzisCBN0Tqp1NVxwJ6kcKlDfF5xLZk4pCfiJyjwiHV6tDv6TWB3XVLIldp9RiuFcQT3KIELeRW6xWrTjD9b6QC/fFMz6/TNuwBbAuxyKPVzz+a9GBceVuTjrN0hx4U7lXCooHcFrul+qOcxDfJF+8nQaf1IN6Ts7CI7Ju5I4GHoGqdvPVbWPEY9ptAiknNqC9xZBX0F9susie0/woEDAuZ6Tuv6zJ1/hVfjKalmudF50LbAcCUJhst7LE99/bi+FVWqGD3aZKJXTGMDsyJmcqG6oZYkIFIUhm9rE/ArEWWmaZXST7LFJzKujd9zxIZR5+ulz4xEx1sTOzMpbBd7AG2Uz+TGaLtGZvH2sGM0cap/Wisiyc6D6yI5lQzEwx3hsRJ0QUlO18O4BgVYwCHGQ6Gp0V+9050Oi/adqw=</SignatureValue><KeyInfo><KeyValue><RSAKeyValue><Modulus>tVpyofJ2OaqjpsXa0fBwRM+Q5kuA+/W0l4h6uktx+bEuhfjQaxSJjmX3oHXdtx8qMoElC8eyPkPTxF8aeJ8r6wawBfzEKBpg0vGrQI4qfnUaAssw2DOUTitH/yZQy5YrZ8pezbh2afu14Tb577Z3P8Z8deCsAg+8ivg8351kAV6iPr/B+kssdle1AvEpWa0MVzuBBmQzpnyjQesfZ5fYxU1DBtlla9JCGpE3rr8sxxfFss/xIBvqcpEITF+VsjmL4ykSr7E52InGQ/l0LmytDfUkYsN2Fu4BxQkR1cBPOA/WlP2Kze5Zmbd+ujvUq99rRcvAFlZHa63yxDopSF3Q2yZ3lzR/Y+IPa5N32YNYdDfhu72YO6dlp5ZmsiVQ/0wnxMwzzZqj/i2MU0rmbdOFlRsIbCh6l6derzKNsowqoce9ygljRKaQAiVTNahEFtEL643RPBxHTjyxkM+j5kKB040s+uOewhT43G6F8MyePhRhuRFu2+cn5TQ7gS75qNFLzsuL6M3aMesAG8BRe08nsOSTFNN9qynOV/G56ipUpwYue7g9QC2EqDeDiGV4aB6juz6SsQMDPK90Gdj5vxR1Ef8ELEOvsbnKz9sIw8TNxQVPkuutUEc7o3ZTrmJiRqbMSjiiSusI0UMk9kLUb+k2V5N6Ihp1I9NPS0kY8r6cOjU=</Modulus><Exponent>AQAB</Exponent></RSAKeyValue></KeyValue><X509Data><X509IssuerSerial><X509IssuerName>CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US</X509IssuerName><X509SerialNumber>7290074165818260535661349442281740437</X509SerialNumber></X509IssuerSerial><X509SubjectName>CN=Lenovo, O=Lenovo, L=Morrisville, S=North Carolina, C=US</X509SubjectName><X509Certificate>MIIHVjCCBT6gAwIBAgIQBXwEaBbWjQ4WtJtBuhcYlTANBgkqhkiG9w0BAQsFADBpMQswCQYDVQQGEwJVUzEXMBUGA1UEChMORGlnaUNlcnQsIEluYy4xQTA/BgNVBAMTOERpZ2lDZXJ0IFRydXN0ZWQgRzQgQ29kZSBTaWduaW5nIFJTQTQwOTYgU0hBMzg0IDIwMjEgQ0ExMB4XDTI2MDUxNDAwMDAwMFoXDTI3MDYxNzIzNTk1OVowXjELMAkGA1UEBhMCVVMxFzAVBgNVBAgTDk5vcnRoIENhcm9saW5hMRQwEgYDVQQHEwtNb3JyaXN2aWxsZTEPMA0GA1UEChMGTGVub3ZvMQ8wDQYDVQQDEwZMZW5vdm8wggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC1WnKh8nY5qqOmxdrR8HBEz5DmS4D79bSXiHq6S3H5sS6F+NBrFImOZfegdd23HyoygSULx7I+Q9PEXxp4nyvrBrAF/MQoGmDS8atAjip+dRoCyzDYM5ROK0f/JlDLlitnyl7NuHZp+7XhNvnvtnc/xnx14KwCD7yK+DzfnWQBXqI+v8H6Syx2V7UC8SlZrQxXO4EGZDOmfKNB6x9nl9jFTUMG2WVr0kIakTeuvyzHF8Wyz/EgG+pykQhMX5WyOYvjKRKvsTnYicZD+XQubK0N9SRiw3YW7gHFCRHVwE84D9aU/YrN7lmZt366O9Sr32tFy8AWVkdrrfLEOilIXdDbJneXNH9j4g9rk3fZg1h0N+G7vZg7p2WnlmayJVD/TCfEzDPNmqP+LYxTSuZt04WVGwhsKHqXp16vMo2yjCqhx73KCWNEppACJVM1qEQW0QvrjdE8HEdOPLGQz6PmQoHTjSz6457CFPjcboXwzJ4+FGG5EW7b5yflNDuBLvmo0UvOy4vozdox6wAbwFF7Tyew5JMU032rKc5X8bnqKlSnBi57uD1ALYSoN4OIZXhoHqO7PpKxAwM8r3QZ2Pm/FHUR/wQsQ6+xucrP2wjDxM3FBU+S661QRzujdlOuYmJGpsxKOKJK6wjRQyT2QtRv6TZXk3oiGnUj009LSRjyvpw6NQIDAQABo4ICAzCCAf8wHwYDVR0jBBgwFoAUaDfg67Y7+F8Rhvv+YXsIiGX0TkIwHQYDVR0OBBYEFO0fHrnGFDZ3ApHFmFnwpbUrf5sWMD4GA1UdIAQ3MDUwMwYGZ4EMAQQBMCkwJwYIKwYBBQUHAgEWG2h0dHA6Ly93d3cuZGlnaWNlcnQuY29tL0NQUzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwMwgbUGA1UdHwSBrTCBqjBToFGgT4ZNaHR0cDovL2NybDMuZGlnaWNlcnQuY29tL0RpZ2lDZXJ0VHJ1c3RlZEc0Q29kZVNpZ25pbmdSU0E0MDk2U0hBMzg0MjAyMUNBMS5jcmwwU6BRoE+GTWh0dHA6Ly9jcmw0LmRpZ2ljZXJ0LmNvbS9EaWdpQ2VydFRydXN0ZWRHNENvZGVTaWduaW5nUlNBNDA5NlNIQTM4NDIwMjFDQTEuY3JsMIGUBggrBgEFBQcBAQSBhzCBhDAkBggrBgEFBQcwAYYYaHR0cDovL29jc3AuZGlnaWNlcnQuY29tMFwGCCsGAQUFBzAChlBodHRwOi8vY2FjZXJ0cy5kaWdpY2VydC5jb20vRGlnaUNlcnRUcnVzdGVkRzRDb2RlU2lnbmluZ1JTQTQwOTZTSEEzODQyMDIxQ0ExLmNydDAJBgNVHRMEAjAAMA0GCSqGSIb3DQEBCwUAA4ICAQAtD4jhdQfEHadqXH29z+jLs2nk1MO+23zEgnJ8GPMRbZMkUafR+l+GWkk3QEIHt3ejRuznB5xkNxSq2mak97oIzRF7x9TF6/EjYBW+7e08igytEZkSvYnbMnCyX0bJm49BUky9do6q88h60KpE6img6mHyFWp+1cT9jp/IKt/zk9+vM9WCW0YH7v6zaV6GKV0ykn8WiFzRO6xIlMLvk74vMIHy6gv2u7owvL22EVoGhx7M924xVTf4dae/GnXbNhncT82BaEtdviSqtnChnjGuR269mEHx7G6UJc2YJQd5hgnIvroTeWBmh5XqNzoXdAR3It9kRTgNcXQ/H0vUw6RkTBiyhfc+Vk5ohmVUeMeeEMLX+HJWwOVdD/XeKaZi2SSnXmh3fySjjVSfZ2FdRzQOdgoL4EVqVHPo8Zzy+QNyfaiL1F6ffGUInxMhwRV9lalk3bvTJXc5JUaP3gE9ZDFFYXkQHHd9siw4hb5+5adp2rCbPB4fum1MXxymygaza8OwpnEw8xStdfQZMpFktLy+8bGwhG2ryyIVv2ahI1gPZP79hUtsGwUPWDgvBd5moJ7JcVpWVrMptw8XZtB69Vih25xXAbHDIgUPn4SwwKiBvLTz5zYXO0ITjpcUJW3xA4fEJkG1KNh/YSSRBohyUlcLgCm3FnpmxcgIC1dNgEsUuw==</X509Certificate></X509Data></KeyInfo><Object><SignatureProperties><SignatureProperty Target="#"><IssuerCertificate xmlns="namespaceURI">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</IssuerCertificate></SignatureProperty></SignatureProperties></Object></Signature></ModelList>
