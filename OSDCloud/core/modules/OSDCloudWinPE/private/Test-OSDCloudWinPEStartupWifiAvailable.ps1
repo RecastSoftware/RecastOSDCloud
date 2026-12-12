@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Test-WinpeStartupWifiAvailable {
+function Test-OSDCloudWinPEStartupWifiAvailable {
     <#
     .SYNOPSIS
         Tests whether Wi-Fi can be used in this WinPE session.
@@ -16,7 +16,7 @@ function Test-WinpeStartupWifiAvailable {
         Writes the reason Wi-Fi is not available to the console.
 
     .EXAMPLE
-        PS> Test-WinpeStartupWifiAvailable -ShowReason
+        PS> Test-OSDCloudWinPEStartupWifiAvailable -ShowReason
 
         Returns $true when Wi-Fi can be used, otherwise writes why and returns $false.
 
@@ -41,8 +41,8 @@ function Test-WinpeStartupWifiAvailable {
         Where-Object { -not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$_")) }
     if ($missingWifiDlls) {
         if ($ShowReason) {
-            Write-WinpeStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wireless components are unavailable'
-            Write-Verbose "Test-WinpeStartupWifiAvailable: Missing components: $($missingWifiDlls -join ', ')"
+            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wireless components are unavailable'
+            Write-Verbose "[Test-OSDCloudWinPEStartupWifiAvailable] Missing components: $($missingWifiDlls -join ', ')"
         }
         return $false
     }
@@ -56,7 +56,7 @@ function Test-WinpeStartupWifiAvailable {
     }
     if ($wifiAdapters.Count -eq 0) {
         if ($ShowReason) {
-            Write-WinpeStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No wireless adapter found'
+            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No wireless adapter found'
         }
         return $false
     }

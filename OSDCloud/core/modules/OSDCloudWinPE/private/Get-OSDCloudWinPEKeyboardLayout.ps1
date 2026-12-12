@@ -45,7 +45,7 @@ function Get-OSDCloudWinPEKeyboardLayout {
                 Select-Object -ExpandProperty Layout -First 1)
     }
     catch {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to detect the current keyboard layout: $($_.Exception.Message)"
+        Write-Verbose "[$($MyInvocation.MyCommand.Name)] Unable to detect the current keyboard layout: $($_.Exception.Message)"
     }
 
     $layoutKeys = @(Get-ChildItem -LiteralPath $Path -ErrorAction Stop)

@@ -45,7 +45,7 @@ function Confirm-OSDCloudWinPEProfilePassword {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Verifying profile password"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Verifying profile password"
     $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token
     $interactive = -not $PSBoundParameters.ContainsKey('Password')
     if ($interactive -and -not $CLI) {

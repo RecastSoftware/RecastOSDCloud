@@ -9,18 +9,18 @@ Manages Wi-Fi connection in Windows PE by testing for adapter availability, conf
 Specifies the path to a Wi-Fi profile XML file for unattended Wi-Fi connection. If provided and valid, the function attempts to connect using this profile without user interaction. If not provided or invalid, the function presents an interactive Wi-Fi network selection menu.
 
 .PARAMETER WirelessConnect
-Switch parameter to use the built-in WirelessConnect.exe utility for interactive Wi-Fi connection when available in WinPE. If not specified or unavailable, uses the Get-OSDCloudWifi menu for network selection.
+Switch parameter to use the built-in WirelessConnect.exe utility for interactive Wi-Fi connection when available in WinPE. If not specified or unavailable, uses the Get-OSDCloudWinPEWifi menu for network selection.
 
 .EXAMPLE
-Invoke-OSDCloudWifi
+Invoke-OSDCloudWinPEWifi
 Starts the Wi-Fi connection process interactively, displaying available Wi-Fi networks for selection.
 
 .EXAMPLE
-Invoke-OSDCloudWifi -WifiProfile 'C:\Temp\WifiProfile.xml'
+Invoke-OSDCloudWinPEWifi -WifiProfile 'C:\Temp\WifiProfile.xml'
 Attempts to connect to Wi-Fi using the specified profile XML file without user interaction.
 
 .EXAMPLE
-Invoke-OSDCloudWifi -WirelessConnect
+Invoke-OSDCloudWinPEWifi -WirelessConnect
 Uses the WirelessConnect.exe utility for interactive Wi-Fi connection if it exists in the WinPE environment.
 
 .OUTPUTS
@@ -49,7 +49,7 @@ Required WinPE Components:
 
 If wireless adapters are not detected or drivers are missing, the function will report which devices have errors and may require driver additions to WinPE.
 #>
-function Invoke-OSDCloudWifi {
+function Invoke-OSDCloudWinPEWifi {
     [CmdletBinding()]
     param (
         [System.String]
@@ -78,8 +78,8 @@ function Invoke-OSDCloudWifi {
     $TranscriptFullName = Join-Path $LogsPath "OSDCloudWifi-$((Get-Date).ToString('yyyy-MM-dd-HHmmss')).log"
     $null = Start-Transcript -Path $TranscriptFullName -ErrorAction SilentlyContinue
     #=================================================
-    # Test-OSDCloudInternetConnection
-    if (Test-OSDCloudInternetConnection -Uri 'google.com') {
+    # Test-OSDCloudWinPEInternetConnection
+    if (Test-OSDCloudWinPEInternetConnection -Uri 'google.com') {
         # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
@@ -123,7 +123,7 @@ function Invoke-OSDCloudWifi {
             $WlanService = Get-Service -Name 'WlanSvc' -ErrorAction Stop
 
             if ($WlanService.Status -eq [System.ServiceProcess.ServiceControllerStatus]::Running) {
-                Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WlanSvc service is already running"
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] WlanSvc service is already running"
             }
             else {
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting WlanSvc service (state: $($WlanService.Status))"
@@ -161,7 +161,7 @@ function Invoke-OSDCloudWifi {
                 Select-Object -First 1
         }
         catch {
-            Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] SMB client network interfaces are unavailable: $($_.Exception.Message)"
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] SMB client network interfaces are unavailable: $($_.Exception.Message)"
         }
 
         # Pair a Wireless Network Adapter based on the InterfaceIndex
@@ -219,7 +219,7 @@ function Invoke-OSDCloudWifi {
                 $Key = ($KeyString.Split(":") | Where-Object {$_ -notmatch "Password"}).Replace("`"","")
                 if ($SSID) {
                     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating Wi-Fi profile for $SSID from UEFI"
-                    Set-OSDCloudWifi -WLanName $SSID -Passwd $Key -outfile "$env:TEMP\UEFIWifiProfile.XML"
+                    Set-OSDCloudWinPEWifi -WLanName $SSID -Passwd $Key -outfile "$env:TEMP\UEFIWifiProfile.XML"
                     if (!($WifiProfile)) {
                         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Using UEFI Wi-Fi profile:"
                         Write-Host -ForegroundColor DarkGray "  $env:TEMP\UEFIWifiProfile.XML"
@@ -249,7 +249,7 @@ function Invoke-OSDCloudWifi {
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting unattended Wi-Fi connection"
             }
             else {
-                Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Starting Wi-Fi Network Menu "
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Starting Wi-Fi Network Menu "
             }
 
             # Use the Win32_NetworkAdapterConfiguration to check if the Wi-Fi adapter is IPEnabled
@@ -265,7 +265,7 @@ function Invoke-OSDCloudWifi {
                 try {
                     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Connecting with Wi-Fi profile:"
                     Write-Host -ForegroundColor DarkGray "  $WifiProfile"
-                    Connect-OSDCloudWifiByXMLProfile $WifiProfile -ErrorAction Stop
+                    Connect-OSDCloudWinPEWifiByXMLProfile $WifiProfile -ErrorAction Stop
                     Start-Sleep -Seconds 10
                 }
                 catch {
@@ -285,7 +285,7 @@ function Invoke-OSDCloudWifi {
                     Start-Process -FilePath  $ENV:SystemRoot\WirelessConnect.exe -Wait
                 }
                 else {
-                    $SSIDList = Get-OSDCloudWifi
+                    $SSIDList = Get-OSDCloudWinPEWifi
                     if ($SSIDList) {
                         #show list of available SSID
                         $SSIDList | Sort-Object Index | Select-Object Signal, Index, SSID, Authentication, Encryption, NetworkType | Format-Table
@@ -301,7 +301,7 @@ function Invoke-OSDCloudWifi {
                         # connect to selected Wi-Fi
                         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Connecting to SSID $SSID"
                         try {
-                            Connect-OSDCloudWifi $SSID -ErrorAction Stop
+                            Connect-OSDCloudWinPEWifi $SSID -ErrorAction Stop
                         } catch {
                             Write-Warning $_
                             continue
@@ -334,7 +334,7 @@ function Invoke-OSDCloudWifi {
                 Format-List
         }
         catch {
-            Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to display SMB client network interfaces: $($_.Exception.Message)"
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Unable to display SMB client network interfaces: $($_.Exception.Message)"
         }
     }
     $null = Stop-Transcript -ErrorAction Ignore

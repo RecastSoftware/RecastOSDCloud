@@ -19,7 +19,7 @@ function New-OSDCloudWinPEChildCommand {
     .PARAMETER NoExit
         Leaves the child PowerShell console open after command completion.
     .EXAMPLE
-        PS> New-OSDCloudWinPEChildCommand -Command 'Show-WinpeStartupIpconfig' -Private
+        PS> New-OSDCloudWinPEChildCommand -Command 'Show-OSDCloudWinPEStartupIpconfig' -Private
 
         Returns child script text without executing it.
     .INPUTS
@@ -43,7 +43,7 @@ function New-OSDCloudWinPEChildCommand {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating child command"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Creating child command"
     $manifestPath = $script:OSDCloudWinPEModulePath.Replace("'", "''")
     $escapedStatusPath = if ($StatusPath) { $StatusPath.Replace("'", "''") }
     $writeFailure = if ($escapedStatusPath) {

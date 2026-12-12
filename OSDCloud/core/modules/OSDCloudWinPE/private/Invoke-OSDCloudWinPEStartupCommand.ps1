@@ -1,4 +1,4 @@
-function Invoke-PEStartupCommand {
+function Invoke-OSDCloudWinPEStartupCommand {
     <#
     .SYNOPSIS
         Launches a OSDCloud WinPE utility in a child Windows PowerShell process
@@ -25,7 +25,7 @@ function Invoke-PEStartupCommand {
         Waits for a synchronous child to exit. With NoExit, the user must close it.
 
     .EXAMPLE
-        PS> Invoke-PEStartupCommand -Command 'Show-WinpeStartupIpconfig' -WindowStyle Minimized -NoExit
+        PS> Invoke-OSDCloudWinPEStartupCommand -Command 'Show-OSDCloudWinPEStartupIpconfig' -WindowStyle Minimized -NoExit
 
         Opens a minimized IP configuration window without waiting for it to close.
 

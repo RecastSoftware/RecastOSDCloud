@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Initialize-WinpeStartupMain {
+function Initialize-OSDCloudWinPEStartupMain {
     <#
     .SYNOPSIS
         Runs wpeinit and wpeutil to initialize the WinPE environment
@@ -14,12 +14,12 @@ function Initialize-WinpeStartupMain {
         boot image before the OSDCloud WinPE opens.
 
     .EXAMPLE
-        Initialize-WinpeStartupMain
+        Initialize-OSDCloudWinPEStartupMain
 
         Runs wpeinit and wpeutil initialization commands.
 
     .EXAMPLE
-        Initialize-WinpeStartupMain -Verbose
+        Initialize-OSDCloudWinPEStartupMain -Verbose
 
         Runs initialization with detailed progress output.
 
@@ -34,61 +34,61 @@ function Initialize-WinpeStartupMain {
     begin {
         $skipExecution = $false
         if ($env:SystemDrive -ne 'X:') {
-            Write-Warning 'Initialize-WinpeStartupMain: Not running in WinPE (SystemDrive is not X:). Exiting.'
+            Write-Warning 'Initialize-OSDCloudWinPEStartupMain: Not running in WinPE (SystemDrive is not X:). Exiting.'
             $skipExecution = $true
             return
         }
 
-        Write-Verbose 'Initialize-WinpeStartupMain: Starting'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Starting'
     }
 
     process {
         if ($skipExecution) { return }
         $startupTimer = [System.Diagnostics.Stopwatch]::StartNew()
-        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message 'Initializing devices'
-        Write-Verbose 'Running wpeinit.exe'
-        Invoke-WpeInit
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message 'Initializing devices'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeinit.exe'
+        Invoke-OSDCloudWinPEWpeInit
         Start-Sleep -Seconds 2
 
-        Write-Verbose 'Running wpeutil DisableFirewall'
-        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message 'Disabling firewall'
-        Invoke-WpeUtil -Command 'DisableFirewall'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil DisableFirewall'
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message 'Disabling firewall'
+        Invoke-OSDCloudWinPEWpeUtil -Command 'DisableFirewall'
         Start-Sleep -Seconds 2
 
-        Write-Verbose 'Running wpeutil UpdateBootInfo'
-        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message 'Updating boot info'
-        Invoke-WpeUtil -Command 'UpdateBootInfo'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil UpdateBootInfo'
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message 'Updating boot info'
+        Invoke-OSDCloudWinPEWpeUtil -Command 'UpdateBootInfo'
         Start-Sleep -Seconds 2
 
         # Reassign USB drive letters to the next available letter starting at H.
-        Write-Verbose 'Running Set-WinpeStartupUSBDriveLetter'
-        Write-WinpeStartupStatus -Status INFO -Stage 'USB' -Message 'Assigning drive letters'
-        Set-WinpeStartupUSBDriveLetter
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running Set-OSDCloudWinPEStartupUSBDriveLetter'
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'USB' -Message 'Assigning drive letters'
+        Set-OSDCloudWinPEStartupUSBDriveLetter
         Start-Sleep -Seconds 2
 
-        Write-Verbose 'Running wpeutil UpdateBootInfo'
-        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message 'Refreshing boot info'
-        Invoke-WpeUtil -Command 'UpdateBootInfo'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil UpdateBootInfo'
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message 'Refreshing boot info'
+        Invoke-OSDCloudWinPEWpeUtil -Command 'UpdateBootInfo'
         Start-Sleep -Seconds 2
 
-        $null = Invoke-WinpeStartupDhcpRenew -TimeoutSeconds 15
+        $null = Invoke-OSDCloudWinPEStartupDhcpRenew -TimeoutSeconds 15
 
         # Connect with Wi-Fi profiles in the boot image before the OSDCloud WinPE opens.
-        Initialize-WinpeStartupWifi
+        Initialize-OSDCloudWinPEStartupWifi
 
-        Write-WinpeStartupStatus -Status INFO -Stage 'Shell' -Message 'Opening maintenance console minimized'
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Shell' -Message 'Opening maintenance console minimized'
         Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoLogo', '-WindowStyle', 'Minimized'
         $startupTimer.Stop()
-        Write-WinpeStartupStatus -Status PASS -Stage 'WinPE' -Message ('Initialization finished ({0:N1}s)' -f $startupTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message ('Initialization finished ({0:N1}s)' -f $startupTimer.Elapsed.TotalSeconds)
     }
 
     end {
         if ($skipExecution) { return }
-        Write-Verbose 'Initialize-WinpeStartupMain: Complete'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Complete'
     }
 }
 
-function Invoke-WinpeStartupDhcpRenew {
+function Invoke-OSDCloudWinPEStartupDhcpRenew {
     [CmdletBinding()]
     [OutputType([bool])]
     param (
@@ -100,27 +100,27 @@ function Invoke-WinpeStartupDhcpRenew {
     $process = $null
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
     try {
-        Write-WinpeStartupStatus -Status WAIT -Stage 'DHCP' -Message "Renewing leases (up to ${TimeoutSeconds}s)"
+        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'DHCP' -Message "Renewing leases (up to ${TimeoutSeconds}s)"
         $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\ipconfig.exe') `
             -ArgumentList '/renew' -WindowStyle Hidden -PassThru -ErrorAction Stop
 
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
             Stop-Process -Id $process.Id -Force -ErrorAction Stop
-            Write-WinpeStartupStatus -Status WARN -Stage 'DHCP' -Message "Renew timed out after ${TimeoutSeconds}s; continuing"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'DHCP' -Message "Renew timed out after ${TimeoutSeconds}s; continuing"
             return $false
         }
 
         if ($process.ExitCode -ne 0) {
-            Write-WinpeStartupStatus -Status WARN -Stage 'DHCP' -Message "Renew failed (exit $($process.ExitCode)); continuing startup"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'DHCP' -Message "Renew failed (exit $($process.ExitCode)); continuing startup"
             return $false
         }
 
-        Write-WinpeStartupStatus -Status PASS -Stage 'DHCP' -Message ('Lease renewal finished ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'DHCP' -Message ('Lease renewal finished ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
         return $true
     }
     catch {
-        Write-Warning "Invoke-WinpeStartupDhcpRenew: $($_.Exception.Message)"
-        Write-WinpeStartupStatus -Status WARN -Stage 'DHCP' -Message 'Renew failed; continuing startup'
+        Write-Warning "Invoke-OSDCloudWinPEStartupDhcpRenew: $($_.Exception.Message)"
+        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'DHCP' -Message 'Renew failed; continuing startup'
         return $false
     }
     finally {

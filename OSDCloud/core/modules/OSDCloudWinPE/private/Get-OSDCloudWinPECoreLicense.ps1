@@ -1,4 +1,4 @@
-function Get-OSDCoreLicense {
+function Get-OSDCloudWinPECoreLicense {
 	<#
 	.SYNOPSIS
 	Returns a single Recast Core license object.
@@ -29,15 +29,15 @@ function Get-OSDCoreLicense {
 	license files are available.
 
 	.EXAMPLE
-	Get-OSDCoreLicense
+	Get-OSDCloudWinPECoreLicense
 	Returns a selected validated license object from ProgramData\Recast Software\Licenses.
 
 	.EXAMPLE
-	Get-OSDCoreLicense -Path 'D:\Licenses'
+	Get-OSDCloudWinPECoreLicense -Path 'D:\Licenses'
 	Returns a selected validated license object from a custom directory.
 
 	.EXAMPLE
-	Get-OSDCoreLicense -PreferredEmail 'david@segura.org'
+	Get-OSDCloudWinPECoreLicense -PreferredEmail 'david@segura.org'
 	Prefers a license with the specified email when available.
 
 	.LINK
@@ -67,25 +67,25 @@ function Get-OSDCoreLicense {
 			$null = New-Item -Path $Path -ItemType Directory -Force -ErrorAction Stop
 		}
 		catch {
-			Write-Verbose "Unable to create license path: $Path. Error: $($_.Exception.Message)"
+			Write-Verbose "[Get-OSDCloudWinPECoreLicense] Unable to create license path: $Path. Error: $($_.Exception.Message)"
 			return $null
 		}
 	}
 
-	Write-Verbose "Starting license discovery in path: $Path"
+	Write-Verbose "[Get-OSDCloudWinPECoreLicense] Starting license discovery in path: $Path"
 
 	if (-not (Test-Path -Path $Path -PathType Container)) {
-		Write-Verbose "License path not found: $Path"
+		Write-Verbose "[Get-OSDCloudWinPECoreLicense] License path not found: $Path"
 		return $null
 	}
 
 	# Gather candidate license files newest-first so tie-breaking remains deterministic.
 	$LicenseFiles = Get-ChildItem -Path $Path -Filter '*.license2' -File -ErrorAction Ignore |
 	Sort-Object -Property LastWriteTime -Descending
-	Write-Verbose "Discovered $(@($LicenseFiles).Count) license file(s)"
+	Write-Verbose "[Get-OSDCloudWinPECoreLicense] Discovered $(@($LicenseFiles).Count) license file(s)"
 
 	if (-not $LicenseFiles) {
-		Write-Verbose 'No license files found'
+		Write-Verbose '[Get-OSDCloudWinPECoreLicense] No license files found'
 		return $null
 	}
 
@@ -98,13 +98,13 @@ function Get-OSDCoreLicense {
 		$Payload = $null
 
 		try {
-			Write-Verbose "Reading license file: $($LicenseFile.FullName)"
+			Write-Verbose "[Get-OSDCloudWinPECoreLicense] Reading license file: $($LicenseFile.FullName)"
 			$RawContent = Get-Content -Path $LicenseFile.FullName -Raw -ErrorAction Stop
 			$Payload = $RawContent | ConvertFrom-Json -ErrorAction Stop
-			Write-Verbose "Parsed $(@($Payload).Count) payload entr$(if (@($Payload).Count -eq 1) {'y'} else {'ies'}) from $($LicenseFile.Name)"
+			Write-Verbose "[Get-OSDCloudWinPECoreLicense] Parsed $(@($Payload).Count) payload entr$(if (@($Payload).Count -eq 1) {'y'} else {'ies'}) from $($LicenseFile.Name)"
 		}
 		catch {
-			Write-Verbose "Skipping unreadable license file: $($LicenseFile.FullName). Error: $($_.Exception.Message)"
+			Write-Verbose "[Get-OSDCloudWinPECoreLicense] Skipping unreadable license file: $($LicenseFile.FullName). Error: $($_.Exception.Message)"
 			continue
 		}
 
@@ -183,7 +183,7 @@ function Get-OSDCoreLicense {
 			}
 
 			if ($Seen.ContainsKey($DedupKey)) {
-				Write-Verbose "Skipping duplicate license: $($LicenseFile.FullName)"
+				Write-Verbose "[Get-OSDCloudWinPECoreLicense] Skipping duplicate license: $($LicenseFile.FullName)"
 				continue
 			}
 
@@ -214,18 +214,18 @@ function Get-OSDCoreLicense {
 	}
 
 	if (-not $ParsedResults) {
-		Write-Verbose 'No valid parseable license candidates were produced'
+		Write-Verbose '[Get-OSDCloudWinPECoreLicense] No valid parseable license candidates were produced'
 		return $null
 	}
-	Write-Verbose "Candidate count after de-duplication: $($ParsedResults.Count)"
+	Write-Verbose "[Get-OSDCloudWinPECoreLicense] Candidate count after de-duplication: $($ParsedResults.Count)"
 
 	$PreferredEmailNormalized = $null
 	if (-not [string]::IsNullOrWhiteSpace($PreferredEmail)) {
 		$PreferredEmailNormalized = $PreferredEmail.Trim().ToLowerInvariant()
-		Write-Verbose "PreferredEmail provided: $PreferredEmailNormalized"
+		Write-Verbose "[Get-OSDCloudWinPECoreLicense] PreferredEmail provided: $PreferredEmailNormalized"
 	}
 	else {
-		Write-Verbose 'PreferredEmail not provided; using default selection precedence'
+		Write-Verbose '[Get-OSDCloudWinPECoreLicense] PreferredEmail not provided; using default selection precedence'
 	}
 
 	$SupportFallbackEmail = 'support@recastsoftware.com'
@@ -267,7 +267,7 @@ function Get-OSDCoreLicense {
 	Select-Object -First 1
 
 	if ($SelectedLicense) {
-		Write-Verbose "Selected license file: $($SelectedLicense.FileName) (Email: $($SelectedLicense.Email); LicenseGuid: $($SelectedLicense.LicenseGuid))"
+		Write-Verbose "[Get-OSDCloudWinPECoreLicense] Selected license file: $($SelectedLicense.FileName) (Email: $($SelectedLicense.Email); LicenseGuid: $($SelectedLicense.LicenseGuid))"
 	}
 
 	$SelectedLicense

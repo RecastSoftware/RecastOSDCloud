@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Initialize-WinpeStartupFiles {
+function Initialize-OSDCloudWinPEStartupFiles {
     <#
     .SYNOPSIS
         Copies content from $WinPE$ folders found on any attached drive into the WinPE RAM disk
@@ -20,18 +20,18 @@ function Initialize-WinpeStartupFiles {
         to 'WinpeStartup\Files'.
 
     .EXAMPLE
-        Initialize-WinpeStartupFiles
+        Initialize-OSDCloudWinPEStartupFiles
 
         Scans all drive letters and copies content from every $WinPE$ folder.
 
     .EXAMPLE
-        Initialize-WinpeStartupFiles -SubfolderPath 'MyContent'
+        Initialize-OSDCloudWinPEStartupFiles -SubfolderPath 'MyContent'
 
         Scans all drive letters for a subfolder path MyContent instead of
         the default WinpeStartup\Files.
 
     .EXAMPLE
-        Initialize-WinpeStartupFiles -Verbose
+        Initialize-OSDCloudWinPEStartupFiles -Verbose
 
         Copies content with detailed progress showing each source drive.
 
@@ -50,12 +50,12 @@ function Initialize-WinpeStartupFiles {
     begin {
         $skipExecution = $false
         if ($env:SystemDrive -ne 'X:') {
-            Write-Warning 'Initialize-WinpeStartupFiles: Not running in WinPE (SystemDrive is not X:). Exiting.'
+            Write-Warning 'Initialize-OSDCloudWinPEStartupFiles: Not running in WinPE (SystemDrive is not X:). Exiting.'
             $skipExecution = $true
             return
         }
 
-        Write-Verbose 'Initialize-WinpeStartupFiles: Starting content scan'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupFiles] Starting content scan'
     }
 
     process {
@@ -67,18 +67,18 @@ function Initialize-WinpeStartupFiles {
             $contentFolder = '{0}:\{1}' -f $letter, $SubfolderPath
 
             if (Test-Path -Path $contentFolder -PathType Container) {
-                Write-Verbose "Found content folder: $contentFolder"
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Found content folder: $contentFolder"
 
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Files:"
                 Write-Host -ForegroundColor DarkGray "  $contentFolder"
-                # Write-Verbose "Copying content from $contentFolder to $destination"
-                Invoke-Robocopy -Source $contentFolder -Destination $destination
+                # Write-Verbose "[$($MyInvocation.MyCommand.Name)] Copying content from $contentFolder to $destination"
+                Invoke-OSDCloudWinPERobocopy -Source $contentFolder -Destination $destination
             }
         }
     }
 
     end {
         if ($skipExecution) { return }
-        Write-Verbose 'Initialize-WinpeStartupFiles: Complete'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupFiles] Complete'
     }
 }

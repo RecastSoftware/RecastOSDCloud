@@ -10,7 +10,7 @@ Maximum request duration in seconds.
 .LINK
 https://github.com/OSDeploy/OSD/tree/master/Docs
 #>
-function Test-OSDCloudInternetConnection
+function Test-OSDCloudWinPEInternetConnection
 {
     [CmdletBinding()]
     param
@@ -33,12 +33,12 @@ function Test-OSDCloudInternetConnection
     }
 
     try {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Test-OSDCloudInternetConnection OK: $Uri"
+        Write-Verbose "[$($MyInvocation.MyCommand.Name)] Test-OSDCloudWinPEInternetConnection OK: $Uri"
         Invoke-WebRequest @Params | Out-Null
         $true
     }
     catch {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Test-OSDCloudInternetConnection FAIL: $Uri"
+        Write-Verbose "[$($MyInvocation.MyCommand.Name)] Test-OSDCloudWinPEInternetConnection FAIL: $Uri"
         $false
     }
     finally {

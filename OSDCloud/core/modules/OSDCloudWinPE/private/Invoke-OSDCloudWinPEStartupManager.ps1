@@ -17,40 +17,40 @@
     For UpdateModule, set this value to the module name to update.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id OSK
+    Invoke-OSDCloudWinPEStartupManager -Id OSK
 
     Launches the on-screen keyboard when no physical keyboard is detected.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id DeviceErrors
+    Invoke-OSDCloudWinPEStartupManager -Id DeviceErrors
 
     Displays non-OK Plug and Play device status details.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id DeviceHardware
+    Invoke-OSDCloudWinPEStartupManager -Id DeviceHardware
 
     Displays Plug and Play device hardware details.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id Info
+    Invoke-OSDCloudWinPEStartupManager -Id Info
 
     Shows comprehensive device information.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id IPConfig
+    Invoke-OSDCloudWinPEStartupManager -Id IPConfig
 
     Launches IP configuration display in a minimized window.
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id WiFi
+    Invoke-OSDCloudWinPEStartupManager -Id WiFi
 
     Opens the console Wi-Fi selector when Wi-Fi is available and no network
     connection is detected. Invoke-OSDCloudWinPE uses it with -CLI or when
     the OSDCloud WinPE window cannot be shown. Wi-Fi profiles in the boot image are
-    tried earlier, during Initialize network (Initialize-WinpeStartupWifi).
+    tried earlier, during Initialize network (Initialize-OSDCloudWinPEStartupWifi).
 
 .EXAMPLE
-    Invoke-WinpeStartupManager -Id UpdateModule -Value OSDCloud
+    Invoke-OSDCloudWinPEStartupManager -Id UpdateModule -Value OSDCloud
 
     Updates the OSDCloud module.
 
@@ -64,7 +64,7 @@
 .LINK
     https://github.com/OSDeploy/OSDCloud
 #>
-function Invoke-WinpeStartupManager {
+function Invoke-OSDCloudWinPEStartupManager {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true, Position = 0)]
@@ -105,43 +105,43 @@ function Invoke-WinpeStartupManager {
             }
         }
         'DeviceErrors' {
-            Invoke-PEStartupCommand Show-WinpeStartupDeviceErrors -NoExit -Wait
+            Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupDeviceErrors -NoExit -Wait
         }
         'DeviceHardware' {
-            Invoke-PEStartupCommand Show-WinpeStartupDevices -WindowStyle Minimized -NoExit
+            Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupDevices -WindowStyle Minimized -NoExit
         }
         'WiFi' {
             # Nothing for Wi-Fi to do without the wireless components or wireless hardware (e.g. a virtual machine)
-            if (-not (Test-WinpeStartupWifiAvailable -ShowReason)) {
+            if (-not (Test-OSDCloudWinPEStartupWifiAvailable -ShowReason)) {
                 return
             }
-            # Wi-Fi profiles in the boot image were already tried by Initialize-WinpeStartupWifi
-            if (Test-WinpeStartupNetworkConnected) {
+            # Wi-Fi profiles in the boot image were already tried by Initialize-OSDCloudWinPEStartupWifi
+            if (Test-OSDCloudWinPEStartupNetworkConnected) {
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: Network connected. Wi-Fi not started."
             }
             else {
                 Write-Host "[$(Get-Date -format s)] Wi-Fi: No network connection. Starting Wi-Fi."
-                Invoke-PEStartupCommand Show-WinpeStartupWifi -Wait
+                Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupWifi -Wait
             }
         }
         'IPConfig' {
             Write-Host "[$(Get-Date -format s)] Starting IPConfig (minimized)"
-            Invoke-PEStartupCommand Show-WinpeStartupIpconfig -Run Asynchronous -WindowStyle Minimized -NoExit
+            Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupIpconfig -Run Asynchronous -WindowStyle Minimized -NoExit
         }
         'UpdateModule' {
             # Value must be specified for this function to work
             if ($Value) {
                 # Make sure we are online before attempting to update
-                $isConnected = Test-WinpeStartupNetworkConnected
+                $isConnected = Test-OSDCloudWinPEStartupNetworkConnected
                 if (-not $isConnected) {
                     Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UpdateModule: No internet connection"
                     return
                 }
-                Invoke-PEStartupUpdateModule -Name $Value -Wait
+                Invoke-OSDCloudWinPEStartupModuleUpdate -Name $Value -Wait
             }
         }
         'Info' {
-            Invoke-PEStartupCommand 'Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop; Show-OSDCloudDeviceInfo' -NoExit -Wait
+            Invoke-OSDCloudWinPEStartupCommand 'Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop; Show-OSDCloudDeviceInfo' -NoExit -Wait
         }
     }
     #=================================================

@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Set-WinpeStartupUSBDriveLetter {
+function Set-OSDCloudWinPEStartupUSBDriveLetter {
     <#
     .SYNOPSIS
         Reassigns USB drive letters in WinPE starting at H.
@@ -14,12 +14,12 @@ function Set-WinpeStartupUSBDriveLetter {
         ([System.IO.DriveInfo]::GetDrives()) to improve reliability in WinPE.
 
     .EXAMPLE
-        Set-WinpeStartupUSBDriveLetter
+        Set-OSDCloudWinPEStartupUSBDriveLetter
 
         Reassigns USB partition drive letters starting at H.
 
     .EXAMPLE
-        Set-WinpeStartupUSBDriveLetter -Verbose
+        Set-OSDCloudWinPEStartupUSBDriveLetter -Verbose
 
         Reassigns USB partition drive letters and writes detailed logs.
 
@@ -34,15 +34,15 @@ function Set-WinpeStartupUSBDriveLetter {
     $Error.Clear()
 
     if ($env:SystemDrive -ne 'X:') {
-        Write-Warning 'Set-WinpeStartupUSBDriveLetter: Not running in WinPE (SystemDrive is not X:). Exiting.'
+        Write-Warning 'Set-OSDCloudWinPEStartupUSBDriveLetter: Not running in WinPE (SystemDrive is not X:). Exiting.'
         return
     }
 
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
 
     $usbDisks = @(Get-Disk -ErrorAction SilentlyContinue | Where-Object { $_.BusType -eq 'USB' })
     if (-not $usbDisks) {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No USB disks detected"
+        Write-Verbose "[$($MyInvocation.MyCommand.Name)] No USB disks detected"
         return
     }
 
@@ -54,7 +54,7 @@ function Set-WinpeStartupUSBDriveLetter {
     $usbPartitions = @($usbPartitions | Sort-Object -Property DiskNumber, PartitionNumber)
 
     if (-not $usbPartitions) {
-        Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No USB partitions with drive letters detected"
+        Write-Verbose "[$($MyInvocation.MyCommand.Name)] No USB partitions with drive letters detected"
         return
     }
 
@@ -88,7 +88,7 @@ function Set-WinpeStartupUSBDriveLetter {
         }
 
         if (-not $newLetter) {
-            Write-Warning "Set-WinpeStartupUSBDriveLetter: No available drive letters remain in the H-Z range for Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber)."
+            Write-Warning "Set-OSDCloudWinPEStartupUSBDriveLetter: No available drive letters remain in the H-Z range for Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber)."
             $failureCount += 1
             continue
         }
@@ -96,7 +96,7 @@ function Set-WinpeStartupUSBDriveLetter {
         $oldLetter = ([string]$usbPartition.DriveLetter).ToUpperInvariant()
 
         if ($oldLetter -eq $newLetter) {
-            Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber) already using $newLetter"
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber) already using $newLetter"
             $resultCount += 1
             continue
         }
@@ -107,10 +107,10 @@ function Set-WinpeStartupUSBDriveLetter {
             $resultCount += 1
         }
         catch {
-            Write-Warning "Set-WinpeStartupUSBDriveLetter: Failed to reassign Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber) from $oldLetter to $newLetter. $($_.Exception.Message)"
+            Write-Warning "Set-OSDCloudWinPEStartupUSBDriveLetter: Failed to reassign Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber) from $oldLetter to $newLetter. $($_.Exception.Message)"
             $failureCount += 1
         }
     }
 
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Complete (Success=$resultCount, Failed=$failureCount)"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Complete (Success=$resultCount, Failed=$failureCount)"
 }

@@ -1,8 +1,8 @@
 BeforeAll {
-    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
+    . "$PSScriptRoot\Write-OSDCloudWinPEStartupStatus.ps1"
 }
 
-Describe 'Write-WinpeStartupStatus' {
+Describe 'Write-OSDCloudWinPEStartupStatus' {
     It 'matches the USB timestamp and dims routine status lines' {
         $script:statusLines = [System.Collections.Generic.List[object]]::new()
         Mock Write-Host {
@@ -29,7 +29,7 @@ Describe 'Write-WinpeStartupStatus' {
                 Stage = $_.Stage
                 Message = $_.Message
             }
-            Write-WinpeStartupStatus @statusParameters
+            Write-OSDCloudWinPEStartupStatus @statusParameters
             $script:statusLines[-1].Color | Should -Be $expectedColor
         }
 

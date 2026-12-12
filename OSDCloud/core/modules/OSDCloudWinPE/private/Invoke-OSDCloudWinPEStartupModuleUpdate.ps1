@@ -1,4 +1,4 @@
-function Invoke-PEStartupUpdateModule {
+function Invoke-OSDCloudWinPEStartupModuleUpdate {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true, Position = 0)]
@@ -55,7 +55,7 @@ function Invoke-PEStartupUpdateModule {
 	}
 
     $escapedName = $Name.Replace("'", "''")
-    $childCommand = New-OSDCloudWinPEChildCommand -Command "Update-WinpeStartupModule -Name '$escapedName'" -Private
+    $childCommand = New-OSDCloudWinPEChildCommand -Command "Update-OSDCloudWinPEStartupModule -Name '$escapedName'" -Private
     $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
     $description = [System.Security.SecurityElement]::Escape("Update PowerShell Module $Name")
 
@@ -105,6 +105,6 @@ $Unattend = @"
 	}
 
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }

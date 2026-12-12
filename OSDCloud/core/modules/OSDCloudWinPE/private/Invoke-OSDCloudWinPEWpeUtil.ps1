@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Invoke-WpeUtil {
+function Invoke-OSDCloudWinPEWpeUtil {
     <#
     .SYNOPSIS
         Wrapper around wpeutil.exe for WinPE utility commands
@@ -21,6 +21,6 @@ function Invoke-WpeUtil {
 
     $null = & wpeutil.exe $Command 2>&1
     if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
-        Write-Warning "Invoke-WpeUtil: wpeutil.exe $Command returned exit code $LASTEXITCODE."
+        Write-Warning "Invoke-OSDCloudWinPEWpeUtil: wpeutil.exe $Command returned exit code $LASTEXITCODE."
     }
 }

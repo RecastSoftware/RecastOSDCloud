@@ -51,7 +51,7 @@ function Show-OSDCloudWinPEProfileWindow {
         Used by Test-OSDCloudWinPE in full Windows.
 
     .PARAMETER WifiAvailable
-        Shows the Wi-Fi page. Pass the result of Test-WinpeStartupWifiAvailable.
+        Shows the Wi-Fi page. Pass the result of Test-OSDCloudWinPEStartupWifiAvailable.
 
     .PARAMETER NetworkConnected
         Indicates the device is online. When -WifiAvailable is set and this is
@@ -89,7 +89,7 @@ function Show-OSDCloudWinPEProfileWindow {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
 
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase -ErrorAction Stop
 
@@ -982,7 +982,7 @@ function Show-OSDCloudWinPEProfileWindow {
     #region Wi-Fi
     # Scans and connections run in a background runspace so the window stays responsive.
     $wifiState = @{ Job = $null; Connection = $null; Details = $false }
-    $wifiFunctions = foreach ($name in @('Get-WinpeStartupWifiNetwork', 'Connect-WinpeStartupWifiNetwork', 'Get-WinpeStartupWifiConnection', 'Disconnect-WinpeStartupWifiNetwork', 'Test-WinpeStartupNetworkConnected', 'Test-OSDCloudInternetConnection')) {
+    $wifiFunctions = foreach ($name in @('Get-OSDCloudWinPEWifiNetwork', 'Connect-OSDCloudWinPEWifiNetwork', 'Get-OSDCloudWinPEWifiConnection', 'Disconnect-OSDCloudWinPEWifiNetwork', 'Test-OSDCloudWinPEStartupNetworkConnected', 'Test-OSDCloudWinPEInternetConnection')) {
         $command = Get-Command -Name $name -CommandType Function -ErrorAction SilentlyContinue
         if ($command) { [System.Management.Automation.Runspaces.SessionStateFunctionEntry]::new($name, $command.Definition) }
     }
@@ -1021,9 +1021,9 @@ $networks = @()
 $connection = $null
 $scanError = $null
 $connectionError = $null
-try { $networks = @(Get-WinpeStartupWifiNetwork -ErrorAction Stop) }
+try { $networks = @(Get-OSDCloudWinPEWifiNetwork -ErrorAction Stop) }
 catch { $scanError = $_.Exception.Message }
-try { $connection = Get-WinpeStartupWifiConnection -ErrorAction Stop }
+try { $connection = Get-OSDCloudWinPEWifiConnection -ErrorAction Stop }
 catch { $connectionError = $_.Exception.Message }
 [pscustomobject]@{
     Networks = $networks
@@ -1179,7 +1179,7 @@ catch { $connectionError = $_.Exception.Message }
             & $startWifiJob 'Disconnect' @'
 param ($InterfaceNames)
 foreach ($interfaceName in $InterfaceNames) {
-    Disconnect-WinpeStartupWifiNetwork -InterfaceName $interfaceName -ErrorAction Stop
+    Disconnect-OSDCloudWinPEWifiNetwork -InterfaceName $interfaceName -ErrorAction Stop
 }
 '@ @{ InterfaceNames = $interfaces } $null
         })
@@ -1199,7 +1199,7 @@ foreach ($interfaceName in $InterfaceNames) {
             }
             $wifiStatusText.Text = "Connecting to $($network.SSID). This can take up to 30 seconds."
             $arguments = @{ SSID = [string]$network.SSID; Authentication = [string]$network.Authentication; Password = $wifiPasswordBox.SecurePassword.Copy() }
-            & $startWifiJob 'Connect' 'param ($SSID, $Authentication, $Password) Connect-WinpeStartupWifiNetwork -SSID $SSID -Authentication $Authentication -Password $Password' $arguments $network.SSID
+            & $startWifiJob 'Connect' 'param ($SSID, $Authentication, $Password) Connect-OSDCloudWinPEWifiNetwork -SSID $SSID -Authentication $Authentication -Password $Password' $arguments $network.SSID
         })
     #endregion
 
@@ -1263,7 +1263,7 @@ foreach ($interfaceName in $InterfaceNames) {
 
     $window.Add_ContentRendered({
             if ($StartupStopwatch) {
-                Write-WinpeStartupStatus -Status PASS -Stage 'OSDCloud WinPE' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'OSDCloud WinPE' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
             }
             if ($wifiPage.Visibility -eq 'Visible') {
                 [void]$wifiNetworkList.Focus()
@@ -1286,7 +1286,7 @@ foreach ($interfaceName in $InterfaceNames) {
         if (-not $TestMode) { Set-OSDCloudWinPEConsoleWindowState -State Restored }
     }
 
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DialogResult: $dialogResult"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] DialogResult: $dialogResult"
     if ($dialogResult -eq $true) {
         return $state.Selected
     }

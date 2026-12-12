@@ -51,7 +51,7 @@ function Show-OSDCloudWinPEPasswordDialog {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Requesting profile password"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Requesting profile password"
     Add-Type -AssemblyName PresentationFramework -ErrorAction Stop
     if ($Token) { $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token }
     [xml]$xaml = @'

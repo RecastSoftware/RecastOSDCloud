@@ -32,7 +32,7 @@ function ConvertTo-OSDCloudWinPEProfileStringEnvelope {
     param ([Parameter(Mandatory)][string]$Token)
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Validating encrypted string format"
+    Write-Verbose '[ConvertTo-OSDCloudWinPEProfileStringEnvelope] Validating encrypted string format'
     if ($Token.Length -gt 1398262 -or $Token -notmatch '^OSDWS1:[A-Za-z0-9+/]+={0,2}$') {
         throw [System.FormatException]::new('Invalid or unsupported encrypted string token.')
     }
@@ -89,7 +89,7 @@ function Invoke-OSDCloudWinPEProfileStringCrypto {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Processing encrypted string"
+    Write-Verbose '[Invoke-OSDCloudWinPEProfileStringCrypto] Processing encrypted string'
     if ($Password.Length -eq 0) { throw 'An empty encryption password is not supported.' }
     if (-not [System.Security.Cryptography.Rfc2898DeriveBytes].GetConstructor(
             [type[]]@([byte[]], [byte[]], [int], [System.Security.Cryptography.HashAlgorithmName]))) {

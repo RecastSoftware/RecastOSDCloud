@@ -1,12 +1,12 @@
 BeforeAll {
     Add-Type -AssemblyName PresentationFramework
     . "$PSScriptRoot\Show-OSDCloudWinPEProfileWindow.ps1"
-    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
-    function Get-WinpeStartupWifiNetwork {
+    . "$PSScriptRoot\Write-OSDCloudWinPEStartupStatus.ps1"
+    function Get-OSDCloudWinPEWifiNetwork {
         [pscustomobject]@{ SSID = 'Nearby network'; Authentication = 'Open'; Encryption = 'None'; Signal = 99 }
         [pscustomobject]@{ SSID = 'Synthetic network'; Authentication = 'Open'; Encryption = 'None'; Signal = 76 }
     }
-    function Get-WinpeStartupWifiConnection {
+    function Get-OSDCloudWinPEWifiConnection {
         [pscustomobject]@{
             InterfaceNames = @('Synthetic Wi-Fi')
             ConnectedSSIDs = @('Synthetic network')
@@ -14,7 +14,7 @@ BeforeAll {
             IPInformation = 'IPv4: 192.0.2.10; Gateway: 192.0.2.1; DNS: 192.0.2.53'
         }
     }
-    function Disconnect-WinpeStartupWifiNetwork { throw 'Preview must not disconnect an adapter' }
+    function Disconnect-OSDCloudWinPEWifiNetwork { throw 'Preview must not disconnect an adapter' }
     function Invoke-ProfileWindowTest {
         param (
             [scriptblock]$Action,
@@ -68,7 +68,7 @@ BeforeAll {
 Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     BeforeEach {
         Mock Set-OSDCloudWinPEConsoleWindowState {}
-        Mock Write-WinpeStartupStatus {}
+        Mock Write-OSDCloudWinPEStartupStatus {}
     }
 
     It 'blocks closing and Escape until Start selects a profile' {
@@ -132,7 +132,7 @@ Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::
             $window.FindName('WindowHeading').Text | Should -Be 'OSDCloud WinPE'
         } | Out-Null
 
-        Should -Invoke Write-WinpeStartupStatus -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
             $Status -eq 'PASS' -and $Stage -eq 'OSDCloud WinPE' -and $Message -like 'Selector ready (*s)'
         }
     }
@@ -174,7 +174,7 @@ Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::
     }
 
     It 'keeps the connected SSID visible if the network scan fails' {
-        function Get-WinpeStartupWifiNetwork { throw 'Synthetic scan failure' }
+        function Get-OSDCloudWinPEWifiNetwork { throw 'Synthetic scan failure' }
         Invoke-ProfileWindowTest -TestMode -WifiAvailable -Action {
             param ($window)
             $window.FindName('WifiConnectionStatusText').Text | Should -Be 'Connected to: Synthetic network'
@@ -214,12 +214,12 @@ Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::
 
     It 'refreshes connection details and disables disconnect after disconnecting' {
         $marker = (Join-Path $TestDrive 'disconnected.txt').Replace("'", "''")
-        Set-Item Function:Disconnect-WinpeStartupWifiNetwork -Value ([scriptblock]::Create(@"
+        Set-Item Function:Disconnect-OSDCloudWinPEWifiNetwork -Value ([scriptblock]::Create(@"
 param (`$InterfaceName)
 if (`$InterfaceName -ne 'Synthetic Wi-Fi') { throw 'Unexpected interface' }
 [IO.File]::WriteAllText('$marker', 'disconnected')
 "@))
-        Set-Item Function:Get-WinpeStartupWifiConnection -Value ([scriptblock]::Create(@"
+        Set-Item Function:Get-OSDCloudWinPEWifiConnection -Value ([scriptblock]::Create(@"
 if ([IO.File]::Exists('$marker')) {
     [pscustomobject]@{ InterfaceNames = @(); ConnectedSSIDs = @(); ConnectionInformation = 'State: disconnected'; IPInformation = 'Media disconnected' }
 }

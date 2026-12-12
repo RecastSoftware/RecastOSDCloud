@@ -11,6 +11,10 @@ function Invoke-OSDCloudWinPE {
         apply a startup profile, and then run startup steps in order including
         environment setup, drivers, files, hardware checks, connectivity, module
         updates, script execution, and optional URL/command invocations.
+        Set OSDCLOUDWINPE_STARTUP_VERBOSE to true to enable verbose output for
+        this function and its startup helpers without passing -Verbose. The
+        setting is off when the variable is missing or has any other value;
+        explicitly passing -Verbose remains supported.
         Concise startup progress is written to the console and transcript at
         X:\Windows\Temp\osdcloudwinpe.log. Wait messages state their purpose
         and limit; stage durations help identify slow startup steps.
@@ -91,7 +95,7 @@ function Invoke-OSDCloudWinPE {
         to the same machine Root store. Other profiles are not processed.
 
         Core and selected-profile asset files require a valid Recast license
-        (Get-OSDCoreLicense IsValid). Without one, asset discovery and imports
+        (Get-OSDCloudWinPECoreLicense IsValid). Without one, asset discovery and imports
         are skipped without errors, warnings, or asset summaries. Profile JSON
         loading, its env section, and built-in shell setup are not
         license-gated.
@@ -108,10 +112,10 @@ function Invoke-OSDCloudWinPE {
         Skips launching the on-screen keyboard check.
 
     .PARAMETER ShowPnpDevices
-        Shows the Plug and Play device hardware window (`Show-WinpeStartupDevices`). By default this window is not displayed.
+        Shows the Plug and Play device hardware window (`Show-OSDCloudWinPEStartupDevices`). By default this window is not displayed.
 
     .PARAMETER ShowPnpErrors
-        Shows the Plug and Play device error window (`Show-WinpeStartupDeviceErrors`). By default this window is not displayed.
+        Shows the Plug and Play device error window (`Show-OSDCloudWinPEStartupDeviceErrors`). By default this window is not displayed.
 
 
     .PARAMETER SkipIPConfig
@@ -282,6 +286,11 @@ function Invoke-OSDCloudWinPE {
         [Parameter()]
         [System.Security.SecureString]$ProfilePassword
     )
+
+    if ([string]::Equals($env:OSDCLOUDWINPE_STARTUP_VERBOSE, 'true', [System.StringComparison]::OrdinalIgnoreCase)) {
+        $VerbosePreference = 'Continue'
+        Write-Verbose '[Invoke-OSDCloudWinPE] Verbose startup output is enabled by OSDCLOUDWINPE_STARTUP_VERBOSE.'
+    }
 
     $Error.Clear()
     $skipExecution = $false
@@ -475,7 +484,7 @@ function Invoke-OSDCloudWinPE {
                 try {
                     $environmentValue = [System.Convert]::ToString($entry.Value, [System.Globalization.CultureInfo]::InvariantCulture)
                     [System.Environment]::SetEnvironmentVariable($entry.Name, $environmentValue, [System.EnvironmentVariableTarget]::Process)
-                    Write-Verbose "Invoke-OSDCloudWinPE: Set process environment variable '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "[Invoke-OSDCloudWinPE] Set process environment variable '$($entry.Name)' from '$SourceName'."
                 }
                 catch {
                     Write-Warning "Invoke-OSDCloudWinPE: Failed to set environment variable '$($entry.Name)' from '$SourceName': $($_.Exception.Message)"
@@ -535,12 +544,12 @@ function Invoke-OSDCloudWinPE {
                 $hasPrefix = $parameterName.StartsWith($defaultsPrefix, [System.StringComparison]::OrdinalIgnoreCase)
 
                 if ($KeyFormat -eq 'Prefixed' -and -not $hasPrefix) {
-                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring non-prefixed key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "[Invoke-OSDCloudWinPE] Ignoring non-prefixed key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
                 if ($KeyFormat -eq 'Splat' -and $hasPrefix) {
-                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring prefixed key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "[Invoke-OSDCloudWinPE] Ignoring prefixed key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
@@ -553,7 +562,7 @@ function Invoke-OSDCloudWinPE {
                 }
 
                 if ($knownParameters -notcontains $parameterName) {
-                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring unknown default key '$($entry.Name)' from '$SourceName'."
+                    Write-Verbose "[Invoke-OSDCloudWinPE] Ignoring unknown default key '$($entry.Name)' from '$SourceName'."
                     continue
                 }
 
@@ -573,42 +582,42 @@ function Invoke-OSDCloudWinPE {
         }
 
         $stageTimer = [System.Diagnostics.Stopwatch]::StartNew()
-        Write-WinpeStartupStatus -Status START -Stage 'Environment' -Message 'Setting up WinPE'
-        Initialize-WinpeStartupEnvironment
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Environment' -Message 'Setting up WinPE'
+        Initialize-OSDCloudWinPEStartupEnvironment
         $stageTimer.Stop()
-        Write-WinpeStartupStatus -Status INFO -Stage 'Environment' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Environment' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
         $stageTimer.Restart()
-        Write-WinpeStartupStatus -Status START -Stage 'Drivers' -Message 'Loading startup drivers'
-        Initialize-WinpeStartupDrivers
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Drivers' -Message 'Loading startup drivers'
+        Initialize-OSDCloudWinPEStartupDrivers
         $stageTimer.Stop()
-        Write-WinpeStartupStatus -Status INFO -Stage 'Drivers' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Drivers' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
         $stageTimer.Restart()
-        Write-WinpeStartupStatus -Status START -Stage 'Files' -Message 'Copying startup files'
-        Initialize-WinpeStartupFiles
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Files' -Message 'Copying startup files'
+        Initialize-OSDCloudWinPEStartupFiles
         $stageTimer.Stop()
-        Write-WinpeStartupStatus -Status INFO -Stage 'Files' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Files' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
 
         $stageTimer.Restart()
-        Write-WinpeStartupStatus -Status START -Stage 'WinPE' -Message 'Initializing devices and network'
-        Initialize-WinpeStartupMain
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'WinPE' -Message 'Initializing devices and network'
+        Initialize-OSDCloudWinPEStartupMain
         $stageTimer.Stop()
-        Write-WinpeStartupStatus -Status INFO -Stage 'WinPE' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
         Start-Sleep -Seconds 3
 
         $stageTimer.Restart()
         try {
-            Write-WinpeStartupStatus -Status START -Stage 'Profiles' -Message 'Discovering profiles'
+            Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Profiles' -Message 'Discovering profiles'
             $candidateProfiles = @(Get-OSDCloudWinPEProfileCandidates -ErrorAction Stop)
             $stageTimer.Stop()
-            Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
                 -Message ("Found {0} profile(s) ({1:N1}s)" -f $candidateProfiles.Count, $stageTimer.Elapsed.TotalSeconds)
         }
         catch {
             $stageTimer.Stop()
             Write-Warning "Invoke-OSDCloudWinPE: Profile discovery failed: $($_.Exception.Message)"
-            Write-WinpeStartupStatus -Status FAIL -Stage 'Profiles' `
+            Write-OSDCloudWinPEStartupStatus -Status FAIL -Stage 'Profiles' `
                 -Message ('Discovery failed ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
             $skipExecution = $true
             return
@@ -628,8 +637,8 @@ function Invoke-OSDCloudWinPE {
 
             if ($candidateProfiles.Count -eq 1) {
                 $selectedProfile = $orderedProfiles[0]
-                Write-Verbose "Invoke-OSDCloudWinPE: Auto-selected only available profile '$($selectedProfile.Path)'"
-                Write-WinpeStartupStatus -Status PASS -Stage 'Profiles' `
+                Write-Verbose "[Invoke-OSDCloudWinPE] Auto-selected only available profile '$($selectedProfile.Path)'"
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Profiles' `
                     -Message ('Single profile selected ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             }
             $useConsolePrompt = [bool]$CLI
@@ -639,13 +648,13 @@ function Invoke-OSDCloudWinPE {
                     try {
                         if ($null -eq $windowWifi) {
                             # The Wi-Fi page is shown only on WinRE with the wireless components and a wireless adapter
-                            $windowWifiAvailable = [bool](Test-WinpeStartupWifiAvailable)
+                            $windowWifiAvailable = [bool](Test-OSDCloudWinPEStartupWifiAvailable)
                             $windowWifi = @{
                                 WifiAvailable    = $windowWifiAvailable
-                                NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
+                                NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-OSDCloudWinPEStartupNetworkConnected)
                             }
                         }
-                        Write-WinpeStartupStatus -Status INFO -Stage 'OSDCloud WinPE' -Message 'Opening profile selector'
+                        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'OSDCloud WinPE' -Message 'Opening profile selector'
                         $selectedProfile = Show-OSDCloudWinPEProfileWindow -Profiles $orderedProfiles @windowWifi `
                             -StartupStopwatch $startupStopwatch -ErrorAction Stop
                         $wifiOffered = $true
@@ -660,10 +669,10 @@ function Invoke-OSDCloudWinPE {
                     }
                 }
                 if (-not $selectedProfile -and $useConsolePrompt) {
-                    Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
                         -Message ('Console selector ready ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
                     if (-not $wifiOffered) {
-                        Invoke-WinpeStartupManager WiFi
+                        Invoke-OSDCloudWinPEStartupManager WiFi
                         $wifiOffered = $true
                     }
                     Write-Host ''
@@ -710,14 +719,14 @@ function Invoke-OSDCloudWinPE {
         }
 
         if ($selectedProfile) {
-            Write-Verbose "Invoke-OSDCloudWinPE: Selected profile '$($selectedProfile.Path)'"
+            Write-Verbose "[Invoke-OSDCloudWinPE] Selected profile '$($selectedProfile.Path)'"
             try {
                 $environmentProperty = $profileDefaults.Contains('env')
                 if ($environmentProperty) { $profileEnvironment = $profileDefaults['env'] }
 
                 Add-WinpeStartupDefaults -InputObject $profileDefaults -SourceName $selectedProfile.Path -KeyFormat Any
-                Write-WinpeStartupStatus -Status INFO -Stage 'Profile' -Message 'Selected profile; applying settings'
-                Write-Verbose "Invoke-OSDCloudWinPE: Selected profile path '$($selectedProfile.Path)'"
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profile' -Message 'Selected profile; applying settings'
+                Write-Verbose "[Invoke-OSDCloudWinPE] Selected profile path '$($selectedProfile.Path)'"
             }
             catch {
                 Write-Warning "Invoke-OSDCloudWinPE: Failed to load profile '$($selectedProfile.Path)': $($_.Exception.Message)"
@@ -726,7 +735,7 @@ function Invoke-OSDCloudWinPE {
             }
         }
         else {
-            Write-WinpeStartupStatus -Status INFO -Stage 'Profiles' `
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
                 -Message ('No profiles; deployment starts ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             $resolvedDefaults['InvokeMainCommand'] = @('Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop', 'Deploy-OSDCloud')
         }
@@ -749,7 +758,7 @@ function Invoke-OSDCloudWinPE {
 
         foreach ($parameterName in $knownParameters) {
             if ($PSBoundParameters.ContainsKey($parameterName) -and -not $globalPreBoundParameters.Contains($parameterName)) {
-                Write-Verbose "Invoke-OSDCloudWinPE: Skipping JSON default '$parameterName' because it is already bound."
+                Write-Verbose "[Invoke-OSDCloudWinPE] Skipping JSON default '$parameterName' because it is already bound."
                 continue
             }
 
@@ -823,7 +832,7 @@ function Invoke-OSDCloudWinPE {
                 }
             }
 
-            Write-Verbose "Invoke-OSDCloudWinPE: Applied default '$parameterName' from JSON configuration."
+            Write-Verbose "[Invoke-OSDCloudWinPE] Applied default '$parameterName' from JSON configuration."
         }
 
         if ($selectedProfile -and $environmentProperty) {
@@ -831,7 +840,7 @@ function Invoke-OSDCloudWinPE {
         }
 
         if ($selectedProfile -and $selectedProfile.AssetPath) {
-            Import-WinpeStartupAssets -Path $selectedProfile.AssetPath -SystemDrive $startupSystemDrive
+            Import-OSDCloudWinPEStartupAssets -Path $selectedProfile.AssetPath -SystemDrive $startupSystemDrive
         }
 
         if ($unlockedEnvironment) {
@@ -841,37 +850,37 @@ function Invoke-OSDCloudWinPE {
             $unlockedEnvironment.Clear()
         }
 
-        Write-Verbose 'Invoke-OSDCloudWinPE: Starting full WinpeStartup sequence'
+        Write-Verbose '[Invoke-OSDCloudWinPE] Starting full WinpeStartup sequence'
         # On Screen Keyboard if one is not detected
         if (-not $SkipOnScreenKeyboard) {
-            Invoke-WinpeStartupManager OSK
+            Invoke-OSDCloudWinPEStartupManager OSK
         }
 
         if ($ShowPnpDevices) {
-            Invoke-WinpeStartupManager DeviceHardware
+            Invoke-OSDCloudWinPEStartupManager DeviceHardware
         }
 
         if ($ShowPnpErrors) {
-            Invoke-WinpeStartupManager DeviceErrors
+            Invoke-OSDCloudWinPEStartupManager DeviceErrors
         }
 
         # Without the OSDCloud WinPE window (no or one profile), offer the console Wi-Fi selector when offline
         if (-not $wifiOffered) {
-            Invoke-WinpeStartupManager WiFi
+            Invoke-OSDCloudWinPEStartupManager WiFi
         }
 
         if (-not $SkipIPConfig) {
-            Invoke-WinpeStartupManager IPConfig
+            Invoke-OSDCloudWinPEStartupManager IPConfig
         }
 
         if ($InstallModule) {
             foreach ($module in $InstallModule) {
-                Invoke-WinpeStartupManager UpdateModule -Value $module
+                Invoke-OSDCloudWinPEStartupManager UpdateModule -Value $module
             }
         }
 
         if (-not $SkipUpdateOSDCloud) {
-            Invoke-WinpeStartupManager UpdateModule -Value OSDCloud
+            Invoke-OSDCloudWinPEStartupManager UpdateModule -Value OSDCloud
         }
 
         $newChildCommand = ${function:New-OSDCloudWinPEChildCommand}
@@ -976,7 +985,7 @@ foreach (`$phaseCommand in `$phaseCommands) {
             }
         }
         if (-not $skipExecution) {
-            Write-Verbose 'Invoke-OSDCloudWinPE: Complete'
+            Write-Verbose '[Invoke-OSDCloudWinPE] Complete'
         }
     }
     finally {

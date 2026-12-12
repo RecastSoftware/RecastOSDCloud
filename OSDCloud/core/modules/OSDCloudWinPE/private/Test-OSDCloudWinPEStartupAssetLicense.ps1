@@ -1,18 +1,18 @@
 #requires -Version 5.1
 
-function Test-WinpeStartupAssetLicense {
+function Test-OSDCloudWinPEStartupAssetLicense {
     <#
     .SYNOPSIS
         Quietly tests Recast license validity for WinpeStartup asset imports.
 
     .DESCRIPTION
-        Delegates to Test-OSDCoreLicense for the reader's IsValid result, independently
+        Delegates to Test-OSDCloudWinPECoreLicense for the reader's IsValid result, independently
         of registration state. Missing, invalid, or unreadable licenses disable
         asset imports without warnings, errors, or registration guidance.
         Lookup failures produce only a generic verbose diagnostic.
 
     .EXAMPLE
-        Test-WinpeStartupAssetLicense
+        Test-OSDCloudWinPEStartupAssetLicense
 
         Returns whether Core and selected-profile assets may be imported.
 
@@ -28,5 +28,5 @@ function Test-WinpeStartupAssetLicense {
     param ()
 
     $Error.Clear()
-    return (Test-OSDCoreLicense)
+    return (Test-OSDCloudWinPECoreLicense)
 }

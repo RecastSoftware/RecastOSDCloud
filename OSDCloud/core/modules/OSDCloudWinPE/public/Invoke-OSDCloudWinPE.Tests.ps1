@@ -1,6 +1,6 @@
 BeforeAll {
     . "$PSScriptRoot\Invoke-OSDCloudWinPE.ps1"
-    . "$PSScriptRoot\..\private\Write-WinpeStartupStatus.ps1"
+    . "$PSScriptRoot\..\private\Write-OSDCloudWinPEStartupStatus.ps1"
     . "$PSScriptRoot\..\private\Assert-OSDCloudWinPEProfile.ps1"
     . "$PSScriptRoot\..\private\ConvertFrom-OSDCloudWinPEProfile.ps1"
     . "$PSScriptRoot\..\private\Get-OSDCloudWinPEProfileCandidates.ps1"
@@ -18,16 +18,17 @@ BeforeAll {
         $json = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($match.Groups['payload'].Value))
         return ,@(ConvertFrom-Json -InputObject $json)
     }
-    function Initialize-WinpeStartupEnvironment { }
-    function Initialize-WinpeStartupDrivers { }
-    function Initialize-WinpeStartupFiles { }
-    function Initialize-WinpeStartupMain { }
-    function Import-WinpeStartupAssets { param ($Path, $SystemDrive) }
-    function Invoke-WinpeStartupManager { param ($Step, $Value) }
+    function Initialize-OSDCloudWinPEStartupEnvironment { }
+    function Initialize-OSDCloudWinPEStartupDrivers { }
+    function Initialize-OSDCloudWinPEStartupFiles { }
+    function Initialize-OSDCloudWinPEStartupMain { }
+    function Import-OSDCloudWinPEStartupAssets { param ($Path, $SystemDrive) }
+    function Invoke-OSDCloudWinPEStartupManager { param ($Step, $Value) }
     function Show-OSDCloudWinPEProfileWindow { param ($Profiles, [switch]$WifiAvailable, [switch]$NetworkConnected, $StartupStopwatch) }
-    function Test-WinpeStartupWifiAvailable { $false }
-    function Test-WinpeStartupNetworkConnected { $true }
+    function Test-OSDCloudWinPEStartupWifiAvailable { $false }
+    function Test-OSDCloudWinPEStartupNetworkConnected { $true }
     $script:originalDrive = $env:SystemDrive
+    $script:originalStartupVerbose = $env:OSDCLOUDWINPE_STARTUP_VERBOSE
     $script:originalSite = $env:OSDCLOUDWINPE_TEST_SITE
     $script:originalProfile = $env:OSDCLOUDWINPE_PROFILE
     $script:originalAuthor = $env:OSDCLOUDBOOT_AUTHOR
@@ -37,6 +38,7 @@ BeforeAll {
 
 AfterAll {
     $env:SystemDrive = $script:originalDrive
+    $env:OSDCLOUDWINPE_STARTUP_VERBOSE = $script:originalStartupVerbose
     $env:OSDCLOUDWINPE_TEST_SITE = $script:originalSite
     $env:OSDCLOUDWINPE_PROFILE = $script:originalProfile
     $env:OSDCLOUDBOOT_AUTHOR = $script:originalAuthor
@@ -155,22 +157,23 @@ Describe 'OSDCloud WinPE schema conversion' {
 Describe 'OSDCloud WinPE runtime' {
     BeforeEach {
         $env:SystemDrive = 'X:'
+        $env:OSDCLOUDWINPE_STARTUP_VERBOSE = $null
         $script:commands = [System.Collections.Generic.List[string]]::new()
         $file = Join-Path $TestDrive 'osdcloudwinpeprofile.json'
         $script:candidate = [pscustomobject]@{ Index = 0; Profile = 'Menu'; Id = '11111111-1111-1111-1111-111111111111'; Path = $file; AssetPath = $TestDrive }
         Mock Get-OSDCloudWinPEProfileCandidates { $script:candidate }
-        Mock Initialize-WinpeStartupEnvironment { }
-        Mock Initialize-WinpeStartupDrivers { }
-        Mock Initialize-WinpeStartupFiles { }
-        Mock Initialize-WinpeStartupMain { }
-        Mock Import-WinpeStartupAssets { }
-        Mock Invoke-WinpeStartupManager { }
+        Mock Initialize-OSDCloudWinPEStartupEnvironment { }
+        Mock Initialize-OSDCloudWinPEStartupDrivers { }
+        Mock Initialize-OSDCloudWinPEStartupFiles { }
+        Mock Initialize-OSDCloudWinPEStartupMain { }
+        Mock Import-OSDCloudWinPEStartupAssets { }
+        Mock Invoke-OSDCloudWinPEStartupManager { }
         Mock Start-Sleep { }
         Mock Start-Transcript { }
         Mock Stop-Transcript { }
         Mock New-Item { }
         Mock Write-Warning { }
-        Mock Write-WinpeStartupStatus { }
+        Mock Write-OSDCloudWinPEStartupStatus { }
         Mock Start-Process {
             $encoded = $ArgumentList[-1]
             $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded))
@@ -187,10 +190,29 @@ Describe 'OSDCloud WinPE runtime' {
         $env:OSDCLOUDWINPE_TEST_SITE | Should -Be 'Lab'
         $env:OSDCLOUDWINPE_PROFILE | Should -Be 'Menu'
         $script:commands.ToArray() | Should -Be @("Write-Output 'Menu'")
-        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
-        Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
+        Should -Invoke Import-OSDCloudWinPEStartupAssets -Times 1 -Exactly
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -notcontains '-NoExit' }
         Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'enables verbose output when OSDCLOUDWINPE_STARTUP_VERBOSE is true' {
+        $env:OSDCLOUDWINPE_STARTUP_VERBOSE = 'true'
+        Mock Initialize-OSDCloudWinPEStartupEnvironment { Write-Verbose '[Initialize-OSDCloudWinPEStartupEnvironment] Test startup helper verbose output.' }
+        $verboseMessages = @(Invoke-OSDCloudWinPE 4>&1 | Where-Object {
+            $_ -is [System.Management.Automation.VerboseRecord]
+        } | ForEach-Object Message)
+        $verboseMessages | Should -Contain '[Invoke-OSDCloudWinPE] Verbose startup output is enabled by OSDCLOUDWINPE_STARTUP_VERBOSE.'
+        $verboseMessages | Should -Contain '[Initialize-OSDCloudWinPEStartupEnvironment] Test startup helper verbose output.'
+    }
+
+    It 'does not enable verbose output when OSDCLOUDWINPE_STARTUP_VERBOSE is false' {
+        $env:OSDCLOUDWINPE_STARTUP_VERBOSE = 'false'
+        $verboseMessages = @(Invoke-OSDCloudWinPE 4>&1 | Where-Object {
+            $_ -is [System.Management.Automation.VerboseRecord] -and
+            $_.Message -eq '[Invoke-OSDCloudWinPE] Verbose startup output is enabled by OSDCLOUDWINPE_STARTUP_VERBOSE.'
+        })
+        $verboseMessages | Should -BeNullOrEmpty
     }
 
     It 'stops after the first failed command when the phase error action is Stop' {
@@ -233,13 +255,13 @@ Describe 'OSDCloud WinPE runtime' {
             $script:authorized | Should -BeTrue
             [ordered]@{ OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic unlocked' }
         }
-        Mock Import-WinpeStartupAssets { $script:authorized | Should -BeTrue }
+        Mock Import-OSDCloudWinPEStartupAssets { $script:authorized | Should -BeTrue }
         $emptyPassword = [Security.SecureString]::new()
         try { Invoke-OSDCloudWinPE -CLI -ProfilePassword $emptyPassword }
         finally { $emptyPassword.Dispose() }
         Should -Invoke Confirm-OSDCloudWinPEProfilePassword -Times 1 -Exactly -ParameterFilter { $CLI }
         $script:commands.Count | Should -Be ([int]$Authorize)
-        Should -Invoke Import-WinpeStartupAssets -Times ([int]$Authorize) -Exactly
+        Should -Invoke Import-OSDCloudWinPEStartupAssets -Times ([int]$Authorize) -Exactly
         Should -Invoke Unlock-OSDCloudWinPEEnvironment -Times ([int]$Authorize) -Exactly
     }
 
@@ -272,26 +294,26 @@ Describe 'OSDCloud WinPE runtime' {
         }
         Invoke-OSDCloudWinPE
         Should -Invoke Confirm-OSDCloudWinPEProfilePassword -Times (1 + [int]$SingleProfile) -Exactly -ParameterFilter { -not $CLI }
-        Should -Invoke Import-WinpeStartupAssets -Times ([int]$SingleProfile) -Exactly
+        Should -Invoke Import-OSDCloudWinPEStartupAssets -Times ([int]$SingleProfile) -Exactly
         $expectedCommand = if ($SingleProfile) { "Write-Output 'Menu'" } else { 'Other-Command' }
         $script:commands.ToArray() | Should -Be @($expectedCommand)
         if (-not $SingleProfile) {
             Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -notcontains '-NoExit' }
         }
-        Should -Invoke Initialize-WinpeStartupEnvironment -Times 1 -Exactly
+        Should -Invoke Initialize-OSDCloudWinPEStartupEnvironment -Times 1 -Exactly
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times (1 + [int](-not $SingleProfile)) -Exactly
     }
 
     It 'imports selected profile assets once without BootPack processing' {
         Invoke-OSDCloudWinPE
-        Should -Invoke Import-WinpeStartupAssets -Times 1 -Exactly -ParameterFilter { $Path -eq $TestDrive }
-        Should -Invoke Write-WinpeStartupStatus -Times 0 -Exactly -ParameterFilter { $Stage -eq 'Import Packs' }
+        Should -Invoke Import-OSDCloudWinPEStartupAssets -Times 1 -Exactly -ParameterFilter { $Path -eq $TestDrive }
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 0 -Exactly -ParameterFilter { $Stage -eq 'Import Packs' }
         $script:commands.ToArray() | Should -Be @("Write-Output 'Menu'")
     }
 
     It 'allows explicit arguments to override JSON' {
         Invoke-OSDCloudWinPE -SkipIPConfig:$false -InvokeMainCommand @('Explicit')
-        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'IPConfig' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'IPConfig' }
         $script:commands.ToArray() | Should -Be @('Explicit')
     }
 
@@ -301,27 +323,27 @@ Describe 'OSDCloud WinPE runtime' {
         if ($Profiles -eq 0) { Mock Get-OSDCloudWinPEProfileCandidates { } }
         Mock Show-OSDCloudWinPEProfileWindow { throw 'Must not open a window' }
         Invoke-OSDCloudWinPE
-        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times 0 -Exactly
     }
 
     It 'passes the Wi-Fi state to the window instead of opening the console Wi-Fi selector' {
         Mock Get-OSDCloudWinPEProfileCandidates { $script:candidate; $script:candidate.PSObject.Copy() }
-        Mock Test-WinpeStartupWifiAvailable { $true }
-        Mock Test-WinpeStartupNetworkConnected { $false }
+        Mock Test-OSDCloudWinPEStartupWifiAvailable { $true }
+        Mock Test-OSDCloudWinPEStartupNetworkConnected { $false }
         Mock Show-OSDCloudWinPEProfileWindow { $script:candidate }
         Invoke-OSDCloudWinPE
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times 1 -Exactly -ParameterFilter { $WifiAvailable -and -not $NetworkConnected }
-        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
     }
 
     It 'treats the network as connected when Wi-Fi is unavailable' {
         Mock Get-OSDCloudWinPEProfileCandidates { $script:candidate; $script:candidate.PSObject.Copy() }
-        Mock Test-WinpeStartupNetworkConnected { throw 'Must not test the network' }
+        Mock Test-OSDCloudWinPEStartupNetworkConnected { throw 'Must not test the network' }
         Mock Show-OSDCloudWinPEProfileWindow { $script:candidate }
         Invoke-OSDCloudWinPE
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times 1 -Exactly -ParameterFilter { -not $WifiAvailable -and $NetworkConnected }
-        Should -Invoke Test-WinpeStartupNetworkConnected -Times 0 -Exactly
+        Should -Invoke Test-OSDCloudWinPEStartupNetworkConnected -Times 0 -Exactly
     }
 
     It 'runs deployment when there are no profiles' {
@@ -335,7 +357,7 @@ Describe 'OSDCloud WinPE runtime' {
             Set-Content -LiteralPath $script:candidate.Path
         Invoke-OSDCloudWinPE
         $script:commands.Count | Should -Be 0
-        Should -Invoke Invoke-WinpeStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Step -ne 'WiFi' }
     }
 
     It 'stops on malformed selected JSON without running deployment' {
@@ -349,7 +371,7 @@ Describe 'OSDCloud WinPE runtime' {
         $env:SystemDrive = 'C:'
         Invoke-OSDCloudWinPE
         $script:commands.Count | Should -Be 0
-        Should -Invoke Initialize-WinpeStartupEnvironment -Times 0 -Exactly
+        Should -Invoke Initialize-OSDCloudWinPEStartupEnvironment -Times 0 -Exactly
     }
 
     It 'does not default to deployment after profile discovery fails' {
@@ -374,7 +396,7 @@ Describe 'OSDCloud WinPE runtime' {
         $script:commands.ToArray() | Should -Be @('Other-Command')
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times 0 -Exactly
         Should -Invoke Read-Host -Times 3 -Exactly
-        Should -Invoke Invoke-WinpeStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'WiFi' }
     }
 
     It 'lists profiles by name, not by path' {
@@ -433,7 +455,7 @@ Describe 'OSDCloud WinPE runtime' {
                 $env:OSDCLOUDWINPE_TEST_UNLOCK | Should -BeExactly 'Synthetic original'
                 [ordered]@{ OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic unlocked' }
             }
-            Mock Import-WinpeStartupAssets { $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic asset' }
+            Mock Import-OSDCloudWinPEStartupAssets { $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic asset' }
             Mock Start-Process {
                 $env:OSDCLOUDWINPE_TEST_UNLOCK | Should -BeExactly 'Synthetic unlocked'
                 [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1])) | Should -Not -Match 'Synthetic unlocked'
@@ -458,7 +480,7 @@ Describe 'OSDCloud WinPE runtime' {
             $testProfile | ConvertTo-Json -Depth 10 | Set-Content $script:candidate.Path
             Mock Unlock-OSDCloudWinPEEnvironment { [ordered]@{ OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic unlocked' } }
             if ($Failure -eq 'Asset') {
-                Mock Import-WinpeStartupAssets { $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic asset'; throw 'Synthetic asset failure' }
+                Mock Import-OSDCloudWinPEStartupAssets { $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic asset'; throw 'Synthetic asset failure' }
             }
             else {
                 Mock Start-Process { [pscustomobject]@{ ExitCode = 1 } }
@@ -488,17 +510,17 @@ $module = Import-Module $ModulePath -PassThru
     $env:SystemDrive = 'X:'
     $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic original'
     function script:Get-OSDCloudWinPEProfileCandidates { [pscustomobject]@{ Index = 0; Path = $script:testProfilePath; AssetPath = (Split-Path $script:testProfilePath) } }
-    function script:Initialize-WinpeStartupEnvironment { }
-    function script:Initialize-WinpeStartupDrivers { }
-    function script:Initialize-WinpeStartupFiles { }
-    function script:Initialize-WinpeStartupMain { }
+    function script:Initialize-OSDCloudWinPEStartupEnvironment { }
+    function script:Initialize-OSDCloudWinPEStartupDrivers { }
+    function script:Initialize-OSDCloudWinPEStartupFiles { }
+    function script:Initialize-OSDCloudWinPEStartupMain { }
     function script:Start-Sleep { }
     function script:New-Item { }
     function script:Start-Transcript { }
     function script:Stop-Transcript { $script:transcriptStopped = $true }
     function script:Start-Process { $script:profileCommandsLaunched = $true; throw 'Unexpected child launch' }
     function script:Unlock-OSDCloudWinPEEnvironment { [ordered]@{ OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic unlocked' } }
-    function script:Import-WinpeStartupAssets {
+    function script:Import-OSDCloudWinPEStartupAssets {
         $script:interruptedAfterUnlock = $true
         $env:OSDCLOUDWINPE_TEST_UNLOCK = 'Synthetic asset'
         throw [System.Management.Automation.PipelineStoppedException]::new()
@@ -551,7 +573,7 @@ $module = Import-Module $ModulePath -PassThru
         }
         if ($Cancel) { Invoke-OSDCloudWinPE }
         else { { Invoke-OSDCloudWinPE } | Should -Throw }
-        Should -Invoke Import-WinpeStartupAssets -Times 0 -Exactly
+        Should -Invoke Import-OSDCloudWinPEStartupAssets -Times 0 -Exactly
         Should -Invoke Start-Process -Times 0 -Exactly
         Should -Invoke Stop-Transcript -Times 1 -Exactly
     }

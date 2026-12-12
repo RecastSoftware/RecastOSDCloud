@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Initialize-WinpeStartupDrivers {
+function Initialize-OSDCloudWinPEStartupDrivers {
     <#
     .SYNOPSIS
         Loads drivers from $WinPEDriver$ folders found on any attached drive
@@ -19,18 +19,18 @@ function Initialize-WinpeStartupDrivers {
         to 'WinpeStartup\Drivers'.
 
     .EXAMPLE
-        Initialize-WinpeStartupDrivers
+        Initialize-OSDCloudWinPEStartupDrivers
 
         Scans all drive letters and loads every .inf found under $WinPEDriver$.
 
     .EXAMPLE
-        Initialize-WinpeStartupDrivers -SubfolderPath 'MyDrivers'
+        Initialize-OSDCloudWinPEStartupDrivers -SubfolderPath 'MyDrivers'
 
         Scans all drive letters for a subfolder path MyDrivers instead of
         the default WinpeStartup\Drivers.
 
     .EXAMPLE
-        Initialize-WinpeStartupDrivers -Verbose
+        Initialize-OSDCloudWinPEStartupDrivers -Verbose
 
         Loads drivers with detailed progress showing each drive and .inf file.
 
@@ -49,12 +49,11 @@ function Initialize-WinpeStartupDrivers {
     begin {
         $skipExecution = $false
         if ($env:SystemDrive -ne 'X:') {
-            Write-Warning 'Initialize-WinpeStartupDrivers: Not running in WinPE (SystemDrive is not X:). Exiting.'
+            Write-Warning 'Initialize-OSDCloudWinPEStartupDrivers: Not running in WinPE (SystemDrive is not X:). Exiting.'
             $skipExecution = $true
             return
         }
 
-        Write-Verbose 'Initialize-WinpeStartupDrivers: Starting driver scan'
     }
 
     process {
@@ -63,23 +62,24 @@ function Initialize-WinpeStartupDrivers {
 
         foreach ($letter in $driveLetters) {
             $driverFolder = '{0}:\{1}' -f $letter, $SubfolderPath
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Driver folder: $driverFolder"
 
             if (Test-Path -Path $driverFolder -PathType Container) {
-                Write-Verbose "Found driver folder: $driverFolder"
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Found driver folder: $driverFolder"
 
                 $infFiles = Get-ChildItem -Path $driverFolder -Filter '*.inf' -Recurse -ErrorAction SilentlyContinue |
                     Where-Object { -not $_.PSIsContainer }
 
                 if (-not $infFiles) {
-                    Write-Verbose "No .inf files found in $driverFolder"
+                    Write-Verbose "[$($MyInvocation.MyCommand.Name)] No .inf files found in $driverFolder"
                     continue
                 }
                 Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Drivers:"
                 Write-Host -ForegroundColor DarkGray "  $driverFolder"
 
                 foreach ($inf in $infFiles) {
-                    # Write-Verbose "Loading driver: $($inf.FullName)"
-                    Invoke-DrvLoad -InfPath $inf.FullName
+                    # Write-Verbose "[$($MyInvocation.MyCommand.Name)] Loading driver: $($inf.FullName)"
+                    Invoke-OSDCloudWinPEDriverLoad -InfPath $inf.FullName
                 }
             }
         }
@@ -87,6 +87,6 @@ function Initialize-WinpeStartupDrivers {
 
     end {
         if ($skipExecution) { return }
-        Write-Verbose 'Initialize-WinpeStartupDrivers: Complete'
+        Write-Verbose '[Initialize-OSDCloudWinPEStartupDrivers] Complete'
     }
 }

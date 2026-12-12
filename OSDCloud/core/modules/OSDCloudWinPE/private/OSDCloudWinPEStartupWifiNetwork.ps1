@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Get-WinpeStartupWifiNetwork {
+function Get-OSDCloudWinPEWifiNetwork {
     <#
     .SYNOPSIS
         Lists the wireless networks that are in range.
@@ -12,7 +12,7 @@ function Get-WinpeStartupWifiNetwork {
         from strongest to weakest.
 
     .EXAMPLE
-        PS> Get-WinpeStartupWifiNetwork
+        PS> Get-OSDCloudWinPEWifiNetwork
 
         Lists the wireless networks with their authentication and signal strength.
 
@@ -64,7 +64,7 @@ function Get-WinpeStartupWifiNetwork {
     $networks.Values | Sort-Object -Property @{ Expression = 'Signal'; Descending = $true }, SSID
 }
 
-function Get-WinpeStartupWifiConnection {
+function Get-OSDCloudWinPEWifiConnection {
     <#
     .SYNOPSIS
         Gets wireless connection and IP configuration details
@@ -78,7 +78,7 @@ function Get-WinpeStartupWifiConnection {
         network names reported by the wireless interfaces.
 
     .EXAMPLE
-        PS> Get-WinpeStartupWifiConnection
+        PS> Get-OSDCloudWinPEWifiConnection
 
         Returns a read-only snapshot of the current network configuration.
 
@@ -123,7 +123,7 @@ function Get-WinpeStartupWifiConnection {
     }
 }
 
-function Disconnect-WinpeStartupWifiNetwork {
+function Disconnect-OSDCloudWinPEWifiNetwork {
     <#
     .SYNOPSIS
         Disconnects a wireless adapter without removing its profiles
@@ -133,10 +133,10 @@ function Disconnect-WinpeStartupWifiNetwork {
         netsh fails. Saved profiles remain available for later connections.
 
     .PARAMETER InterfaceName
-        Specifies the wireless interface name from Get-WinpeStartupWifiConnection.
+        Specifies the wireless interface name from Get-OSDCloudWinPEWifiConnection.
 
     .EXAMPLE
-        PS> Disconnect-WinpeStartupWifiNetwork -InterfaceName 'Wi-Fi'
+        PS> Disconnect-OSDCloudWinPEWifiNetwork -InterfaceName 'Wi-Fi'
 
         Disconnects the Wi-Fi adapter while preserving its saved profiles.
 
@@ -165,7 +165,7 @@ function Disconnect-WinpeStartupWifiNetwork {
     }
 }
 
-function Connect-WinpeStartupWifiNetwork {
+function Connect-OSDCloudWinPEWifiNetwork {
     <#
     .SYNOPSIS
         Connects to a wireless network without prompting.
@@ -181,7 +181,7 @@ function Connect-WinpeStartupWifiNetwork {
         Name of the wireless network.
 
     .PARAMETER Authentication
-        Authentication reported by Get-WinpeStartupWifiNetwork, for example
+        Authentication reported by Get-OSDCloudWinPEWifiNetwork, for example
         WPA2-Personal or Open.
 
     .PARAMETER Password
@@ -191,7 +191,7 @@ function Connect-WinpeStartupWifiNetwork {
         Seconds to wait for an internet connection. Default is 30.
 
     .EXAMPLE
-        PS> Connect-WinpeStartupWifiNetwork -SSID 'Contoso' -Authentication 'WPA2-Personal' -Password $securePassword
+        PS> Connect-OSDCloudWinPEWifiNetwork -SSID 'Contoso' -Authentication 'WPA2-Personal' -Password $securePassword
 
         Connects to Contoso and returns whether the internet is reachable.
 
@@ -282,7 +282,7 @@ function Connect-WinpeStartupWifiNetwork {
         $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
         do {
             Start-Sleep -Seconds 2
-            if (Test-WinpeStartupNetworkConnected) {
+            if (Test-OSDCloudWinPEStartupNetworkConnected) {
                 return [pscustomobject]@{ Connected = $true; Message = "Connected to $SSID." }
             }
         } while ([datetime]::UtcNow -lt $deadline)

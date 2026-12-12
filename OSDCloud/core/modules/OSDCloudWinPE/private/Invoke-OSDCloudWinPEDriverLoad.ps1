@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Invoke-DrvLoad {
+function Invoke-OSDCloudWinPEDriverLoad {
     <#
     .SYNOPSIS
         Wrapper around drvload.exe for driver loading in WinPE

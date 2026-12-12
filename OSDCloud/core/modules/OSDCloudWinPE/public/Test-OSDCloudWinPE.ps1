@@ -63,7 +63,7 @@ function Test-OSDCloudWinPE {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
 
     if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne [System.Threading.ApartmentState]::STA) {
         $PSCmdlet.ThrowTerminatingError(
@@ -114,17 +114,17 @@ function Test-OSDCloudWinPE {
         $orderedProfiles[$i].Index = $i + 1
     }
 
-    $wifiAvailable = [bool](Test-WinpeStartupWifiAvailable)
-    $networkConnected = (-not $wifiAvailable) -or [bool](Test-WinpeStartupNetworkConnected)
+    $wifiAvailable = [bool](Test-OSDCloudWinPEStartupWifiAvailable)
+    $networkConnected = (-not $wifiAvailable) -or [bool](Test-OSDCloudWinPEStartupNetworkConnected)
     $selectedProfile = Show-OSDCloudWinPEProfileWindow -Profiles $orderedProfiles -TestMode -WifiAvailable:$wifiAvailable `
         -NetworkConnected:$networkConnected -ErrorAction Stop
     if ($selectedProfile) {
-        Write-Verbose "Test-OSDCloudWinPE: Selected profile '$($selectedProfile.Profile)' at '$($selectedProfile.Path)'. The profile was not run."
+        Write-Verbose "[Test-OSDCloudWinPE] Selected profile '$($selectedProfile.Profile)' at '$($selectedProfile.Path)'. The profile was not run."
         $selectedProfile
     }
     else {
         Write-Warning 'Test-OSDCloudWinPE: Profile selection cancelled.'
     }
 
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
 }

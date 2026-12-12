@@ -51,7 +51,7 @@ function Unprotect-OSDCloudWinPEProfileString {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Decrypting string"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Decrypting string"
     $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Token
     $ownsPassword = -not $PSBoundParameters.ContainsKey('Password')
     try {

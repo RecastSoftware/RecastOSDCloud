@@ -55,5 +55,5 @@ function Set-OSDCloudWinPEKeyboardLayout {
                 $InputLocale))
     }
 
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Set keyboard layout to $InputLocale"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Set keyboard layout to $InputLocale"
 }

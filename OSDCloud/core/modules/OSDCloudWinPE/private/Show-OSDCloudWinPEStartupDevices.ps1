@@ -1,4 +1,4 @@
-function Show-WinpeStartupDevices {
+function Show-OSDCloudWinPEStartupDevices {
     <#
     .SYNOPSIS
         Displays WinPE Plug and Play device inventory.
@@ -9,7 +9,7 @@ function Show-WinpeStartupDevices {
         query command to the clipboard for reuse.
 
     .EXAMPLE
-        Show-WinpeStartupDevices
+        Show-OSDCloudWinPEStartupDevices
 
         Displays Plug and Play hardware information in WinPE.
 
@@ -50,6 +50,6 @@ function Show-WinpeStartupDevices {
         exit 0
     }
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }

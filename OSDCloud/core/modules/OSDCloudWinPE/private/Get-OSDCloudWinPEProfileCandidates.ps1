@@ -23,7 +23,7 @@ function Get-OSDCloudWinPEProfileCandidates {
     param ()
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Discovering OSDCloud WinPE profiles"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Discovering OSDCloud WinPE profiles"
     $seen = [System.Collections.Generic.HashSet[guid]]::new()
     $rootIndex = -1
     foreach ($driveLetter in @('X') + @([char[]](67..90) | Where-Object { $_ -ne 'X' })) {
@@ -66,7 +66,7 @@ function Get-OSDCloudWinPEProfileCandidates {
                     throw 'OSDCloud WinPE discovery requires info.name and info.id.'
                 }
                 if (-not $seen.Add([guid]$profileData.info.id)) {
-                    Write-Verbose "Invoke-OSDCloudWinPE: Ignoring duplicate profile ID '$($profileData.info.id)' at '$file'."
+                    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Ignoring duplicate profile ID '$($profileData.info.id)' at '$file'."
                     continue
                 }
                 $orderKey = ([guid]$profileData.info.id).ToString()

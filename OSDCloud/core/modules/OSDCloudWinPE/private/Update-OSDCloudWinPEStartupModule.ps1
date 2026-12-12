@@ -11,12 +11,12 @@
     Specifies the module name to install or update.
 
 .EXAMPLE
-    Update-WinpeStartupModule -Name OSDCloud
+    Update-OSDCloudWinPEStartupModule -Name OSDCloud
 
     Installs or updates the OSDCloud module and imports it.
 
 .EXAMPLE
-    Update-WinpeStartupModule -Name PSDiskPart
+    Update-OSDCloudWinPEStartupModule -Name PSDiskPart
 
     Installs or updates the PSDiskPart module after the countdown.
 
@@ -27,7 +27,7 @@
     This function is intended for WinpeStartup workflows.
     Installation uses AllUsers scope, Force, and SkipPublisherCheck.
 #>
-function Update-WinpeStartupModule {
+function Update-OSDCloudWinPEStartupModule {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
@@ -45,6 +45,6 @@ function Update-WinpeStartupModule {
     Install-Module $Name -Scope AllUsers -Force -SkipPublisherCheck -ErrorAction Stop
     Import-Module $Name -Force -ErrorAction Stop
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }

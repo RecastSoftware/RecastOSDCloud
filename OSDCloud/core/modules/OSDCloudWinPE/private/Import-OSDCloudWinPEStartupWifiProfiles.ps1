@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Import-WinpeStartupWifiProfiles {
+function Import-OSDCloudWinPEStartupWifiProfiles {
     <#
     .SYNOPSIS
         Adds WLAN profiles that OSDCloud Boot placed in the boot image and connects with them.
@@ -23,7 +23,7 @@ function Import-WinpeStartupWifiProfiles {
 
         Profile XML is read with DTD processing prohibited. Keys and netsh output
         are never written to the console or log. Failures warn and continue.
-        Requires a valid Recast license (Test-WinpeStartupAssetLicense). Without
+        Requires a valid Recast license (Test-OSDCloudWinPEStartupAssetLicense). Without
         one, nothing is imported and no message is shown.
 
     .PARAMETER Path
@@ -36,7 +36,7 @@ function Import-WinpeStartupWifiProfiles {
         Seconds to wait for an internet connection after each connection attempt.
 
     .EXAMPLE
-        PS> Import-WinpeStartupWifiProfiles -Connect
+        PS> Import-OSDCloudWinPEStartupWifiProfiles -Connect
 
         Adds the Wi-Fi profiles in the boot image and connects with the first one that works.
 
@@ -74,7 +74,7 @@ function Import-WinpeStartupWifiProfiles {
     )
 
     $result = [pscustomobject]@{ Found = 0; Imported = @(); Connected = ''; Cancelled = $false }
-    if (-not (Test-WinpeStartupAssetLicense)) {
+    if (-not (Test-OSDCloudWinPEStartupAssetLicense)) {
         return $result
     }
 
@@ -89,7 +89,7 @@ function Import-WinpeStartupWifiProfiles {
                     $orderPath = Join-Path -Path $folder -ChildPath 'order.json'
                     if (Test-Path -LiteralPath $orderPath -PathType Leaf) {
                         try { $order = @((Get-Content -LiteralPath $orderPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).profiles | Where-Object { $_ }) }
-                        catch { Write-Warning "Import-WinpeStartupWifiProfiles: '$orderPath' is not valid. Profiles are added in name order." }
+                        catch { Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: '$orderPath' is not valid. Profiles are added in name order." }
                     }
                     foreach ($name in $order) {
                         $files | Where-Object { $_.Name -eq [string]$name }
@@ -99,7 +99,7 @@ function Import-WinpeStartupWifiProfiles {
             }
         }
         catch {
-            Write-Warning "Import-WinpeStartupWifiProfiles: Failed to discover Wi-Fi profiles in '$Path'."
+            Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: Failed to discover Wi-Fi profiles in '$Path'."
         }
     )
     $result.Found = $profileFiles.Count
@@ -110,15 +110,15 @@ function Import-WinpeStartupWifiProfiles {
     try {
         $service = Get-Service -Name 'WlanSvc' -ErrorAction Stop
         if ($service.Status -ne [System.ServiceProcess.ServiceControllerStatus]::Running) {
-            Write-WinpeStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Starting service (up to 30s)'
+            Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Starting service (up to 30s)'
             Start-Service -Name 'WlanSvc' -ErrorAction Stop
             $service.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, [TimeSpan]::FromSeconds(30))
-            Write-WinpeStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wireless service ready'
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wireless service ready'
         }
     }
     catch {
-        Write-Warning "Import-WinpeStartupWifiProfiles: The WLAN AutoConfig service (WlanSvc) did not start. Wi-Fi profiles were not added: $($_.Exception.Message)"
-        Write-WinpeStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wireless service unavailable; continuing'
+        Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: The WLAN AutoConfig service (WlanSvc) did not start. Wi-Fi profiles were not added: $($_.Exception.Message)"
+        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wireless service unavailable; continuing'
         return $result
     }
 
@@ -147,65 +147,65 @@ function Import-WinpeStartupWifiProfiles {
         }
         catch {
             $allSucceeded = $false
-            Write-Warning "Import-WinpeStartupWifiProfiles: '$($file.FullName)' is not a valid WLAN profile."
+            Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: '$($file.FullName)' is not a valid WLAN profile."
             continue
         }
 
         $null = netsh wlan add profile filename="$($file.FullName)" user=all 2>&1
         if ($LASTEXITCODE -ne 0) {
             $allSucceeded = $false
-            Write-Warning "Import-WinpeStartupWifiProfiles: netsh could not add Wi-Fi profile '$profileName' (exit code $LASTEXITCODE)."
+            Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: netsh could not add Wi-Fi profile '$profileName' (exit code $LASTEXITCODE)."
             continue
         }
         $imported.Add([pscustomobject]@{ Name = $profileName; ConnectionMode = $connectionMode })
     }
     $result.Imported = @($imported | ForEach-Object { $_.Name })
     $status = if ($allSucceeded) { 'PASS' } else { 'WARN' }
-    Write-WinpeStartupStatus -Status $status -Stage 'Wi-Fi Profiles' `
+    Write-OSDCloudWinPEStartupStatus -Status $status -Stage 'Wi-Fi Profiles' `
         -Message ("Added {0}/{1} saved profiles" -f $imported.Count, $profileFiles.Count)
 
     if (-not $Connect) {
         return $result
     }
     foreach ($wifiProfile in @($imported | Where-Object { $_.ConnectionMode -ne 'manual' })) {
-        Write-WinpeStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message "Connecting; internet wait up to ${TimeoutSeconds}s (Esc cancels)"
+        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message "Connecting; internet wait up to ${TimeoutSeconds}s (Esc cancels)"
         $profileTimer = [System.Diagnostics.Stopwatch]::StartNew()
         $null = netsh wlan connect name="$($wifiProfile.Name)" 2>&1
         if ($LASTEXITCODE -ne 0) {
-            Write-Warning "Import-WinpeStartupWifiProfiles: netsh could not connect with Wi-Fi profile '$($wifiProfile.Name)' (exit code $LASTEXITCODE)."
+            Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: netsh could not connect with Wi-Fi profile '$($wifiProfile.Name)' (exit code $LASTEXITCODE)."
             continue
         }
         do {
-            if (Test-WinpeStartupEscapeKey) {
+            if (Test-OSDCloudWinPEStartupEscapeKey) {
                 $result.Cancelled = $true
-                Write-WinpeStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
                 return $result
             }
             $remainingTime = $TimeoutSeconds - $profileTimer.Elapsed.TotalSeconds
             if ($remainingTime -le 0) { break }
             $remainingSeconds = [int][Math]::Ceiling($remainingTime)
             $probeTimeout = [Math]::Min(3, $remainingSeconds)
-            if (Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt' -TimeoutSec $probeTimeout) {
+            if (Test-OSDCloudWinPEInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt' -TimeoutSec $probeTimeout) {
                 $result.Connected = $wifiProfile.Name
-                Write-WinpeStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Saved profile reached the internet'
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Saved profile reached the internet'
                 return $result
             }
             for ($tick = 0; $tick -lt 8 -and $profileTimer.Elapsed.TotalSeconds -lt $TimeoutSeconds; $tick++) {
                 $remainingMilliseconds = [Math]::Max(1, [Math]::Ceiling(($TimeoutSeconds - $profileTimer.Elapsed.TotalSeconds) * 1000))
                 Start-Sleep -Milliseconds ([Math]::Min(250, $remainingMilliseconds))
-                if (Test-WinpeStartupEscapeKey) {
+                if (Test-OSDCloudWinPEStartupEscapeKey) {
                     $result.Cancelled = $true
-                    Write-WinpeStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
                     return $result
                 }
             }
         } while ($profileTimer.Elapsed.TotalSeconds -lt $TimeoutSeconds)
-        Write-Warning "Import-WinpeStartupWifiProfiles: No internet connection with Wi-Fi profile '$($wifiProfile.Name)' after $TimeoutSeconds seconds."
+        Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: No internet connection with Wi-Fi profile '$($wifiProfile.Name)' after $TimeoutSeconds seconds."
     }
     $result
 }
 
-function Test-WinpeStartupEscapeKey {
+function Test-OSDCloudWinPEStartupEscapeKey {
     <#
     .SYNOPSIS
         Returns $true when Esc was pressed in the console.
@@ -228,7 +228,7 @@ function Test-WinpeStartupEscapeKey {
         }
     }
     catch {
-        Write-Verbose 'Test-WinpeStartupEscapeKey: Console input is not available.'
+        Write-Verbose '[Test-OSDCloudWinPEStartupEscapeKey] Console input is not available.'
     }
     $escapePressed
 }

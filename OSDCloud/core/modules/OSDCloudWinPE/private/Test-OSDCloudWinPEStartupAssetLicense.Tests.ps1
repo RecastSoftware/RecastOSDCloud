@@ -1,10 +1,10 @@
 BeforeAll {
-    . "$PSScriptRoot\Get-OSDCoreLicense.ps1"
-    . "$PSScriptRoot\Test-OSDCoreLicense.ps1"
-    . "$PSScriptRoot\Test-WinpeStartupAssetLicense.ps1"
+    . "$PSScriptRoot\Get-OSDCloudWinPECoreLicense.ps1"
+    . "$PSScriptRoot\Test-OSDCloudWinPECoreLicense.ps1"
+    . "$PSScriptRoot\Test-OSDCloudWinPEStartupAssetLicense.ps1"
 }
 
-Describe 'Test-WinpeStartupAssetLicense' {
+Describe 'Test-OSDCloudWinPEStartupAssetLicense' {
     It 'uses validity rather than registration for <Label>' -TestCases @(
         @{ Label = 'valid unregistered license'; License = [pscustomobject]@{ IsValid = $true }; Registered = $false; Expected = $true }
         @{ Label = 'invalid registered license'; License = [pscustomobject]@{ IsValid = $false }; Registered = $true; Expected = $false }
@@ -16,18 +16,18 @@ Describe 'Test-WinpeStartupAssetLicense' {
         $savedLicense = Get-Variable -Name OSDCoreLicense -Scope Global -ErrorAction SilentlyContinue
         try {
             $global:OSDCoreLicense = [pscustomobject]@{ IsRegistered = $Registered }
-            Mock Get-OSDCoreLicense { $License }
+            Mock Get-OSDCloudWinPECoreLicense { $License }
             $warnings = @()
             $lookupErrors = @()
 
-            $result = @(Test-WinpeStartupAssetLicense -WarningVariable warnings -ErrorVariable lookupErrors)
+            $result = @(Test-OSDCloudWinPEStartupAssetLicense -WarningVariable warnings -ErrorVariable lookupErrors)
 
             $result.Count | Should -Be 1
             $result[0] | Should -BeOfType ([bool])
             $result[0] | Should -Be $Expected
             $warnings.Count | Should -Be 0
             $lookupErrors.Count | Should -Be 0
-            Should -Invoke Get-OSDCoreLicense -Times 1 -Exactly -ParameterFilter {
+            Should -Invoke Get-OSDCloudWinPECoreLicense -Times 1 -Exactly -ParameterFilter {
                 $ErrorAction -eq 'Stop' -and $WarningAction -eq 'SilentlyContinue' -and -not $Verbose
             }
         }
@@ -47,14 +47,14 @@ Describe 'Test-WinpeStartupAssetLicense' {
         @{ Failure = 'warning then missing' }
     ) {
         param ($Failure)
-        Mock Get-OSDCoreLicense {
+        Mock Get-OSDCloudWinPECoreLicense {
             switch ($Failure) {
                 'terminating' { throw 'synthetic-private-license-data' }
                 'nonterminating' { Write-Error 'synthetic-private-license-data' }
                 'warning then missing' { Write-Warning 'synthetic-private-license-data' }
             }
         }
-        $output = @(Test-WinpeStartupAssetLicense -ErrorAction Stop `
+        $output = @(Test-OSDCloudWinPEStartupAssetLicense -ErrorAction Stop `
             -WarningAction Continue -Verbose 2>&1 3>&1 4>&1)
 
         @($output | Where-Object { $_ -is [bool] }).Count | Should -Be 1

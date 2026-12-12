@@ -1,14 +1,18 @@
 #requires -Version 5.1
 
-function Initialize-WinpeStartupEnvironment {
+function Initialize-OSDCloudWinPEStartupEnvironment {
     <#
     .SYNOPSIS
         Initializes the WinPE shell environment for OS deployment
 
     .DESCRIPTION
-        Creates required shell profile folders, sets process-level environment
-        variables, and writes registry keys needed by Windows PE before any
-        PowerShell modules or deployment scripts run.
+        Creates missing shell profile folders, initializes or corrects
+        process-level environment variables, and initializes or corrects
+        registry values needed by Windows PE before PowerShell modules or
+        deployment scripts run.
+
+        Built-in shell setup emits verbose messages only when it creates a
+        missing folder or value, or corrects an existing value.
 
         This function is the PowerShell equivalent of the environment-setup
         section in startnet.cmd / ReStartnet.cmd and should be called early
@@ -39,6 +43,8 @@ function Initialize-WinpeStartupEnvironment {
         Missing Core content is allowed. Imported values are not persisted.
         Environment import output is summarized by one pass or fail message when
         files are discovered or discovery fails.
+        With -Verbose, Core discovery and each asset-file search report their full
+        paths.
 
         After built-in registry setup, Core registry files are imported, followed
         by root certificates using certutil.exe -addstore root. Each file type is
@@ -51,20 +57,20 @@ function Initialize-WinpeStartupEnvironment {
         pass or fail message for each file type.
 
         Core asset discovery and imports require a valid Recast license
-        (Get-OSDCoreLicense IsValid). Missing or invalid licenses skip assets
+        (Get-OSDCloudWinPECoreLicense IsValid). Missing or invalid licenses skip assets
         without errors, warnings, or asset summaries. Built-in shell setup
         remains available regardless of license state.
 
     .EXAMPLE
-        PS> Initialize-WinpeStartupEnvironment
+        PS> Initialize-OSDCloudWinPEStartupEnvironment
 
         Imports Core environment files, creates shell folders, sets environment
         variables, and writes registry keys for the current WinPE session.
 
     .EXAMPLE
-        PS> Initialize-WinpeStartupEnvironment -Verbose
+        PS> Initialize-OSDCloudWinPEStartupEnvironment -Verbose
 
-        Runs the full environment initialization with detailed progress output.
+        Reports built-in folders and values created or corrected, if any.
 
     .INPUTS
         None. This function does not accept pipeline input.
@@ -95,12 +101,10 @@ function Initialize-WinpeStartupEnvironment {
     begin {
         $skipExecution = $false
         if ($env:SystemDrive -ne 'X:') {
-            Write-Warning 'Initialize-WinpeStartupEnvironment: Not running in WinPE (SystemDrive is not X:). Exiting.'
+            Write-Warning 'Initialize-OSDCloudWinPEStartupEnvironment: Not running in WinPE (SystemDrive is not X:). Exiting.'
             $skipExecution = $true
             return
         }
-
-        Write-Verbose 'Initialize-WinpeStartupEnvironment: Starting WinPE environment initialization'
 
         $systemDrive = $env:SystemDrive
         $profileRoot = Join-Path -Path $systemDrive -ChildPath 'windows\system32\config\systemprofile'
@@ -111,8 +115,9 @@ function Initialize-WinpeStartupEnvironment {
         $corePath = Join-Path -Path $systemDrive -ChildPath 'WinpeStartup\core'
         $coreFolders = @()
         $coreDiscoverySucceeded = $true
-        $canImportAssets = Test-WinpeStartupAssetLicense
+        $canImportAssets = Test-OSDCloudWinPEStartupAssetLicense
         if ($canImportAssets) {
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] $corePath"
             try {
                 if (Test-Path -LiteralPath $corePath -PathType Container -ErrorAction Stop) {
                     $coreFolders = @(Get-ChildItem -LiteralPath $corePath -Directory -Force -ErrorAction Stop)
@@ -120,11 +125,11 @@ function Initialize-WinpeStartupEnvironment {
             }
             catch {
                 $coreDiscoverySucceeded = $false
-                Write-Warning "Initialize-WinpeStartupEnvironment: Failed to discover Core folders in '$corePath'."
+                Write-Warning "Initialize-OSDCloudWinPEStartupEnvironment: Failed to discover Core folders in '$corePath'."
             }
 
             $assetPaths = @($coreFolders | ForEach-Object { $_.FullName })
-            Import-WinpeStartupAssets -Path $assetPaths -AssetType Environment -DiscoverySucceeded $coreDiscoverySucceeded -SystemDrive $systemDrive
+            Import-OSDCloudWinPEStartupAssets -Path $assetPaths -AssetType Environment -DiscoverySucceeded $coreDiscoverySucceeded -SystemDrive $systemDrive
         }
 
         # ── Shell Folders ───────────────────────────────────────────────
@@ -138,43 +143,69 @@ function Initialize-WinpeStartupEnvironment {
         )
 
         foreach ($folder in $shellFolders) {
-            New-Item -Path $folder -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
-            # Write-Verbose "Created folder: $folder"
+            if (-not (Test-Path -LiteralPath $folder -PathType Container -ErrorAction Stop)) {
+                New-Item -Path $folder -ItemType Directory -Force -ErrorAction Stop | Out-Null
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Created shell folder because it was missing: $folder"
+            }
         }
 
         # ── Environment Variables (process scope) ───────────────────────
-        $env:APPDATA      = Join-Path -Path $profileRoot -ChildPath 'AppData\Roaming'
-        $env:HOMEDRIVE    = $systemDrive
-        $env:HOMEPATH     = '\windows\system32\config\systemprofile'
-        $env:LOCALAPPDATA = Join-Path -Path $profileRoot -ChildPath 'AppData\Local'
-        $env:USERPROFILE  = $profileRoot
-
-        Write-Verbose "Set APPDATA      = $env:APPDATA"
-        Write-Verbose "Set HOMEDRIVE    = $env:HOMEDRIVE"
-        Write-Verbose "Set HOMEPATH     = $env:HOMEPATH"
-        Write-Verbose "Set LOCALAPPDATA = $env:LOCALAPPDATA"
-        Write-Verbose "Set USERPROFILE  = $env:USERPROFILE"
+        $startupEnvironment = [ordered]@{
+            APPDATA      = Join-Path -Path $profileRoot -ChildPath 'AppData\Roaming'
+            HOMEDRIVE    = $systemDrive
+            HOMEPATH     = '\windows\system32\config\systemprofile'
+            LOCALAPPDATA = Join-Path -Path $profileRoot -ChildPath 'AppData\Local'
+            USERPROFILE  = $profileRoot
+        }
+        foreach ($name in $startupEnvironment.Keys) {
+            $expectedValue = [string]$startupEnvironment[$name]
+            $existingValue = [Environment]::GetEnvironmentVariable($name, [EnvironmentVariableTarget]::Process)
+            if ([string]::IsNullOrWhiteSpace($existingValue)) {
+                [Environment]::SetEnvironmentVariable($name, $expectedValue, [EnvironmentVariableTarget]::Process)
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Created process environment variable '$name' because it was missing: $expectedValue"
+            }
+            elseif ([string]::Equals($existingValue, $expectedValue, [StringComparison]::OrdinalIgnoreCase)) {
+                continue
+            }
+            else {
+                [Environment]::SetEnvironmentVariable($name, $expectedValue, [EnvironmentVariableTarget]::Process)
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Corrected process environment variable '$name' from '$existingValue' to '$expectedValue'"
+            }
+        }
 
         # ── Registry: USERDATA environment variable ─────────────────────
         $userDataPath  = Join-Path -Path $systemDrive -ChildPath 'Windows\System32\Config\SystemProfile'
         $envRegKeyPath = 'HKLM:\SYSTEM\ControlSet001\Control\Session Manager\Environment'
-
-        Set-ItemProperty -Path $envRegKeyPath -Name 'USERDATA' -Value $userDataPath -Type String -Force
-        Write-Verbose "Set registry USERDATA = $userDataPath"
+        $envRegistryKey = Get-Item -Path $envRegKeyPath -ErrorAction Stop
+        $existingUserData = [string]$envRegistryKey.GetValue('USERDATA', '')
+        if ([string]::IsNullOrWhiteSpace($existingUserData)) {
+            Set-ItemProperty -Path $envRegKeyPath -Name 'USERDATA' -Value $userDataPath -Type String -Force -ErrorAction Stop
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Set registry USERDATA because it was missing: $userDataPath"
+        }
+        elseif (-not [string]::Equals($existingUserData, $userDataPath, [StringComparison]::OrdinalIgnoreCase)) {
+            Set-ItemProperty -Path $envRegKeyPath -Name 'USERDATA' -Value $userDataPath -Type String -Force -ErrorAction Stop
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Corrected registry USERDATA from '$existingUserData' to '$userDataPath'"
+        }
 
         # ── Registry: PowerShell execution policy ───────────────────────
         $psRegKeyPath = 'HKLM:\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell'
-
-        Set-ItemProperty -Path $psRegKeyPath -Name 'ExecutionPolicy' -Value 'Bypass' -Type String -Force
-        Write-Verbose 'Set registry ExecutionPolicy = Bypass'
+        $psRegistryKey = Get-Item -Path $psRegKeyPath -ErrorAction Stop
+        $existingExecutionPolicy = [string]$psRegistryKey.GetValue('ExecutionPolicy', '')
+        if ([string]::IsNullOrWhiteSpace($existingExecutionPolicy)) {
+            Set-ItemProperty -Path $psRegKeyPath -Name 'ExecutionPolicy' -Value 'Bypass' -Type String -Force -ErrorAction Stop
+            Write-Verbose '[Initialize-OSDCloudWinPEStartupEnvironment] Set registry ExecutionPolicy because it was missing: Bypass'
+        }
+        elseif (-not [string]::Equals($existingExecutionPolicy, 'Bypass', [StringComparison]::OrdinalIgnoreCase)) {
+            Set-ItemProperty -Path $psRegKeyPath -Name 'ExecutionPolicy' -Value 'Bypass' -Type String -Force -ErrorAction Stop
+            Write-Verbose "[Initialize-OSDCloudWinPEStartupEnvironment] Corrected registry ExecutionPolicy from '$existingExecutionPolicy' to 'Bypass'"
+        }
 
         if ($canImportAssets) {
-            Import-WinpeStartupAssets -Path $assetPaths -AssetType Registry, Certificate -DiscoverySucceeded $coreDiscoverySucceeded -SystemDrive $systemDrive
+            Import-OSDCloudWinPEStartupAssets -Path $assetPaths -AssetType Registry, Certificate -DiscoverySucceeded $coreDiscoverySucceeded -SystemDrive $systemDrive
         }
     }
 
     end {
         if ($skipExecution) { return }
-        Write-Verbose 'Initialize-WinpeStartupEnvironment: Complete'
     }
 }

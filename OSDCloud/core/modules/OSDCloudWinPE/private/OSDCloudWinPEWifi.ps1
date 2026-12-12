@@ -1,11 +1,11 @@
-function Connect-OSDCloudWifi {
+function Connect-OSDCloudWinPEWifi {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
         [string] $SSID
     )
 
-    $network = Get-OSDCloudWifi | Where-Object { $_.SSID -eq $SSID }
+    $network = Get-OSDCloudWinPEWifi | Where-Object { $_.SSID -eq $SSID }
 
     $password = ""
 
@@ -41,7 +41,7 @@ function Connect-OSDCloudWifi {
     }
     if ($password) { $param.Passwd = $password }
     if ($authmode) { $param.WPA = $true }
-    Set-OSDCloudWifi @param
+    Set-OSDCloudWinPEWifi @param
 
     # connect to network
     $result = Netsh WLAN connect name="$SSID"
@@ -49,7 +49,7 @@ function Connect-OSDCloudWifi {
         throw "Connection to Wi-Fi wasn't successful. Error was $result"
     }
 }
-function Connect-OSDCloudWifiByXMLProfile {
+function Connect-OSDCloudWinPEWifiByXMLProfile {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
@@ -85,7 +85,7 @@ function Connect-OSDCloudWifiByXMLProfile {
         throw "Connection to Wi-Fi wasn't successful. Error was $result"
     }
 }
-function Get-OSDCloudWifi {
+function Get-OSDCloudWinPEWifi {
     [CmdletBinding()]
     param (
         [Parameter(ValueFromPipeline = $true)]
@@ -110,7 +110,7 @@ function Get-OSDCloudWifi {
         $wLANs
     }
 }
-function Set-OSDCloudWifi() {
+function Set-OSDCloudWinPEWifi() {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true, HelpMessage = "Please add Wireless network name")]

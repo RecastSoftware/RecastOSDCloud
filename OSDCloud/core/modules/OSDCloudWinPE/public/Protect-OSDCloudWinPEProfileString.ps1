@@ -52,7 +52,7 @@ function Protect-OSDCloudWinPEProfileString {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Encrypting string"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Encrypting string"
     $ownsPassword = -not $PSBoundParameters.ContainsKey('Password')
     $confirmation = $null
     try {

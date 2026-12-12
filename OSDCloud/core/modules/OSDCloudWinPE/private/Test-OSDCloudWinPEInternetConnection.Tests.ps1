@@ -1,13 +1,13 @@
 BeforeAll {
-    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
-    . "$PSScriptRoot\Test-OSDCloudInternetConnection.ps1"
+    . "$PSScriptRoot\Write-OSDCloudWinPEStartupStatus.ps1"
+    . "$PSScriptRoot\Test-OSDCloudWinPEInternetConnection.ps1"
 }
 
-Describe 'Test-OSDCloudInternetConnection' {
+Describe 'Test-OSDCloudWinPEInternetConnection' {
     It 'passes its bounded timeout to the HTTP request' {
         Mock Invoke-WebRequest { }
 
-        Test-OSDCloudInternetConnection -Uri 'http://example.invalid/' -TimeoutSec 2 |
+        Test-OSDCloudWinPEInternetConnection -Uri 'http://example.invalid/' -TimeoutSec 2 |
             Should -BeTrue
 
         Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
@@ -18,7 +18,7 @@ Describe 'Test-OSDCloudInternetConnection' {
     It 'returns false when the bounded HTTP request fails' {
         Mock Invoke-WebRequest { throw 'Synthetic timeout' }
 
-        Test-OSDCloudInternetConnection -Uri 'http://example.invalid/' -TimeoutSec 1 |
+        Test-OSDCloudWinPEInternetConnection -Uri 'http://example.invalid/' -TimeoutSec 1 |
             Should -BeFalse
     }
 }

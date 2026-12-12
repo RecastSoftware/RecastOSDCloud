@@ -7,7 +7,7 @@
     This function is typically used during WinpeStartup troubleshooting.
 
 .EXAMPLE
-    Show-WinpeStartupIpconfig
+    Show-OSDCloudWinPEStartupIpconfig
 
     Displays full adapter and IP configuration details.
 
@@ -21,7 +21,7 @@
 .LINK
     ipconfig
 #>
-function Show-WinpeStartupIpconfig {
+function Show-OSDCloudWinPEStartupIpconfig {
     [CmdletBinding()]
     param ()
     #=================================================
@@ -31,6 +31,6 @@ function Show-WinpeStartupIpconfig {
     Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] ipconfig /all"
     ipconfig /all
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }

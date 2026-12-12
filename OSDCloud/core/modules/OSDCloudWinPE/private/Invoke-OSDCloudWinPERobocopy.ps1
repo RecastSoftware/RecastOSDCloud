@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Invoke-Robocopy {
+function Invoke-OSDCloudWinPERobocopy {
     <#
     .SYNOPSIS
         Wrapper around robocopy.exe for content copying in WinPE

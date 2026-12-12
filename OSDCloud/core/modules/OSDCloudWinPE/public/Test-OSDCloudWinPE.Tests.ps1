@@ -2,8 +2,8 @@ BeforeAll {
     . "$PSScriptRoot\Test-OSDCloudWinPE.ps1"
     function Get-OSDCloudWinPEProfileCandidates { }
     function Show-OSDCloudWinPEProfileWindow { param ($Profiles, [switch]$TestMode, [switch]$WifiAvailable, [switch]$NetworkConnected) }
-    function Test-WinpeStartupWifiAvailable { $false }
-    function Test-WinpeStartupNetworkConnected { $true }
+    function Test-OSDCloudWinPEStartupWifiAvailable { $false }
+    function Test-OSDCloudWinPEStartupNetworkConnected { $true }
 }
 
 Describe 'Test-OSDCloudWinPE' {

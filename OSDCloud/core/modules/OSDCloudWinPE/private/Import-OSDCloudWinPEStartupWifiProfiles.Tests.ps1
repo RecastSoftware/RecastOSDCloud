@@ -1,8 +1,8 @@
 BeforeAll {
-    . "$PSScriptRoot\Test-WinpeStartupAssetLicense.ps1"
-    . "$PSScriptRoot\Test-OSDCloudInternetConnection.ps1"
-    . "$PSScriptRoot\Write-WinpeStartupStatus.ps1"
-    . "$PSScriptRoot\Import-WinpeStartupWifiProfiles.ps1"
+    . "$PSScriptRoot\Test-OSDCloudWinPEStartupAssetLicense.ps1"
+    . "$PSScriptRoot\Test-OSDCloudWinPEInternetConnection.ps1"
+    . "$PSScriptRoot\Write-OSDCloudWinPEStartupStatus.ps1"
+    . "$PSScriptRoot\Import-OSDCloudWinPEStartupWifiProfiles.ps1"
 
     $script:writeProfile = {
         param ([string]$Folder, [string]$Name, [string]$Mode = 'auto')
@@ -12,7 +12,7 @@ BeforeAll {
     }
 }
 
-Describe 'Import-WinpeStartupWifiProfiles' {
+Describe 'Import-OSDCloudWinPEStartupWifiProfiles' {
     BeforeEach {
         $script:core = Join-Path $TestDrive ([guid]::NewGuid().ToString())
         $script:folder = Join-Path $script:core 'osdcloudboot\wifi-profiles'
@@ -23,12 +23,12 @@ Describe 'Import-WinpeStartupWifiProfiles' {
         $script:netsh = [System.Collections.Generic.List[string]]::new()
         $script:internetChecks = 0
         $script:probeTimeouts = [System.Collections.Generic.List[int]]::new()
-        Mock Test-WinpeStartupAssetLicense { $true }
+        Mock Test-OSDCloudWinPEStartupAssetLicense { $true }
         Mock Get-Service { [pscustomobject]@{ Status = [System.ServiceProcess.ServiceControllerStatus]::Running } }
         Mock Start-Sleep { }
         Mock Write-Host { }
-        Mock Write-WinpeStartupStatus { }
-        Mock Test-WinpeStartupEscapeKey { $false }
+        Mock Write-OSDCloudWinPEStartupStatus { }
+        Mock Test-OSDCloudWinPEStartupEscapeKey { $false }
         Mock netsh {
             $script:netsh.Add(($args -join ' '))
             $global:LASTEXITCODE = 0
@@ -36,7 +36,7 @@ Describe 'Import-WinpeStartupWifiProfiles' {
     }
 
     It 'adds the profiles for all users in order.json order, then unlisted profiles by name' {
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core
 
         $result.Found | Should -Be 3
         $result.Imported | Should -Be @('Lab', 'Guest', 'Office')
@@ -49,12 +49,12 @@ Describe 'Import-WinpeStartupWifiProfiles' {
 
     It 'connects with the first automatic profile that reaches the internet and skips manual profiles' {
         Mock Start-Sleep { [System.Threading.Thread]::Sleep($Milliseconds) }
-        Mock Test-OSDCloudInternetConnection {
+        Mock Test-OSDCloudWinPEInternetConnection {
             $null = $script:internetChecks += 1
             $script:probeTimeouts.Add($TimeoutSec)
             $script:internetChecks -eq 2
         }
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 1 -WarningVariable warnings 3>$null
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 1 -WarningVariable warnings 3>$null
 
         $result.Connected | Should -BeExactly 'Office'
         $script:internetChecks | Should -Be 2
@@ -64,14 +64,14 @@ Describe 'Import-WinpeStartupWifiProfiles' {
     }
 
     It 'stops waiting and tries no further profiles when Esc is pressed' {
-        Mock Test-OSDCloudInternetConnection { $false }
-        Mock Test-WinpeStartupEscapeKey { $true }
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 30 3>$null
+        Mock Test-OSDCloudWinPEInternetConnection { $false }
+        Mock Test-OSDCloudWinPEStartupEscapeKey { $true }
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core -Connect -TimeoutSeconds 30 3>$null
 
         $result.Cancelled | Should -BeTrue
         $result.Connected | Should -BeExactly ''
         @($script:netsh | Where-Object { $_ -like 'wlan connect*' }) | Should -Be @('wlan connect name=Lab')
-        Should -Invoke Test-OSDCloudInternetConnection -Times 0 -Exactly
+        Should -Invoke Test-OSDCloudWinPEInternetConnection -Times 0 -Exactly
     }
 
     It 'warns and continues when netsh cannot add a profile' {
@@ -79,26 +79,26 @@ Describe 'Import-WinpeStartupWifiProfiles' {
             $script:netsh.Add(($args -join ' '))
             $global:LASTEXITCODE = if (($args -join ' ') -like '*Lab.xml*') { 1 } else { 0 }
         }
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core -WarningVariable warnings 3>$null
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core -WarningVariable warnings 3>$null
 
         $result.Imported | Should -Be @('Guest', 'Office')
         $warnings.Message | Should -BeLike "*could not add Wi-Fi profile 'Lab'*"
-        Should -Invoke Write-WinpeStartupStatus -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
             $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi Profiles' -and $Message -like 'Added 2/3*'
         }
     }
 
     It 'rejects a profile with a DTD without calling netsh for it' {
         Set-Content -LiteralPath (Join-Path $script:folder 'Lab.xml') -Value '<!DOCTYPE x [<!ENTITY e "x">]><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>&e;</name></WLANProfile>'
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core 3>$null
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core 3>$null
 
         $result.Imported | Should -Be @('Guest', 'Office')
         @($script:netsh | Where-Object { $_ -like '*Lab.xml*' }).Count | Should -Be 0
     }
 
     It 'does nothing without a valid license' {
-        Mock Test-WinpeStartupAssetLicense { $false }
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core -Connect
+        Mock Test-OSDCloudWinPEStartupAssetLicense { $false }
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core -Connect
 
         $result.Imported.Count | Should -Be 0
         Should -Invoke netsh -Times 0 -Exactly
@@ -107,7 +107,7 @@ Describe 'Import-WinpeStartupWifiProfiles' {
 
     It 'does not add profiles when WlanSvc cannot start' {
         Mock Get-Service { throw 'service missing' }
-        $result = Import-WinpeStartupWifiProfiles -Path $script:core -WarningVariable warnings 3>$null
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core -WarningVariable warnings 3>$null
 
         $result.Imported.Count | Should -Be 0
         $warnings.Message | Should -BeLike '*WlanSvc*'

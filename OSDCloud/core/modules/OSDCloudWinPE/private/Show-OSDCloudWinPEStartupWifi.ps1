@@ -9,7 +9,7 @@
     local IP assignment and renews DHCP leases when needed.
 
 .EXAMPLE
-    Show-WinpeStartupWifi
+    Show-OSDCloudWinPEStartupWifi
 
     Attempts to establish Wi-Fi connectivity and validates network initialization.
 
@@ -20,15 +20,15 @@
     This function is intended for WinpeStartup workflows.
     If required wireless components are missing, Wi-Fi start is skipped.
 #>
-function Show-WinpeStartupWifi {
+function Show-OSDCloudWinPEStartupWifi {
     [CmdletBinding()]
     param ()
     #=================================================
     $Error.Clear()
     $host.ui.RawUI.WindowTitle = "[$(Get-Date -format s)] OSDCloud - WinpeStartup Wi-Fi"
     #=================================================
-    # Test-OSDCloudInternetConnection
-    if (Test-OSDCloudInternetConnection -Uri 'google.com') {
+    # Test-OSDCloudWinPEInternetConnection
+    if (Test-OSDCloudWinPEInternetConnection -Uri 'google.com') {
         # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
@@ -66,12 +66,12 @@ function Show-WinpeStartupWifi {
         }
     }
     #=================================================
-    # Invoke-OSDCloudWifi
+    # Invoke-OSDCloudWinPEWifi
     if ($StartOSDCloudWifi) {
         if ($WirelessConnect) {
             #TODO - Enable functionality for WirelessConnect.exe
             Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting WirelessConnect.exe"
-            $childCommand = New-OSDCloudWinPEChildCommand -Command 'Invoke-OSDCloudWifi -WirelessConnect' -Private
+            $childCommand = New-OSDCloudWinPEChildCommand -Command 'Invoke-OSDCloudWinPEWifi -WirelessConnect' -Private
             $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
             Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-EncodedCommand', $encodedCommand) -Wait
         }
@@ -82,14 +82,14 @@ function Show-WinpeStartupWifi {
                 Get-ChildItem "$($_.Root)OSDCloud\Config\Scripts" -Include "WiFiProfile.xml" -File -Recurse -Force -ErrorAction Ignore
             }
             $escapedProfile = ([string]$Global:WifiProfile).Replace("'", "''")
-            $childCommand = New-OSDCloudWinPEChildCommand -Command "Invoke-OSDCloudWifi -WifiProfile '$escapedProfile'" -Private
+            $childCommand = New-OSDCloudWinPEChildCommand -Command "Invoke-OSDCloudWinPEWifi -WifiProfile '$escapedProfile'" -Private
             $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
             Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-EncodedCommand', $encodedCommand) -Wait
         }
         else {
-            Write-Verbose "[$(Get-Date -format s)] Starting Wi-Fi"
-            # Start-Process PowerShell Invoke-OSDCloudWifi -Wait
-            Invoke-OSDCloudWifi
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Starting Wi-Fi"
+            # Start-Process PowerShell Invoke-OSDCloudWinPEWifi -Wait
+            Invoke-OSDCloudWinPEWifi
             Start-Sleep -Seconds 2
         }
     }
@@ -120,6 +120,6 @@ function Show-WinpeStartupWifi {
     }
     Start-Sleep -Seconds 2
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }

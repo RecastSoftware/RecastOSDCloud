@@ -40,7 +40,7 @@ function Unlock-OSDCloudWinPEEnvironment {
     )
 
     $Error.Clear()
-    Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Unlocking profile environment"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Unlocking profile environment"
     foreach ($name in $Environment.Keys) {
         $null = ConvertTo-OSDCloudWinPEProfileStringEnvelope -Token $Environment[$name]
     }

@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Write-WinpeStartupStatus {
+function Write-OSDCloudWinPEStartupStatus {
     [CmdletBinding()]
     [OutputType([void])]
     param (

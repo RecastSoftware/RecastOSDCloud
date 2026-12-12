@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Invoke-WpeInit {
+function Invoke-OSDCloudWinPEWpeInit {
     <#
     .SYNOPSIS
         Wrapper around wpeinit.exe for WinPE initialization
@@ -15,6 +15,6 @@ function Invoke-WpeInit {
 
     $null = & wpeinit.exe 2>&1
     if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
-        Write-Warning "Invoke-WpeInit: wpeinit.exe returned exit code $LASTEXITCODE."
+        Write-Warning "Invoke-OSDCloudWinPEWpeInit: wpeinit.exe returned exit code $LASTEXITCODE."
     }
 }

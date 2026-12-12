@@ -1,6 +1,6 @@
 #requires -Version 5.1
 
-function Import-WinpeStartupAssets {
+function Import-OSDCloudWinPEStartupAssets {
     <#
     .SYNOPSIS
         Imports WinpeStartup environment, registry, and root-certificate files.
@@ -11,8 +11,9 @@ function Import-WinpeStartupAssets {
         Includes hidden files and sorts full paths within each asset type.
         Environment entries are literal process-scoped NAME=VALUE assignments.
         Invalid entries, discovery failures, and import failures warn and continue.
+        Verbose output identifies the requested asset types and full search paths.
         Values and native tool output are not logged.
-        Requires a valid Recast license (Get-OSDCoreLicense IsValid). Without one,
+        Requires a valid Recast license (Get-OSDCloudWinPECoreLicense IsValid). Without one,
         skips all asset discovery and imports quietly.
 
     .PARAMETER Path
@@ -30,7 +31,7 @@ function Import-WinpeStartupAssets {
         Defaults to the current SystemDrive for direct calls.
 
     .EXAMPLE
-        Import-WinpeStartupAssets -Path 'H:\WinpeStartup\profiles\BranchOffice'
+        Import-OSDCloudWinPEStartupAssets -Path 'H:\WinpeStartup\profiles\BranchOffice'
 
         Imports assets from the selected profile folder.
 
@@ -57,19 +58,19 @@ function Import-WinpeStartupAssets {
     )
 
     $Error.Clear()
-    if (-not (Test-WinpeStartupAssetLicense)) {
+    if (-not (Test-OSDCloudWinPEStartupAssetLicense)) {
         return
     }
     if ($SystemDrive -ne 'X:') {
-        Write-Warning 'Import-WinpeStartupAssets: Not running in WinPE (SystemDrive is not X:). Exiting.'
+        Write-Warning 'Import-OSDCloudWinPEStartupAssets: Not running in WinPE (SystemDrive is not X:). Exiting.'
         return
     }
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Importing startup assets"
-
     if ($AssetType -contains 'Environment') {
         $allEnvironmentImportsSucceeded = $DiscoverySucceeded
         $environmentFiles = @(
             foreach ($folderPath in $Path) {
+                $environmentSearchPath = Join-Path -Path $folderPath -ChildPath '*.env'
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] $environmentSearchPath"
                 try {
                     if (Test-Path -LiteralPath $folderPath -PathType Container -ErrorAction Stop) {
                         Get-ChildItem -LiteralPath $folderPath -File -Filter '*.env' -Force -ErrorAction Stop |
@@ -78,7 +79,7 @@ function Import-WinpeStartupAssets {
                 }
                 catch {
                     $allEnvironmentImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: Failed to discover environment files in '$folderPath'."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: Failed to discover environment files in '$folderPath'."
                 }
             }
         )
@@ -89,7 +90,7 @@ function Import-WinpeStartupAssets {
             }
             catch {
                 $allEnvironmentImportsSucceeded = $false
-                Write-Warning "Import-WinpeStartupAssets: Failed to read environment file '$($environmentFile.FullName)'."
+                Write-Warning "Import-OSDCloudWinPEStartupAssets: Failed to read environment file '$($environmentFile.FullName)'."
                 continue
             }
 
@@ -104,7 +105,7 @@ function Import-WinpeStartupAssets {
                 $separatorIndex = $line.IndexOf('=')
                 if ($separatorIndex -le 0) {
                     $allEnvironmentImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: Invalid environment entry in '$($environmentFile.FullName)' at line $lineNumber. Expected NAME=VALUE."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: Invalid environment entry in '$($environmentFile.FullName)' at line $lineNumber. Expected NAME=VALUE."
                     continue
                 }
 
@@ -112,14 +113,14 @@ function Import-WinpeStartupAssets {
                 $value = $line.Substring($separatorIndex + 1).Trim()
                 if ($name -match '[\s=\x00]' -or [string]::IsNullOrWhiteSpace($name) -or $value.Contains([char]0)) {
                     $allEnvironmentImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: Invalid environment name or value in '$($environmentFile.FullName)' at line $lineNumber."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: Invalid environment name or value in '$($environmentFile.FullName)' at line $lineNumber."
                     continue
                 }
 
                 if ($value.StartsWith('"') -or $value.StartsWith("'")) {
                     if ($value.Length -lt 2 -or $value[$value.Length - 1] -ne $value[0]) {
                         $allEnvironmentImportsSucceeded = $false
-                        Write-Warning "Import-WinpeStartupAssets: Unmatched environment value quotes in '$($environmentFile.FullName)' at line $lineNumber."
+                        Write-Warning "Import-OSDCloudWinPEStartupAssets: Unmatched environment value quotes in '$($environmentFile.FullName)' at line $lineNumber."
                         continue
                     }
                     $value = $value.Substring(1, $value.Length - 2)
@@ -127,11 +128,11 @@ function Import-WinpeStartupAssets {
 
                 try {
                     [System.Environment]::SetEnvironmentVariable($name, $value, [System.EnvironmentVariableTarget]::Process)
-                    Write-Verbose "Import-WinpeStartupAssets: Loaded environment entry from '$($environmentFile.FullName)' at line $lineNumber."
+                    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Loaded environment entry from '$($environmentFile.FullName)' at line $lineNumber."
                 }
                 catch {
                     $allEnvironmentImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: Failed to set environment entry from '$($environmentFile.FullName)' at line $lineNumber."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: Failed to set environment entry from '$($environmentFile.FullName)' at line $lineNumber."
                 }
             }
         }
@@ -169,6 +170,7 @@ function Import-WinpeStartupAssets {
         $importFiles = @(
             foreach ($folderPath in $Path) {
                 $importPath = Join-Path -Path $folderPath -ChildPath $nativeImport.Folder
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] $importPath"
                 try {
                     if (Test-Path -LiteralPath $importPath -PathType Container -ErrorAction Stop) {
                         Get-ChildItem -LiteralPath $importPath -File -Filter $nativeImport.Filter -Force -ErrorAction Stop |
@@ -177,7 +179,7 @@ function Import-WinpeStartupAssets {
                 }
                 catch {
                     $allImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: Failed to discover '$($nativeImport.Filter)' files in '$importPath'."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: Failed to discover '$($nativeImport.Filter)' files in '$importPath'."
                 }
             }
         )
@@ -204,14 +206,14 @@ function Import-WinpeStartupAssets {
                 $importProcess = Start-Process @startProcessParameters
                 if ($importProcess.ExitCode -ne 0) {
                     $allImportsSucceeded = $false
-                    Write-Warning "Import-WinpeStartupAssets: '$($nativeImport.Executable)' failed for '$($importFile.FullName)' with exit code $($importProcess.ExitCode)."
+                    Write-Warning "Import-OSDCloudWinPEStartupAssets: '$($nativeImport.Executable)' failed for '$($importFile.FullName)' with exit code $($importProcess.ExitCode)."
                     continue
                 }
-                Write-Verbose "Import-WinpeStartupAssets: Imported '$($importFile.FullName)' using '$($nativeImport.Executable)'."
+                Write-Verbose "[$($MyInvocation.MyCommand.Name)] Imported '$($importFile.FullName)' using '$($nativeImport.Executable)'."
             }
             catch {
                 $allImportsSucceeded = $false
-                Write-Warning "Import-WinpeStartupAssets: Failed to import '$($importFile.FullName)' using '$($nativeImport.Executable)': $($_.Exception.Message)"
+                Write-Warning "Import-OSDCloudWinPEStartupAssets: Failed to import '$($importFile.FullName)' using '$($nativeImport.Executable)': $($_.Exception.Message)"
             }
             finally {
                 @($standardOutputPath, $standardErrorPath) |

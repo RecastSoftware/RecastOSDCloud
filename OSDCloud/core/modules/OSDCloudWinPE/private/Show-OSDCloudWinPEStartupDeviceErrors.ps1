@@ -1,4 +1,4 @@
-function Show-WinpeStartupDeviceErrors {
+function Show-OSDCloudWinPEStartupDeviceErrors {
     <#
     .SYNOPSIS
         Displays WinPE Plug and Play device errors.
@@ -9,7 +9,7 @@ function Show-WinpeStartupDeviceErrors {
         displays results in table format, waits 5 seconds, then exits.
 
     .EXAMPLE
-        Show-WinpeStartupDeviceErrors
+        Show-OSDCloudWinPEStartupDeviceErrors
 
         Displays detected device errors during WinpeStartup.
 
@@ -50,6 +50,6 @@ function Show-WinpeStartupDeviceErrors {
     }
     exit 0
     #=================================================
-    Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================
 }
