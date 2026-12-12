@@ -71,7 +71,7 @@ See [cache behavior](about_osdcorecache.md) for deployment safety and caching de
 
 | Searched or read path | Purpose | Discovery rules |
 |---|---|---|
-| `<drive>:\OSDCloud\winpe\profiles\<id>\osdcloudwinpeprofile.json` | Runtime OSDCloud WinPE profiles. | Searches X: first, then C: through Z: excluding the already-searched X:. Only this filename in immediate profile folders is discovered. The folder name matches `info.id`; `info.name` is the display name. Duplicate GUIDs use the first discovered profile. |
+| `<drive>:\OSDCloud\winpe-profiles\<id>\osdcloudwinpeprofile.json` | Runtime OSDCloud WinPE profiles. | Searches X: first, then C: through Z: excluding the already-searched X:. Only this filename in immediate profile folders is discovered. The folder name matches `info.id`; `info.name` is the display name. Duplicate GUIDs use the first discovered profile. |
 | `<OSDCloudWinPERoot>\core\PSDefaultParameterValues.json` | Standalone OSDCloud WinPE defaults. | Fixed module-relative input, not a drive scan. Explicit caller parameters override profile settings, which override these defaults. |
 | `<drive>:\WinpeStartup\Drivers\*.inf` | Supplemental drivers loaded into the running WinPE session. | C: through Z:, recursively. The helper's `SubfolderPath` can override the default root. |
 | `<drive>:\WinpeStartup\Files` | Files copied into the WinPE RAM disk root. | C: through Z:. Content is copied without deleting destination-only files. `SubfolderPath` can override the root. |
@@ -175,5 +175,5 @@ and [module loading](../OSDCloud/OSDCloud.psm1).
 | `C:\ProgramData\OSDeployCore\OSDCloud\catalogs\operatingsystems` | `C:\ProgramData\OSDeployCore\OSDCloud\core\operatingsystems` | Old catalogs are not searched, moved, or deleted. |
 | `<drive>:\OSDCloud\PreOOBE` and `<drive>:\OSDCloud\core\PreOOBE` | `<drive>:\OSDCloud\post\PreOOBE` | Old drive-hosted application roots are not searched or migrated. |
 | `<drive>:\OSDCloud\core\SetupComplete` | `<drive>:\OSDCloud\post\SetupComplete` | Old drive-hosted script roots are not searched or migrated. |
-| `<drive>:\OSDCloud\core\osdcloudwinpe-profiles` | `<drive>:\OSDCloud\winpe\profiles` | Old runtime profile roots are not searched or migrated. |
+| `<drive>:\OSDCloud\core\osdcloudwinpe-profiles` and `<drive>:\OSDCloud\winpe\profiles` | `<drive>:\OSDCloud\winpe-profiles` | Old runtime profile roots are not searched or migrated. |
 | `<ModuleRoot>\modules` | `<ModuleRoot>\core\modules` | Bundled module sources moved in the package; existing external data is not migrated. |

@@ -11,13 +11,13 @@ examples. Do not execute stored commands during authoring or validation.
 
 ## Locations and identity
 
-- Workspace user content: `C:\ProgramData\OSDCloudBoot\workspace\<WorkspaceName>\winpe\profiles\<id>\osdcloudwinpeprofile.json`. The old workspace `winpe-content\osdcloudwinpe-profiles` is not discovered or migrated.
+- Workspace user content: `C:\ProgramData\OSDCloudBoot\workspace\<WorkspaceName>\winpe-content\winpe-profiles\<id>\osdcloudwinpeprofile.json`. The old workspace `winpe\profiles` and `winpe-content\osdcloudwinpe-profiles` roots are not discovered or migrated.
 - Bundled content: `{ModuleRoot}\core\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`
   in OSDCloudBoot, OSDCloud, and OSD.
 - Optional build-profile-local content: `osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`
   beside the build's `osdcloudboot.json`.
-- Image/runtime content: `<drive>:\OSDCloud\winpe\profiles\<id>\osdcloudwinpeprofile.json`; old runtime roots are not searched or migrated.
-- Menu order: the builder writes `<image>\OSDCloud\winpe\profiles\order.json`
+- Image/runtime content: `<drive>:\OSDCloud\winpe-profiles\<id>\osdcloudwinpeprofile.json`; old runtime roots are not searched or migrated.
+- Menu order: the builder writes `<image>\OSDCloud\winpe-profiles\order.json`
   as `{"schemaVersion":1,"profiles":["<info.id>", ...]}` in Startup Menu order
   (saved as `Content.WinPEProfileOrder`). Invoke/Test-OSDCloudWinPE sort
   by drive root, then that order (case-insensitive GUIDs), then `info.name`;
@@ -111,7 +111,7 @@ import OSDCloud explicitly.
 Keep bundled examples mirrored in the runtime's `core\osdcloudwinpe-profiles`,
 OSDCloud's `core\osdcloudwinpe-profiles`, and OSDCloudBoot's matching folders.
 
-The builder copies profiles to the image's `OSDCloud\winpe\profiles`;
+The builder copies profiles to the image's `OSDCloud\winpe-profiles`;
 it does not render `winpestartup.json`. Standard startnet.cmd launches
 `Invoke-OSDCloudWinPE`. Zero profiles runs `Deploy-OSDCloud` after startup
 checks; one auto-selects; multiple show a window (or `-CLI` prompt). Cancellation

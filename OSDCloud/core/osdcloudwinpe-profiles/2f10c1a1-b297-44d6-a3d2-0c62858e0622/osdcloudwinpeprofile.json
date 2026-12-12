@@ -3,11 +3,11 @@
   "info": {
     "id": "2f10c1a1-b297-44d6-a3d2-0c62858e0622",
     "name": "Recovery Environment",
-    "author": "OSDeploy",
+    "author": "Microsoft",
     "description": "Starts the Windows Recovery Environment shell. Requires a Windows RE boot image source."
   },
   "env": {
-    "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
+    "OSDCLOUDBOOT_AUTHOR": "Microsoft",
     "OSDCLOUDWINPE_PROFILE": "Recovery Environment"
   },
   "osdcloudBoot": {

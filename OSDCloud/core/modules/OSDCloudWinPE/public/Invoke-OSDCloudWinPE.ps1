@@ -19,7 +19,7 @@ function Invoke-OSDCloudWinPE {
         X:\Windows\Temp\osdcloudwinpe.log. Wait messages state their purpose
         and limit; stage durations help identify slow startup steps.
 
-        Discovers only OSDCloud\winpe\profiles\<id>\osdcloudwinpeprofile.json on attached
+        Discovers only OSDCloud\winpe-profiles\<id>\osdcloudwinpeprofile.json on attached
         drives. Each folder name matches info.id; info.name is the display name.
         osdcloudBoot contains build-time
         requirements and module injection settings;         osdcloudWinPE controls

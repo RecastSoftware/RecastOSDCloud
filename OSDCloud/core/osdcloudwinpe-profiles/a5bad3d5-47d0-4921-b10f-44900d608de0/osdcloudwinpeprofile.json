@@ -3,11 +3,11 @@
   "info": {
     "id": "a5bad3d5-47d0-4921-b10f-44900d608de0",
     "name": "PowerShell",
-    "author": "OSDeploy",
+    "author": "Microsoft",
     "description": "PowerShell console with OSDCloud device information."
   },
   "env": {
-    "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
+    "OSDCLOUDBOOT_AUTHOR": "Microsoft",
     "OSDCLOUDWINPE_PROFILE": "PowerShell"
   },
   "osdcloudBoot": {

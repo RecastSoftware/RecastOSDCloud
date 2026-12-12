@@ -3,11 +3,11 @@
   "info": {
     "id": "235fcd11-ff37-4382-9f18-edc9f0ee642e",
     "name": "OSDCloud",
-    "author": "OSDeploy",
+    "author": "Recast Software",
     "description": "Start Deploy-OSDCloud to deploy Windows 11."
   },
   "env": {
-    "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
+    "OSDCLOUDBOOT_AUTHOR": "Recast Software",
     "OSDCLOUDWINPE_PROFILE": "OSDCloud"
   },
   "osdcloudBoot": {

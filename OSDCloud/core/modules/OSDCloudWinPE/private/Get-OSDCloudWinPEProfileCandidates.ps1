@@ -3,7 +3,7 @@ function Get-OSDCloudWinPEProfileCandidates {
     .SYNOPSIS
         Finds standalone OSDCloud WinPE profiles on attached drives.
     .DESCRIPTION
-        Reads only OSDCloud\winpe\profiles\<id>\osdcloudwinpeprofile.json on drives C:
+        Reads only OSDCloud\winpe-profiles\<id>\osdcloudwinpeprofile.json on drives C:
         through Z:. The RAM disk is searched first. Each folder name matches
         info.id; info.name is the display name. Duplicate IDs use the first
         discovered profile. An optional order.json in a profile root lists info.id
@@ -27,7 +27,7 @@ function Get-OSDCloudWinPEProfileCandidates {
     $seen = [System.Collections.Generic.HashSet[guid]]::new()
     $rootIndex = -1
     foreach ($driveLetter in @('X') + @([char[]](67..90) | Where-Object { $_ -ne 'X' })) {
-        $root = '{0}:\OSDCloud\winpe\profiles' -f $driveLetter
+        $root = '{0}:\OSDCloud\winpe-profiles' -f $driveLetter
         if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
         $rootIndex++
         try {

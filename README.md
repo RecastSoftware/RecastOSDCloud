@@ -72,7 +72,7 @@ its private helpers, without rerunning
 `wpeinit`. IPConfig opens minimized; Wi-Fi setup is skipped when internet access
 is already detected. Synchronous utility failures are reported to the caller.
 
-Runtime profiles are discovered at `<drive>:\OSDCloud\winpe\profiles`;
+Runtime profiles are discovered at `<drive>:\OSDCloud\winpe-profiles`;
 older profile roots are not searched or migrated. Rebuild boot media with the matching builder and runtime.
 `WinpeStartup\core`, `Drivers`, and `Files` content locations are unchanged.
 BootPacks (Build Packs and Import Packs) are no longer applied.
