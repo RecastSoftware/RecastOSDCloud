@@ -15,7 +15,7 @@ BeforeAll {
 Describe 'Import-OSDCloudWinPEStartupWifiProfiles' {
     BeforeEach {
         $script:core = Join-Path $TestDrive ([guid]::NewGuid().ToString())
-        $script:folder = Join-Path $script:core 'osdcloudboot\wifi-profiles'
+        $script:folder = Join-Path $script:core 'osdcloudboot\wlan-profiles'
         & $script:writeProfile $script:folder 'Office'
         & $script:writeProfile $script:folder 'Guest' 'manual'
         & $script:writeProfile $script:folder 'Lab'
@@ -45,6 +45,16 @@ Describe 'Import-OSDCloudWinPEStartupWifiProfiles' {
         $script:netsh.Count | Should -Be 3
         $script:netsh[0] | Should -BeExactly "wlan add profile filename=$(Join-Path $script:folder 'Lab.xml') user=all"
         $script:netsh[2] | Should -BeLike '*Office.xml user=all'
+    }
+
+    It 'does not discover profiles under the legacy wifi-profiles folder' {
+        Remove-Item -LiteralPath $script:folder -Recurse -Force
+        & $script:writeProfile (Join-Path $script:core 'osdcloudboot\wifi-profiles') 'Legacy'
+
+        $result = Import-OSDCloudWinPEStartupWifiProfiles -Path $script:core
+
+        $result.Found | Should -Be 0
+        $script:netsh.Count | Should -Be 0
     }
 
     It 'connects with the first automatic profile that reaches the internet and skips manual profiles' {

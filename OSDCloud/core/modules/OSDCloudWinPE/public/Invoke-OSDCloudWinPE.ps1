@@ -39,7 +39,7 @@ function Invoke-OSDCloudWinPE {
         shown. Use -CLI to select from a numbered console prompt instead. A
         single profile is selected automatically.
 
-        Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wifi-profiles)
+        Wi-Fi profiles in the boot image (X:\WinpeStartup\core\*\wlan-profiles)
         connect automatically during Initialize network, before the OSDCloud WinPE
         opens. Wi-Fi requires a WinRE based boot image with the wireless
         components and a wireless adapter. When the device is still offline, the

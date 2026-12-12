@@ -6,9 +6,9 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
         Adds WLAN profiles that OSDCloud Boot placed in the boot image and connects with them.
 
     .DESCRIPTION
-        Finds wifi-profiles folders in the immediate subfolders of the WinpeStartup
-        Core folder (X:\WinpeStartup\core\*\wifi-profiles), such as the one OSDCloud
-        Boot writes to core\osdcloudboot\wifi-profiles. Each folder may contain
+        Finds wlan-profiles folders in the immediate subfolders of the WinpeStartup
+        Core folder (X:\WinpeStartup\core\*\wlan-profiles), such as the one OSDCloud
+        Boot writes to core\osdcloudboot\wlan-profiles. Each folder may contain
         order.json ({ "schemaVersion": 1, "profiles": [ "<file>.xml" ] }) with the
         connection preference order. Files that order.json does not list follow in
         name order.
@@ -82,7 +82,7 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
         try {
             if (Test-Path -LiteralPath $Path -PathType Container -ErrorAction Stop) {
                 foreach ($coreFolder in @(Get-ChildItem -LiteralPath $Path -Directory -Force -ErrorAction Stop | Sort-Object FullName)) {
-                    $folder = Join-Path -Path $coreFolder.FullName -ChildPath 'wifi-profiles'
+                    $folder = Join-Path -Path $coreFolder.FullName -ChildPath 'wlan-profiles'
                     if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
                     $files = @(Get-ChildItem -LiteralPath $folder -File -Filter '*.xml' -Force -ErrorAction Stop | Where-Object { $_.Name -like '*.xml' } | Sort-Object Name)
                     $order = @()

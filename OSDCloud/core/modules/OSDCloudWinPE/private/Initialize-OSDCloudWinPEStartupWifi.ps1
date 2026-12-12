@@ -8,7 +8,7 @@ function Initialize-OSDCloudWinPEStartupWifi {
     .DESCRIPTION
         Runs during the Initialize network phase, after wpeinit and the DHCP renew.
         Does nothing when the boot image has no Wi-Fi profiles
-        (X:\WinpeStartup\core\*\wifi-profiles\*.xml) or when Wi-Fi is not
+        (X:\WinpeStartup\core\*\wlan-profiles\*.xml) or when Wi-Fi is not
         available (WinPE without the WinRE wireless components, or no wireless
         adapter). When the device is already online, the profiles are only added
         so they are available later. Otherwise each profile set to connect
@@ -37,7 +37,7 @@ function Initialize-OSDCloudWinPEStartupWifi {
     [OutputType([void])]
     param ()
 
-    $profileFiles = @(Get-ChildItem -Path 'X:\WinpeStartup\core\*\wifi-profiles\*.xml' -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })
+    $profileFiles = @(Get-ChildItem -Path 'X:\WinpeStartup\core\*\wlan-profiles\*.xml' -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })
     if ($profileFiles.Count -eq 0) {
         Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No saved profiles'
         Write-Verbose '[Initialize-OSDCloudWinPEStartupWifi] No Wi-Fi profiles in the boot image.'

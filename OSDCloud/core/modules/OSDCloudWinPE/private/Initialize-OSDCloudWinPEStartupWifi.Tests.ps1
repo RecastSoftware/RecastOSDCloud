@@ -8,7 +8,7 @@ BeforeAll {
 
 Describe 'Initialize-OSDCloudWinPEStartupWifi' {
     BeforeEach {
-        Mock Get-ChildItem { [pscustomobject]@{ FullName = 'X:\WinpeStartup\core\osdcloudboot\wifi-profiles\Office.xml' } }
+        Mock Get-ChildItem { [pscustomobject]@{ FullName = 'X:\WinpeStartup\core\osdcloudboot\wlan-profiles\Office.xml' } }
         Mock Test-OSDCloudWinPEStartupWifiAvailable { $true }
         Mock Test-OSDCloudWinPEStartupNetworkConnected { $false }
         Mock Import-OSDCloudWinPEStartupWifiProfiles { [pscustomobject]@{ Found = 1; Imported = @('Office'); Connected = 'Office'; Cancelled = $false } }
@@ -37,6 +37,9 @@ Describe 'Initialize-OSDCloudWinPEStartupWifi' {
 
     It 'connects with a 30 second timeout when offline' {
         Initialize-OSDCloudWinPEStartupWifi
+        Should -Invoke Get-ChildItem -Times 1 -Exactly -ParameterFilter {
+            $Path -eq 'X:\WinpeStartup\core\*\wlan-profiles\*.xml'
+        }
         Should -Invoke Import-OSDCloudWinPEStartupWifiProfiles -Times 1 -Exactly -ParameterFilter { $Connect -and $TimeoutSeconds -eq 30 }
     }
 
