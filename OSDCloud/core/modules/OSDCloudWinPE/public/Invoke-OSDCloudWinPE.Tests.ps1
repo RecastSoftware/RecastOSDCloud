@@ -610,15 +610,15 @@ Describe 'OSDCloud WinPE discovery' {
             $false
         }
         @(Get-OSDCloudWinPEProfileCandidates).Count | Should -Be 0
-        $expected = @('X:\OSDCloud\core\osdcloudwinpe-profiles') + @(
+        $expected = @('X:\OSDCloud\winpe\profiles') + @(
             [char[]](67..90) | Where-Object { $_ -ne 'X' } |
-                ForEach-Object { '{0}:\OSDCloud\core\osdcloudwinpe-profiles' -f $_ }
+                ForEach-Object { '{0}:\OSDCloud\winpe\profiles' -f $_ }
         )
         $script:searchedRoots.ToArray() | Should -Be $expected
     }
 
     It 'uses info identity, ignores legacy JSON and deduplicates GUIDs' {
-        $root = Join-Path $TestDrive 'OSDCloud\core\osdcloudwinpe-profiles'
+        $root = Join-Path $TestDrive 'OSDCloud\winpe\profiles'
         $null = New-Item -ItemType Directory -Path (Join-Path $root 'Folder'), (Join-Path $root 'Legacy'), (Join-Path $root 'Duplicate') -Force
         $json = '{"schemaVersion":1,"info":{"name":"Display Name","id":"11111111-1111-1111-1111-111111111111"}}'
         $json | Set-Content -LiteralPath (Join-Path $root 'Folder\osdcloudwinpeprofile.json')
@@ -626,7 +626,7 @@ Describe 'OSDCloud WinPE discovery' {
         '{}' | Set-Content -LiteralPath (Join-Path $root 'Legacy\winpestartup.json')
         $createdDrive = -not (Get-PSDrive -Name X -ErrorAction SilentlyContinue)
         if ($createdDrive) { $null = New-PSDrive -Name X -PSProvider FileSystem -Root $TestDrive }
-        Mock Test-Path { $LiteralPath -eq 'X:\OSDCloud\core\osdcloudwinpe-profiles' } -ParameterFilter { $LiteralPath -match '^[A-Z]:\\OSDCloud\\core\\osdcloudwinpe-profiles$' }
+        Mock Test-Path { $LiteralPath -eq 'X:\OSDCloud\winpe\profiles' } -ParameterFilter { $LiteralPath -match '^[A-Z]:\\OSDCloud\\winpe\\profiles$' }
         try { $items = @(Get-OSDCloudWinPEProfileCandidates) }
         finally { if ($createdDrive) { Remove-PSDrive -Name X } }
         $items.Count | Should -Be 1
@@ -637,7 +637,7 @@ Describe 'OSDCloud WinPE discovery' {
 
     It 'applies order.json and puts unlisted or malformed-order profiles after' {
         $base = Join-Path $TestDrive 'ordered'
-        $root = Join-Path $base 'OSDCloud\core\osdcloudwinpe-profiles'
+        $root = Join-Path $base 'OSDCloud\winpe\profiles'
         $ids = @{ a = 'aaaaaaaa-0000-0000-0000-000000000001'; b = 'bbbbbbbb-0000-0000-0000-000000000002'; c = 'cccccccc-0000-0000-0000-000000000003' }
         foreach ($name in $ids.Keys) {
             $null = New-Item -ItemType Directory -Path (Join-Path $root $name) -Force
@@ -646,7 +646,7 @@ Describe 'OSDCloud WinPE discovery' {
         }
         $createdDrive = -not (Get-PSDrive -Name X -ErrorAction SilentlyContinue)
         if ($createdDrive) { $null = New-PSDrive -Name X -PSProvider FileSystem -Root $base }
-        Mock Test-Path { $LiteralPath -eq 'X:\OSDCloud\core\osdcloudwinpe-profiles' } -ParameterFilter { $LiteralPath -match '^[A-Z]:\\OSDCloud\\core\\osdcloudwinpe-profiles$' }
+        Mock Test-Path { $LiteralPath -eq 'X:\OSDCloud\winpe\profiles' } -ParameterFilter { $LiteralPath -match '^[A-Z]:\\OSDCloud\\winpe\\profiles$' }
         Mock Write-Warning { }
         try {
             ('{{"schemaVersion":1,"profiles":["{0}","{1}"]}}' -f $ids.c.ToUpper(), $ids.a) |

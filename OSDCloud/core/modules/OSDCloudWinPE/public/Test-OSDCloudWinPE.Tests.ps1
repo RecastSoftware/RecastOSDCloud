@@ -8,7 +8,7 @@ BeforeAll {
 
 Describe 'Test-OSDCloudWinPE' {
     It 'shows a single discovered profile in test mode and returns the selection' {
-        $candidate = [pscustomobject]@{ Index = 0; Id = '11111111-1111-1111-1111-111111111111'; Profile = 'Menu'; Path = 'C:\OSDCloud\core\osdcloudwinpe-profiles\menu\osdcloudwinpeprofile.json'; AssetPath = 'C:\OSDCloud\core\osdcloudwinpe-profiles\menu' }
+        $candidate = [pscustomobject]@{ Index = 0; Id = '11111111-1111-1111-1111-111111111111'; Profile = 'Menu'; Path = 'C:\OSDCloud\winpe\profiles\menu\osdcloudwinpeprofile.json'; AssetPath = 'C:\OSDCloud\winpe\profiles\menu' }
         Mock Get-OSDCloudWinPEProfileCandidates { $candidate }
         Mock Show-OSDCloudWinPEProfileWindow { $Profiles[0] }
 
@@ -30,7 +30,7 @@ Describe 'Test-OSDCloudWinPE' {
         Should -Invoke Show-OSDCloudWinPEProfileWindow -Times 1 -Exactly -ParameterFilter {
             $TestMode -and @($Profiles).Count -eq 3 -and @($Profiles | Where-Object { $_.Profile -notlike 'Sample:*' }).Count -eq 0 -and
             (@($Profiles.Index) -join ',') -eq '1,2,3' -and
-            @($Profiles | Where-Object { $_.Path -notlike 'X:\OSDCloud\core\osdcloudwinpe-profiles\sample-*\osdcloudwinpeprofile.json' }).Count -eq 0
+            @($Profiles | Where-Object { $_.Path -notlike 'X:\OSDCloud\winpe\profiles\sample-*\osdcloudwinpeprofile.json' }).Count -eq 0
         }
     }
 

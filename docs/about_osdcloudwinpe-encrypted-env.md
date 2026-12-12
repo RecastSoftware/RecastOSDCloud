@@ -89,7 +89,7 @@ with masked input and verifies the confirmation.
 ## Add tokens to a OSDCloud WinPE profile
 
 Add the tokens to an existing profile in
-`C:\ProgramData\OSDeployCore\boot-assets\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`.
+`C:\ProgramData\OSDCloudBoot\workspace\<WorkspaceName>\winpe\profiles\<id>\osdcloudwinpeprofile.json`.
 For example, replace the placeholders below with the generated token strings;
 placeholders themselves do not pass validation.
 
