@@ -20,7 +20,9 @@ function Invoke-OSDCloudWinPEWpeUtil {
     )
 
     $null = & wpeutil.exe $Command 2>&1
-    if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
-        Write-Warning "Invoke-OSDCloudWinPEWpeUtil: wpeutil.exe $Command returned exit code $LASTEXITCODE."
+    $exitCode = [int]$LASTEXITCODE
+    $ignoreExpectedFirewallDisable = $Command -eq 'DisableFirewall' -and $exitCode -eq 1753
+    if ($exitCode -ne 0 -and -not $ignoreExpectedFirewallDisable) {
+        Write-Warning "Invoke-OSDCloudWinPEWpeUtil: wpeutil.exe $Command returned exit code $exitCode."
     }
 }
