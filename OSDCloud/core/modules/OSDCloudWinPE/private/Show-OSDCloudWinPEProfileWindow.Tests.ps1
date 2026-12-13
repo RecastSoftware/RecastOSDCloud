@@ -71,6 +71,31 @@ Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::
         Mock Write-OSDCloudWinPEStartupStatus {}
     }
 
+    It 'labels the startup profiles page without repeating the selection instructions' {
+        Invoke-ProfileWindowTest -TestMode -Action {
+            param ($window)
+            $navigation = $window.FindName('ProfileNavigationItem')
+            $navigation.Content.Children[1].Text | Should -BeExactly 'Startup Profiles'
+            [System.Windows.Automation.AutomationProperties]::GetName($navigation) | Should -BeExactly 'Startup Profiles'
+            $navigation.ToolTip | Should -BeLike 'Startup Profiles:*'
+            $heading = $window.FindName('ProfilePageHeading')
+            $heading.Text | Should -BeExactly 'Startup Profiles'
+            $heading.Parent.Children.Count | Should -Be 4
+            $window.FindName('StatusText').Text | Should -BeExactly '1 profiles found. Select a profile and press Enter to start.'
+            $window.FindName('PaneToggle').RaiseEvent(
+                [System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+            $navigation.Content.Children[1].IsVisible | Should -BeTrue
+            $navigation.ToolTip | Should -BeExactly 'Select a startup profile to start.'
+            foreach ($size in @(@(640, 480), @(480, 360))) {
+                $window.Width = $size[0]
+                $window.Height = $size[1]
+                $window.UpdateLayout()
+                $window.FindName('ProfileList').ActualHeight | Should -BeGreaterThan 0
+                $window.FindName('StartButton').IsVisible | Should -BeTrue
+            }
+        } | Out-Null
+    }
+
     It 'blocks closing and Escape until Start selects a profile' {
         $result = Invoke-ProfileWindowTest -Action {
             param ($window)

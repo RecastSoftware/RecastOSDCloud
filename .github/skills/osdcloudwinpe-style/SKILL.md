@@ -78,7 +78,7 @@ authority if the theme is deliberately changed.
 - Preserve the two-column sidebar/content shell and title bar spanning both
   columns. The pane starts compact at 56 DIPs and expands to 200 DIPs.
   Keep the sidebar vertically scrollable and its compact mode usable.
-- Keep the existing navigation entries and semantics: **Profiles**,
+- Keep the existing navigation entries and semantics: **Startup Profiles**,
   **Keyboard Layout**, **Wi-Fi**, and **OSDCloud Explorer**. Explorer is a
   separate launch, not a profile selection or a deployment action. **Wi-Fi** is
   collapsed unless `-WifiAvailable` is passed (WinRE with the wireless components
@@ -102,8 +102,8 @@ authority if the theme is deliberately changed.
 
 - Use `CardStyle` with `SurfaceBrush`, 4-DIP corners, and 16-DIP padding.
   Keep its zero-thickness border instead of borrowing another window's template.
-- Retain the Profiles page hierarchy: icon and heading, explanatory text,
-  scrollable profile selection, and **Start** action.
+- Retain the Startup Profiles page hierarchy: icon and heading, scrollable
+  profile selection, status text, and **Start** action.
 - Profile rows use 4-DIP corners, separate hover and selected backgrounds,
   and an accent keyboard-focus border. Selected and focused are different
   states; preserve feedback for both.

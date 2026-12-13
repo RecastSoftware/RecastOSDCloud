@@ -17,7 +17,7 @@ function Show-OSDCloudWinPEProfileWindow {
         Test mode leaves the console unchanged.
 
         A collapsed left menu provides shortcuts. The title bar menu button
-        expands it to show labels. Profiles returns to the profile list.
+        expands it to show labels. Startup Profiles returns to the profile list.
         Keyboard Layout lists the keyboard layouts available in WinPE; selecting
         a different layout applies it to the current session with
         wpeutil SetKeyboardLayout without changing the selected profile.
@@ -525,12 +525,12 @@ function Show-OSDCloudWinPEProfileWindow {
                                 </ControlTemplate>
                             </ListBox.Template>
                             <ListBoxItem x:Name="ProfileNavigationItem" IsSelected="True"
-                                         ToolTip="Select the OSDCloud WinPE profile to start."
-                                         AutomationProperties.Name="Profiles"
-                                         AutomationProperties.HelpText="Show the OSDCloud WinPE profiles.">
+                                         ToolTip="Select a startup profile to start."
+                                         AutomationProperties.Name="Startup Profiles"
+                                         AutomationProperties.HelpText="Show the startup profiles.">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE77B;" Style="{StaticResource SidebarNavigationIconStyle}" Margin="0,0,10,0"/>
-                                    <TextBlock Text="Profiles" Style="{StaticResource SidebarLabelStyle}"/>
+                                    <TextBlock Text="Startup Profiles" Style="{StaticResource SidebarLabelStyle}"/>
                                 </StackPanel>
                             </ListBoxItem>
                             <ListBoxItem x:Name="KeyboardNavigationItem"
@@ -578,12 +578,9 @@ function Show-OSDCloudWinPEProfileWindow {
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource IconStyle}" Text="&#xE77B;"
-                               AutomationProperties.Name="OSDCloud WinPE profile"/>
-                    <StackPanel Grid.Row="0" Grid.Column="1">
-                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="OSDCloud WinPE profile"/>
-                        <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Margin="0,6,0,12"
-                                   Text="Select a OSDCloud WinPE profile and press start. Hover over a OSDCloud WinPE profile for details."/>
-                    </StackPanel>
+                               AutomationProperties.Name="Startup Profiles"/>
+                    <TextBlock x:Name="ProfilePageHeading" Grid.Row="0" Grid.Column="1" Margin="0,0,0,12"
+                               Style="{StaticResource CardTitleStyle}" Text="Startup Profiles"/>
                     <ListBox x:Name="ProfileList" Grid.Row="1" Grid.Column="1"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              AutomationProperties.Name="Startup profiles"/>
