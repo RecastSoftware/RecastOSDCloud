@@ -133,6 +133,9 @@ function Invoke-OSDCloudWinPE {
         are automatically wrapped as 'Invoke-RestMethod -Uri <url> | Invoke-Expression'.
         Each nonblank entry runs in order in the phase's child process. Profile
         editor lines become separate entries; legacy multiline entries remain one block.
+        Nonzero exit codes are checked when the command directly invokes a native
+        application; exit codes left by native operations inside PowerShell functions
+        do not fail the phase.
 
     .PARAMETER InvokeStartupCommandNoExit
         When specified, the child PowerShell window remains at an interactive prompt
@@ -150,7 +153,9 @@ function Invoke-OSDCloudWinPE {
         'https://' are automatically wrapped as
         'Invoke-RestMethod -Uri <url> | Invoke-Expression'. Each nonblank entry runs
         in order in one child process. Profile editor lines become separate entries;
-        legacy multiline entries remain one block.
+        legacy multiline entries remain one block. Nonzero exit codes are checked
+        when the command directly invokes a native application; exit codes left by
+        native operations inside PowerShell functions do not fail the phase.
 
     .PARAMETER InvokeMainCommandNoExit
         When specified, the child PowerShell window remains at an interactive prompt
@@ -168,7 +173,9 @@ function Invoke-OSDCloudWinPE {
         or         'https://' are automatically wrapped as
         'Invoke-RestMethod -Uri <url> | Invoke-Expression'. Each nonblank entry runs
         in order in one child process. Profile editor lines become separate entries;
-        legacy multiline entries remain one block.
+        legacy multiline entries remain one block. Nonzero exit codes are checked
+        when the command directly invokes a native application; exit codes left by
+        native operations inside PowerShell functions do not fail the phase.
 
     .PARAMETER InvokeShutdownCommandNoExit
         When specified, the child PowerShell window remains at an interactive prompt
@@ -912,9 +919,22 @@ foreach (`$phaseCommand in `$phaseCommands) {
             `$escapedUrl = `$commandText.Replace("'", "''")
             `$commandText = "Invoke-RestMethod -Uri '`$escapedUrl' | Invoke-Expression"
         }
+        # A PowerShell function can leave LASTEXITCODE set by an internal native command.
+        `$commandTokens = `$null
+        `$commandParseErrors = `$null
+        `$commandAst = [System.Management.Automation.Language.Parser]::ParseInput(
+            `$commandText, [ref]`$commandTokens, [ref]`$commandParseErrors)
+        `$hasNativeCommand = `$false
+        foreach (`$commandNode in `$commandAst.FindAll({ param (`$node) `$node -is [System.Management.Automation.Language.CommandAst] }, `$true)) {
+            `$commandName = `$commandNode.GetCommandName()
+            if (`$commandName -and (Get-Command -Name `$commandName -CommandType Application -ErrorAction SilentlyContinue)) {
+                `$hasNativeCommand = `$true
+                break
+            }
+        }
         `$global:LASTEXITCODE = `$null
         Invoke-Expression -Command `$commandText -ErrorAction Stop
-        if (`$null -ne `$global:LASTEXITCODE -and `$global:LASTEXITCODE -ne 0) {
+        if (`$hasNativeCommand -and `$null -ne `$global:LASTEXITCODE -and `$global:LASTEXITCODE -ne 0) {
             throw "Native command exited with code `$global:LASTEXITCODE."
         }
     }

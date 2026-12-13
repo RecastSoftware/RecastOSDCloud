@@ -229,6 +229,33 @@ Describe 'OSDCloud WinPE runtime' {
         Test-Path -LiteralPath $marker | Should -BeFalse
     }
 
+    It 'does not treat a native exit code left by a PowerShell command as a phase failure' {
+        Mock Start-Process {
+            $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1]))
+            & ([scriptblock]::Create($childScript)) 2>$null
+            [pscustomobject]@{ ExitCode = 0 }
+        }
+
+        {
+            Invoke-OSDCloudWinPE -InvokeMainCommand '& { $global:LASTEXITCODE = -1073741311 }' `
+                -InvokeMainCommandEA Stop -InvokeMainCommandNoExit:$false
+        } | Should -Not -Throw
+        Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'still reports a nonzero exit code from a directly invoked native command' {
+        Mock Start-Process {
+            $childScript = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($ArgumentList[-1]))
+            & ([scriptblock]::Create($childScript)) 2>$null
+            [pscustomobject]@{ ExitCode = 0 }
+        }
+
+        {
+            Invoke-OSDCloudWinPE -InvokeMainCommand 'cmd.exe /d /c exit 5' `
+                -InvokeMainCommandEA Stop -InvokeMainCommandNoExit:$false
+        } | Should -Throw '*InvokeMainCommand*failed commands*'
+    }
+
     It 'continues to later commands and phases when the phase error action is Continue' {
         $marker = Join-Path $TestDrive 'continue-after-failure.txt'
         Mock Start-Process {
