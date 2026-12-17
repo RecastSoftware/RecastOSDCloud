@@ -175,5 +175,5 @@ and [module loading](../OSDCloud/OSDCloud.psm1).
 | `C:\ProgramData\OSDeployCore\OSDCloud\catalogs\operatingsystems` | `C:\ProgramData\OSDeployCore\OSDCloud\core\operatingsystems` | Old catalogs are not searched, moved, or deleted. |
 | `<drive>:\OSDCloud\PreOOBE` and `<drive>:\OSDCloud\core\PreOOBE` | `<drive>:\OSDCloud\post\PreOOBE` | Old drive-hosted application roots are not searched or migrated. |
 | `<drive>:\OSDCloud\core\SetupComplete` | `<drive>:\OSDCloud\post\SetupComplete` | Old drive-hosted script roots are not searched or migrated. |
-| `<drive>:\OSDCloud\core\osdcloudwinpe-profiles` and `<drive>:\OSDCloud\winpe\profiles` | `<drive>:\OSDCloud\winpe-profiles` | Old runtime profile roots are not searched or migrated. |
+| `<drive>:\OSDCloud\core\winpe-content\winpe-profiles` and `<drive>:\OSDCloud\winpe\profiles` | `<drive>:\OSDCloud\winpe-profiles` | Old runtime profile roots are not searched or migrated. |
 | `<ModuleRoot>\modules` | `<ModuleRoot>\core\modules` | Bundled module sources moved in the package; existing external data is not migrated. |

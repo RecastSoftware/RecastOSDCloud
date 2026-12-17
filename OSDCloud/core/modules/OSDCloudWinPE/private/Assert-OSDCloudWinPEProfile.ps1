@@ -26,7 +26,7 @@ function Assert-OSDCloudWinPEProfile {
         this switch when validating a profile for build or runtime use.
 
     .EXAMPLE
-        PS> Assert-OSDCloudWinPEProfile -Path 'C:\ProgramData\OSDeployCore\boot-assets\osdcloudwinpe-profiles\Deploy\osdcloudwinpeprofile.json'
+        PS> Assert-OSDCloudWinPEProfile -Path 'C:\ProgramData\OSDeployCore\boot-content\winpe-profiles\Deploy\osdcloudwinpeprofile.json'
 
         Validates the selected OSDCloud WinPE profile without executing its commands.
 
