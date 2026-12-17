@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 26.12.17 - December 17, 2026
 
 ### Added
 
