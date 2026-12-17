@@ -1,4 +1,4 @@
----
+﻿---
 name: osdcloudwinpe-profile-json
 description: "Create, edit, validate, or consume osdcloudwinpeprofile.json OSDCloud WinPE profiles. Use for Invoke-OSDCloudWinPE, osdcloudwinpe-profiles, info GUID identity, osdcloudBoot build requirements and modules, osdcloudWinPE phases, env, and osdcloudBootMenu settings. Keep Invoke-WinpeStartup and winpestartup.json legacy behavior separate."
 ---
@@ -6,13 +6,13 @@ description: "Create, edit, validate, or consume osdcloudwinpeprofile.json OSDCl
 # OSDCloud WinPE Profiles
 
 Read the existing JSON before editing. The bundled PowerShell and Recovery
-Environment profiles under `OSDCloudBoot\core\winpe-content\winpe-profiles` are the schema
+Environment profiles under `OSDCloudBoot\core\winpe-profiles` are the schema
 examples. Do not execute stored commands during authoring or validation.
 
 ## Locations and identity
 
 - Workspace user content: `C:\ProgramData\OSDCloudBoot\workspace\<WorkspaceName>\winpe-content\winpe-profiles\<id>\osdcloudwinpeprofile.json`. The old workspace `winpe\profiles` and `winpe-content\osdcloudwinpe-profiles` roots are not discovered or migrated.
-- Bundled content: `{ModuleRoot}\core\winpe-content\winpe-profiles\<id>\osdcloudwinpeprofile.json`
+- Bundled content: `{ModuleRoot}\core\winpe-profiles\<id>\osdcloudwinpeprofile.json`
   in OSDCloudBoot, OSDCloud, and OSD.
 - Optional build-profile-local content: `osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`
   beside the build's `osdcloudboot.json`.
@@ -108,8 +108,8 @@ Windows PowerShell module and explicitly imports it in standard startnet.cmd.
 Do not add OSDCloudWinPE to Gallery `installModule` entries.
 Profile child sessions import OSDCloud WinPE automatically. OSDCloud commands should
 import OSDCloud explicitly.
-Keep bundled examples mirrored in the runtime's `core\winpe-content\winpe-profiles`,
-OSDCloud's `core\winpe-content\winpe-profiles`, and OSDCloudBoot's matching folders.
+Keep bundled examples mirrored in the runtime's `core\winpe-profiles`,
+OSDCloud's `core\winpe-profiles`, and OSDCloudBoot's matching folders.
 
 The builder copies profiles to the image's `OSDCloud\winpe-profiles`;
 it does not render `winpestartup.json`. Standard startnet.cmd launches

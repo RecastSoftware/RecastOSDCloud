@@ -1,4 +1,4 @@
-BeforeDiscovery {
+﻿BeforeDiscovery {
     Import-Module (Join-Path $PSScriptRoot 'OSDCloudWinPE.psd1') -Force -ErrorAction Stop
 }
 
@@ -57,8 +57,8 @@ if (`$LASTEXITCODE -ne 0 -or `$result -ne 'OSDCloudWinPE') { throw 'Private chil
             It 'validates every bundled profile without changing command or environment types' {
                 $moduleRoot = Split-Path $script:OSDCloudWinPEModulePath -Parent
                 $roots = @(
-                    (Join-Path $moduleRoot 'core\winpe-content\winpe-profiles'),
-                    (Join-Path $moduleRoot '..\..\winpe-content\winpe-profiles')
+                    (Join-Path $moduleRoot 'core\winpe-profiles'),
+                    (Join-Path $moduleRoot '..\..\winpe-profiles')
                 )
                 foreach ($root in $roots) {
                     foreach ($file in @(Get-ChildItem $root -Filter osdcloudwinpeprofile.json -Recurse -File)) {
