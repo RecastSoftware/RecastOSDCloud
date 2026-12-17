@@ -42,11 +42,6 @@ function Initialize-DeployOSDCloud {
         [System.Management.Automation.SwitchParameter]
         $Force,
 
-        [Parameter(Mandatory = $false)]
-        [ValidateNotNullOrEmpty()]
-        [System.String]
-        $ProfileName = 'default',
-
         [Parameter(Mandatory = $false, HelpMessage = 'Optional manufacturer override used for driver pack selection.')]
         [System.String]
         $OSDManufacturer,
@@ -122,11 +117,6 @@ function Initialize-DeployOSDCloud {
     # OSDCloud Env override layer
     # Assemble $global:OSDCloudEnv early so initial property resolution can consume
     # values from the selected profile and parameter overrides.
-    <#
-    if (Get-Command -Name 'Initialize-OSDCloudEnv' -ErrorAction Ignore) {
-        Initialize-OSDCloudEnv -Parameters $EnvParameters -ProfileName $ProfileName | Out-Null
-    }
-    #>
     #=================================================
     # Dependencies
     # Make sure curl.exe is present and throw if not

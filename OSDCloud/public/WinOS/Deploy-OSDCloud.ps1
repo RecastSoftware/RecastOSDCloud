@@ -52,10 +52,6 @@ function Deploy-OSDCloud {
     .PARAMETER Force
         Suppresses supported confirmation prompts for destructive workflow steps.
 
-    .PARAMETER ProfileName
-        The full OS profile name used to resolve the Env file path. Defaults to 'default'.
-        Ignored in WinPE.
-
     .PARAMETER DiskNumber
         Specifies the local disk number to use for deployment. The disk number must
         exist in the local disk inventory detected by OSDCloud.
@@ -131,11 +127,6 @@ function Deploy-OSDCloud {
         Deploy-OSDCloud -CLI -OperatingSystem 'Windows 11 24H2' -OSEdition 'Enterprise'
 
         Runs in CLI mode using dynamic runtime overrides from the selected workflow.
-
-    .EXAMPLE
-        Deploy-OSDCloud -ProfileName 'Lab'
-
-        Launches the OSDCloud graphical UX using the 'Lab' profile Env path.
 
     .EXAMPLE
         Deploy-OSDCloud -CLI -DiskNumber 1
@@ -256,32 +247,6 @@ function Deploy-OSDCloud {
         [Parameter(Mandatory = $false)]
         [System.Management.Automation.SwitchParameter]
         $Force,
-
-        [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({
-                param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-
-                $profileNames = @('default')
-                if ($env:SystemDrive -ne 'X:' -and $env:ProgramData) {
-                    $profileRoot = Join-Path -Path $env:ProgramData -ChildPath 'OSDeployCore\OSDCloud\Profiles'
-                    if (Test-Path -Path $profileRoot -PathType Container) {
-                        $directoryNames = Get-ChildItem -Path $profileRoot -Directory -ErrorAction SilentlyContinue |
-                            Select-Object -ExpandProperty Name
-                        if ($directoryNames) {
-                            $profileNames += $directoryNames
-                        }
-                    }
-                }
-
-                foreach ($profileName in ($profileNames | Sort-Object -Unique)) {
-                    if ($profileName -like "$wordToComplete*") {
-                        [System.Management.Automation.CompletionResult]::new($profileName, $profileName, 'ParameterValue', $profileName)
-                    }
-                }
-            })]
-        [ValidateNotNullOrEmpty()]
-        [System.String]
-        $ProfileName = 'default',
 
         [Parameter(Mandatory = $false, HelpMessage = 'Skips the custom workflow verification prompt.')]
         [System.Management.Automation.SwitchParameter]
@@ -454,7 +419,6 @@ function Deploy-OSDCloud {
                 OSDModel              = $global:OSDCoreDevice.OSDModel
                 OSDProduct            = $global:OSDCoreDevice.OSDProduct
                 ProcessorArchitecture = $global:OSDCoreDevice.ProcessorArchitecture
-                ProfileName           = $ProfileName
                 WorkflowName          = $WorkflowName
             }
             $initializeOSDCloudDeployCommand = Get-Command -Name 'Initialize-DeployOSDCloud' -ErrorAction Ignore
