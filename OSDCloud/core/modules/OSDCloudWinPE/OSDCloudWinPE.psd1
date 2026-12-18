@@ -1,6 +1,6 @@
 ﻿@{
     RootModule           = 'OSDCloudWinPE.psm1'
-    ModuleVersion        = '26.12.17'
+    ModuleVersion        = '26.12.18.1'
     GUID                 = 'bcd062a1-829c-4230-a7d1-ab28d8f41f44'
     Author               = 'David Segura'
     CompanyName          = 'Recast Software'
