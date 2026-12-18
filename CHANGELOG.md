@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 26.12.18 - December 18, 2026
+
+### Added
+
+- Added an operating system catalog snapshot for Windows 11 build `26300.10251`.
+
+### Changed
+
+- Refreshed the HP, Microsoft Surface and Lenovo driver pack catalogs.
+- Module version bumped from `26.12.17` to `26.12.18.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
+
 ## 26.12.17 - December 17, 2026
 
 ### Added
