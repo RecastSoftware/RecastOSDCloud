@@ -11,7 +11,7 @@ function step-preinstall-removeusbdriveletter {
     #>
 
     # Store the USB Partitions
-    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB'})
+    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB' -and $_.NumberOfPartitions -gt 0})
     $global:OSDCloudWorkflowInvoke.USBPartitions = @(
         foreach ($usbDisk in $usbDisks) {
             Get-Partition -DiskNumber $usbDisk.Number

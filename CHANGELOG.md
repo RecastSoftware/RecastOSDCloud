@@ -44,6 +44,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Fix an error during USB drive letter removal by skipping USB disks without partitions, such as empty built-in SD card readers.
 - Fix `step-Add-WindowsDriver-OemWinRE` never adding the WinPE drivers to WinRE. The mount result was discarded, so `winre.wim` was mounted and saved without any driver injection.
 - Fix keyboard navigation in the `recast` deployment GUI: focus Start initially, use a text-only default Start button, and allow Tab/Shift+Tab through settings and actions. The status bar now shows manufacturer, model and product.
 - Synchronize internet time before HTTPS probes and updates, so an incorrect clock does not block certificate validation. Log clock corrections and time-source failures without changing the time zone or bypassing TLS validation.
