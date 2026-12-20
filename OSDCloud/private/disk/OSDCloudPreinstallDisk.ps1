@@ -97,14 +97,91 @@ namespace OSDCloud.Preinstall {
     return $attributes
 }
 
+function Get-OSDCloudPreinstallBootSourceDiskNumber {
+    <#
+    .SYNOPSIS
+        Identifies the physical disk containing the WinPE boot image
+    .DESCRIPTION
+        Resolves the WinPE RAM disk source drive to its physical disk. A USB
+        source whose drive letter was removed is resolved from the saved disk
+        identity. Throws if the source cannot be identified uniquely.
+    .PARAMETER Disks
+        Current Win32_DiskDrive inventory.
+    .EXAMPLE
+        PS> Get-OSDCloudPreinstallBootSourceDiskNumber -Disks @(Get-CimInstance Win32_DiskDrive)
+
+        Identifies the disk containing the WinPE source drive.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        System.Int32. Returns the source disk number.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]]$Disks
+    )
+
+    try {
+        $source = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control' `
+            -Name PEBootRamdiskSourceDrive -ErrorAction Stop).PEBootRamdiskSourceDrive
+    }
+    catch {
+        throw "Cannot identify the WinPE boot source drive: $($_.Exception.Message)"
+    }
+    if ([string]$source -notmatch '^([A-Za-z]:)\\?$' -or $Matches[1] -eq $env:SystemDrive) {
+        throw "Cannot identify the WinPE boot source drive from '$source'."
+    }
+    $sourceLetter = $Matches[1]
+    $removed = @($global:OSDCloudWorkflowInvoke.USBPartitions |
+        Where-Object { $_.Removed -eq $true -and $_.DriveLetter -eq $sourceLetter })
+    if ($removed.Count -gt 1) {
+        throw "WinPE boot source drive $sourceLetter has an ambiguous saved USB identity."
+    }
+    if ($removed.Count -eq 1) {
+        $saved = $removed[0]
+        $matches = @($Disks | Where-Object { $_.Index -eq $saved.DiskNumber })
+        if ($matches.Count -ne 1 -or [string]::IsNullOrWhiteSpace($saved.PNPDeviceID) -or
+            [string]$matches[0].PNPDeviceID -ne [string]$saved.PNPDeviceID -or
+            [string]$matches[0].SerialNumber -ne [string]$saved.SerialNumber -or
+            [uint64]$matches[0].Size -ne [uint64]$saved.Size) {
+            throw "WinPE boot source drive $sourceLetter no longer matches its saved USB disk identity."
+        }
+        return [int]$matches[0].Index
+    }
+
+    $logicalDisks = @(Get-CimInstance -ClassName Win32_LogicalDisk `
+        -Filter "DeviceID = '$sourceLetter'" -ErrorAction Stop)
+    if ($logicalDisks.Count -ne 1) {
+        throw "WinPE boot source drive $sourceLetter is unavailable or ambiguous."
+    }
+    $partitions = @(Get-CimAssociatedInstance -InputObject $logicalDisks[0] `
+        -Association Win32_LogicalDiskToPartition -ResultClassName Win32_DiskPartition -ErrorAction Stop)
+    if ($partitions.Count -ne 1 -or $null -eq $partitions[0].DiskIndex) {
+        throw "WinPE boot source drive $sourceLetter cannot be mapped to one disk partition."
+    }
+    $matches = @($Disks | Where-Object { $_.Index -eq $partitions[0].DiskIndex })
+    if ($matches.Count -ne 1) {
+        throw "WinPE boot source drive $sourceLetter cannot be mapped to one physical disk."
+    }
+    return [int]$matches[0].Index
+}
+
 function Get-OSDCloudPreinstallDiskInventory {
     <#
     .SYNOPSIS
         Discovers disks and their preinstall eligibility without Storage cmdlets
     .DESCRIPTION
         Uses Win32 disk, partition, and Plug and Play inventory. Disk ancestry
-        must be available to distinguish USB and virtual devices. An unknown
-        state is not eligible for destructive operations.
+        must be available to distinguish USB and virtual devices. The WinPE
+        boot source must resolve to a physical disk. An unknown state is not
+        eligible for destructive operations.
     .EXAMPLE
         PS> Get-OSDCloudPreinstallDiskInventory
 
@@ -125,6 +202,7 @@ function Get-OSDCloudPreinstallDiskInventory {
     $Error.Clear()
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
     $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
+    $bootSourceDiskNumber = Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $disks
     $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
     $devices = @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop)
     $deviceMap = @{}
@@ -230,8 +308,8 @@ function Get-OSDCloudPreinstallDiskInventory {
         if (-not $reason -and ($disk.ConfigManagerErrorCode -ne 0 -or $disk.Status -ne 'OK' -or $disk.MediaLoaded -ne $true)) {
             $reason = 'Disk health or media availability cannot be verified.'
         }
-        if (-not $reason -and @($diskPartitions | Where-Object { $null -eq $_.BootPartition -or $_.BootPartition -eq $true }).Count -gt 0) {
-            $reason = 'Disk contains a boot partition or its boot status is unknown.'
+        if (-not $reason -and $number -eq $bootSourceDiskNumber) {
+            $reason = 'Disk contains the WinPE boot source.'
         }
         if (-not $reason -and ([uint64]$disk.Size -le 15GB)) {
             $reason = 'Disk is too small for deployment.'

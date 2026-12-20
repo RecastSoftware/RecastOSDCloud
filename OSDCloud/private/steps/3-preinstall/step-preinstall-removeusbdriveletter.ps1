@@ -36,6 +36,9 @@ function step-preinstall-removeusbdriveletter {
                 }
                 $volumes += [pscustomobject]@{
                     DiskNumber = $disk.Number
+                    PNPDeviceID = $disk.PNPDeviceID
+                    SerialNumber = $disk.SerialNumber
+                    Size = $disk.Size
                     DriveLetter = $letter
                     VolumeId = $volumeIds[0]
                     Removed = $false

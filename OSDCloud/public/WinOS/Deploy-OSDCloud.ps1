@@ -22,11 +22,13 @@ function Deploy-OSDCloud {
 
         Preinstall validates disk identity, Plug and Play ancestry, native disk
         attributes, and partition information without Storage cmdlets. USB,
-        virtual, offline, read-only, and uncertain disks are not cleared. A disk
-        with an active boot partition is also refused, even if it is not the
-        currently running system disk. Partitioning requires a successful clear
-        in the same workflow and free C: and S: letters, plus R: when recovery
-        is enabled. USB letters are temporarily removed and then restored.
+        virtual, offline, read-only, and uncertain disks are not cleared. The
+        WinPE boot source disk is protected, and clearing stops if its source
+        drive cannot be mapped to a physical disk. An existing boot partition
+        on another eligible target does not prevent reimaging. Partitioning
+        requires a successful clear in the same workflow and free C: and S:
+        letters, plus R: when recovery is enabled. USB letters are temporarily
+        removed and then restored.
 
         OSDCloud collects anonymous analytic data about the deployment environment and
         system configuration to help improve the product. No personally identifiable
