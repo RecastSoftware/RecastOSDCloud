@@ -53,6 +53,9 @@ BeforeAll {
 
 Describe 'Initialize-OSDCoreDevice startup disk discovery' {
     BeforeEach {
+        $IsVM = $false
+        $ComputerManufacturer = 'Contoso'
+        $ComputerModel = 'Computer'
         $classWin32DiskDrive = @(
             [pscustomobject]@{
                 Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; Model = 'Internal SSD'
@@ -104,6 +107,41 @@ Describe 'Initialize-OSDCoreDevice startup disk discovery' {
         @($LocalDisk | ForEach-Object Number) | Should -Be @(0, 5, 10)
         @($USBDisk | ForEach-Object Number) | Should -Be @(1)
         Should -Invoke Write-Warning -Times 0 -Exactly -ParameterFilter { $Message -like '*disk 3*Get-Disk did not*' }
+    }
+
+    It 'includes a Hyper-V guest disk for initialization without admitting other virtual disks' {
+        $IsVM = $true
+        $ComputerManufacturer = 'Microsoft Corporation'
+        $ComputerModel = 'Virtual Machine'
+        $classWin32DiskDrive[0].Model = 'Msft Virtual Disk'
+        $classWin32DiskDrive[0].PNPDeviceID = 'SCSI\DISK&VEN_MSFT&PROD_VIRTUAL_DISK\0'
+        Mock Get-Disk {
+            [pscustomobject]@{ Number = 0; DiskNumber = 0; FriendlyName = 'Msft Virtual Disk'; Size = 100GB
+                IsOffline = $false; OperationalStatus = 'Online'; BusType = 'Virtual' }
+        }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 1
+        $LocalDisk[0].Number | Should -Be 0
+    }
+
+    It 'excludes virtual disk candidates from initialization for <Scenario>' -TestCases @(
+        @{ Scenario = 'physical host'; VM = $false; Manufacturer = 'Microsoft Corporation'; Model = 'Virtual Machine'; Pnp = 'SCSI\DISK&VEN_MSFT&PROD_VIRTUAL_DISK\0'; Bus = 'Virtual' }
+        @{ Scenario = 'other VM'; VM = $true; Manufacturer = 'VMware'; Model = 'Virtual Machine'; Pnp = 'SCSI\DISK&VEN_MSFT&PROD_VIRTUAL_DISK\0'; Bus = 'Virtual' }
+        @{ Scenario = 'mounted VHD'; VM = $true; Manufacturer = 'Microsoft Corporation'; Model = 'Virtual Machine'; Pnp = 'ROOT\VHD\0'; Bus = 'Virtual' }
+        @{ Scenario = 'file-backed virtual disk'; VM = $true; Manufacturer = 'Microsoft Corporation'; Model = 'Virtual Machine'; Pnp = 'SCSI\DISK&VEN_MSFT&PROD_VIRTUAL_DISK\0'; Bus = 'File Backed Virtual' }
+    ) {
+        param ($VM, $Manufacturer, $Model, $Pnp, $Bus)
+        $IsVM = $VM
+        $ComputerManufacturer = $Manufacturer
+        $ComputerModel = $Model
+        $classWin32DiskDrive[0].Model = 'Virtual Disk'
+        $classWin32DiskDrive[0].PNPDeviceID = $Pnp
+        $script:testBus = $Bus
+        Mock Get-Disk {
+            [pscustomobject]@{ Number = 0; DiskNumber = 0; IsOffline = $false; OperationalStatus = 'Online'; BusType = $script:testBus }
+        }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 0
     }
 
     It 'rejects malformed, inconsistent, and duplicate disk identities' {

@@ -1,8 +1,10 @@
 BeforeAll {
+    function Invoke-CimMethod { [CmdletBinding()] param ($InputObject, $MethodName, $Arguments) }
     . "$PSScriptRoot\OSDCloudTargetDiskSelection.ps1"
     . "$PSScriptRoot\OSDCloudPreinstallDisk.ps1"
     . "$PSScriptRoot\Get-OSDCloudDiskParameters.ps1"
     . "$PSScriptRoot\Test-OSDCloudDiskLayout.ps1"
+    $script:realInventory = (Get-Item Function:\Get-OSDCloudPreinstallDiskInventory).ScriptBlock
     $originalDevice = $global:OSDCoreDevice
     $originalDeploy = $global:OSDCloudDeploy
     $originalSettings = $global:OSDCloudWorkflowSettingsUser
@@ -82,6 +84,44 @@ Describe 'GUI target disk candidates' {
     It 'rejects a standard disk step with a script block instead of offering a target' {
         $script:task.steps[0] | Add-Member scriptblock 'Write-Output "unexpected"'
         { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*script block*'
+    }
+
+    It 'offers and revalidates an optical-boot Hyper-V target through the real inventory' {
+        $hyperVDisk = [pscustomobject]@{
+            Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; PNPDeviceID = 'SCSI\DISK\0'
+            Model = 'Msft Virtual Disk'; SerialNumber = ''; Size = 50GB; InterfaceType = 'SCSI'
+            ConfigManagerErrorCode = 0; Status = 'OK'; MediaLoaded = $true; Partitions = 0
+        }
+        $global:OSDCoreDevice = [pscustomobject]@{
+            IsVM = $true; ComputerManufacturer = 'Microsoft Corporation'; ComputerModel = 'Virtual Machine'
+            DiskDrives = @($hyperVDisk)
+            LocalDisk = @([pscustomobject]@{ Number = 0; DiskNumber = 0; Size = 50GB; FriendlyName = 'Msft Virtual Disk' })
+        }
+        $script:hyperVDisk = $hyperVDisk
+        $script:hyperVParents = @{ 'SCSI\DISK\0' = 'VMBUS\CONTROLLER\0'; 'VMBUS\CONTROLLER\0' = 'HTREE\ROOT\0'; 'HTREE\ROOT\0' = $null }
+        Mock Get-OSDCloudPreinstallDiskInventory { & $script:realInventory -IgnoreSavedUsb:$IgnoreSavedUsb }
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive' } }
+        Mock Get-CimInstance {
+            switch ($ClassName) {
+                'Win32_DiskDrive' { $script:hyperVDisk }
+                'Win32_PnPEntity' {
+                    [pscustomobject]@{ DeviceID = 'SCSI\DISK\0' }
+                    [pscustomobject]@{ DeviceID = 'VMBUS\CONTROLLER\0' }
+                    [pscustomobject]@{ DeviceID = 'HTREE\ROOT\0' }
+                }
+            }
+        }
+        Mock Invoke-CimMethod {
+            [pscustomobject]@{ ReturnValue = 0; deviceProperties = @([pscustomobject]@{ Data = $script:hyperVParents[$InputObject.DeviceID] }) }
+        }
+        Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 1 } }
+
+        $choices = @(Get-OSDCloudTargetDiskCandidates -Task $script:task)
+        $choices.Count | Should -Be 1
+        $choices[0].Number | Should -Be 0
+        (Confirm-OSDCloudTargetDiskSelection -Selection $choices[0] -Task $script:task).Number | Should -Be 0
+        $script:hyperVParents['VMBUS\CONTROLLER\0'] = 'MISSING\DEVICE'
+        { Confirm-OSDCloudTargetDiskSelection -Selection $choices[0] -Task $script:task } | Should -Throw '*no longer eligible*'
     }
 
     Context 'in full Windows' {

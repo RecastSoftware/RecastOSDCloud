@@ -683,10 +683,14 @@ function Initialize-OSDCoreDevice {
         $isVirtual = $disk.Model -match '^(Microsoft )?Virtual (HD|Disk)' -or
             $disk.PNPDeviceID -match '^ROOT\\(VHD|VIRTUAL)' -or
             ($storageDisk -and $storageDisk.BusType -in @('File Backed Virtual', 'MAX', 'Microsoft Reserved', 'Virtual'))
+        $isHyperVGuestDisk = $IsVM -and $ComputerManufacturer -eq 'Microsoft Corporation' -and
+            $ComputerModel -eq 'Virtual Machine' -and -not $isUsb -and
+            $disk.PNPDeviceID -match '^SCSI\\DISK&VEN_MSFT&PROD_VIRTUAL_DISK' -and
+            (-not $storageDisk -or $storageDisk.BusType -notin @('File Backed Virtual', 'MAX', 'Microsoft Reserved'))
         if ($storageDisk -and -not ($storageDisk.IsOffline -eq $false -and $storageDisk.OperationalStatus -eq 'Online')) {
             continue
         }
-        if ($isVirtual) {
+        if ($isVirtual -and -not $isHyperVGuestDisk) {
             continue
         }
 

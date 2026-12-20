@@ -22,9 +22,10 @@ function Deploy-OSDCloud {
 
         Preinstall validates disk identity, Plug and Play ancestry, native disk
         attributes, and partition information without Storage cmdlets. USB,
-        virtual, offline, read-only, and uncertain disks are not cleared. The
-        WinPE boot source disk is protected, and clearing stops if its source
-        drive cannot be mapped to a physical disk. An existing boot partition
+        offline, read-only, uncertain, and most virtual disks are not cleared.
+        A Hyper-V guest disk with verified VMBUS ancestry may be eligible.
+        The WinPE boot source disk is protected; the source must map to a disk
+        or be identified by WinPE as optical. An existing boot partition
         on another eligible target does not prevent reimaging. Partitioning
         requires a successful clear in the same workflow and free C: and S:
         letters, plus R: when recovery is enabled. USB letters are temporarily

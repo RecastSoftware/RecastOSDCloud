@@ -6,7 +6,16 @@ BeforeAll {
 }
 
 Describe 'Preinstall CIM disk inventory' {
+    BeforeAll {
+        $originalDevice = $global:OSDCoreDevice
+    }
+    AfterAll {
+        $global:OSDCoreDevice = $originalDevice
+    }
     BeforeEach {
+        $global:OSDCoreDevice = [pscustomobject]@{
+            IsVM = $false; ComputerManufacturer = 'Contoso'; ComputerModel = 'Computer'
+        }
         $script:disks = @(
             [pscustomobject]@{
                 Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; PNPDeviceID = 'SCSI\DISK\0'
@@ -108,6 +117,72 @@ Describe 'Preinstall CIM disk inventory' {
         $disk = @(Get-OSDCloudPreinstallDiskInventory)
         $disk[0].Eligible | Should -BeTrue
     }
+
+    Context 'Hyper-V guest disk' {
+        BeforeEach {
+            $global:OSDCoreDevice = [pscustomobject]@{
+                IsVM = $true; ComputerManufacturer = 'Microsoft Corporation'; ComputerModel = 'Virtual Machine'
+            }
+            $script:disks[0].Model = 'Msft Virtual Disk'
+            $script:devices += [pscustomobject]@{ DeviceID = 'VMBUS\CONTROLLER\0' }
+            $script:parents['SCSI\DISK\0'] = 'VMBUS\CONTROLLER\0'
+            $script:parents['VMBUS\CONTROLLER\0'] = 'HTREE\ROOT\0'
+            Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = [uint64]0; BusType = 1 } }
+        }
+
+        It 'admits a healthy VMBUS disk and checks its native attributes' {
+            $disk = @(Get-OSDCloudPreinstallDiskInventory)[0]
+            $disk.BusType | Should -Be 'Hyper-V'
+            $disk.Eligible | Should -BeTrue
+            Should -Invoke Get-OSDCloudPreinstallDiskAttributes -Times 1 -Exactly
+        }
+
+        It 'fails closed for Hyper-V disk <Scenario>' -TestCases @(
+            @{ Scenario = 'non-Hyper-V host' }
+            @{ Scenario = 'non-VM host' }
+            @{ Scenario = 'USB ancestor' }
+            @{ Scenario = 'VHD ancestor' }
+            @{ Scenario = 'other virtual model' }
+            @{ Scenario = 'incomplete ancestry' }
+            @{ Scenario = 'source disk' }
+            @{ Scenario = 'file-backed bus' }
+            @{ Scenario = 'storage spaces bus' }
+            @{ Scenario = 'USB bus' }
+            @{ Scenario = 'offline' }
+            @{ Scenario = 'read-only' }
+            @{ Scenario = 'unhealthy' }
+            @{ Scenario = 'unavailable attributes' }
+        ) {
+            param ($Scenario)
+            switch ($Scenario) {
+                'non-Hyper-V host' { $global:OSDCoreDevice.ComputerManufacturer = 'Contoso' }
+                'non-VM host' { $global:OSDCoreDevice.IsVM = $false }
+                'USB ancestor' {
+                    $script:devices += [pscustomobject]@{ DeviceID = 'USB\STORAGE\0' }
+                    $script:parents['SCSI\DISK\0'] = 'USB\STORAGE\0'
+                    $script:parents['USB\STORAGE\0'] = 'VMBUS\CONTROLLER\0'
+                }
+                'VHD ancestor' {
+                    $script:devices += [pscustomobject]@{ DeviceID = 'ROOT\VHD\0' }
+                    $script:parents['SCSI\DISK\0'] = 'ROOT\VHD\0'
+                    $script:parents['ROOT\VHD\0'] = 'VMBUS\CONTROLLER\0'
+                }
+                'other virtual model' { $script:disks[0].Model = 'VMware Virtual Disk' }
+                'incomplete ancestry' { $script:parents['VMBUS\CONTROLLER\0'] = 'MISSING\DEVICE' }
+                'source disk' { Mock Get-OSDCloudPreinstallBootSourceDiskNumber { 0 } }
+                'file-backed bus' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 15 } } }
+                'storage spaces bus' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 16 } } }
+                'USB bus' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 7 } } }
+                'offline' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 1; BusType = 1 } } }
+                'read-only' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 2; BusType = 1 } } }
+                'unhealthy' { $script:disks[0].Status = 'Error' }
+                'unavailable attributes' { Mock Get-OSDCloudPreinstallDiskAttributes { throw 'Synthetic failure' }; Mock Write-Warning {} }
+            }
+            $disk = @(Get-OSDCloudPreinstallDiskInventory)[0]
+            $disk.Eligible | Should -BeFalse
+            $disk.Reason | Should -Not -BeNullOrEmpty
+        }
+    }
 }
 
 Describe 'WinPE boot source disk identification' {
@@ -138,6 +213,24 @@ Describe 'WinPE boot source disk identification' {
         }
     }
 
+    It 'accepts an explicitly identified optical boot without a source drive letter' {
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive' } }
+        @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
+        Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly
+    }
+
+    It 'accepts optical boot when the source drive property is empty' {
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive'; PEBootRamdiskSourceDrive = '' } }
+        @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
+    }
+
+    It 'accepts a source letter only when its optical drive and boot type agree' {
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive'; PEBootRamdiskSourceDrive = 'E:' } }
+        Mock Get-CimInstance { [pscustomobject]@{ DeviceID = 'E:'; DriveType = 5 } }
+        @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
+        Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly
+    }
+
     It 'retains the source disk identity after its USB letter is removed' {
         $global:OSDCloudWorkflowInvoke.USBPartitions = @([pscustomobject]@{
             DriveLetter = 'E:'; Removed = $true; DiskNumber = 1
@@ -158,6 +251,8 @@ Describe 'WinPE boot source disk identification' {
 
     It 'fails closed for <Scenario>' -TestCases @(
         @{ Scenario = 'missing registry value' }
+        @{ Scenario = 'unidentified boot type' }
+        @{ Scenario = 'contradictory optical source' }
         @{ Scenario = 'invalid source drive' }
         @{ Scenario = 'RAM drive source' }
         @{ Scenario = 'missing logical drive' }
@@ -168,6 +263,13 @@ Describe 'WinPE boot source disk identification' {
         param ($Scenario)
         switch ($Scenario) {
             'missing registry value' { Mock Get-ItemProperty { throw 'not found' } }
+            'unidentified boot type' {
+                Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:SourceUnidentified' } }
+            }
+            'contradictory optical source' {
+                Mock Get-CimInstance { [pscustomobject]@{ DeviceID = 'E:'; DriveType = 5 } }
+                Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:SourceIdentified'; PEBootRamdiskSourceDrive = 'E:' } }
+            }
             'invalid source drive' { Mock Get-ItemProperty { [pscustomobject]@{ PEBootRamdiskSourceDrive = '' } } }
             'RAM drive source' { Mock Get-ItemProperty { [pscustomobject]@{ PEBootRamdiskSourceDrive = 'X:' } } }
             'missing logical drive' { Mock Get-CimInstance {} }
