@@ -104,6 +104,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
                                 <RowDefinition Height="20" />
                                 <RowDefinition Height="32" />
                                 <RowDefinition Height="32" />
@@ -125,28 +126,32 @@
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="Task Sequence" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
                             <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TaskSequenceCombo" Margin="4" Height="24" FontWeight="SemiBold" />
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Operating System" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="OperatingSystemCombo" Margin="4" Height="24" FontWeight="SemiBold" />
-                            <TextBlock Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="3" x:Name="SelectedIdText" Text="Default Windows 11 26H2 amd64 Retail en-us 26300.9457" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" Margin="4" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Target Disk" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TargetDiskCombo" Margin="4" Height="24" FontWeight="SemiBold" AutomationProperties.Name="Target Disk" />
+                            <TextBlock Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" x:Name="TargetDiskStatus" VerticalAlignment="Center" Foreground="#3b455a" TextTrimming="CharacterEllipsis" Margin="4" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Operating System" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="OperatingSystemCombo" Margin="4" Height="24" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="3" x:Name="SelectedIdText" Text="Default Windows 11 26H2 amd64 Retail en-us 26300.9457" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" Margin="4" />
                             
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Language" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="OSLanguageCodeCombo" Margin="4" Height="24" FontWeight="SemiBold" />
-                            <TextBlock Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="3" x:Name="SelectedOSLanguageText" Text="English (United States)" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" Margin="4" />
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Language" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="4" Grid.Column="1" x:Name="OSLanguageCodeCombo" Margin="4" Height="24" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="4" Grid.Column="3" Grid.ColumnSpan="3" x:Name="SelectedOSLanguageText" Text="English (United States)" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" Margin="4" />
                             
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Edition" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="4" Grid.Column="1" x:Name="OSEditionCombo" Margin="4" Height="24" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Edition" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="5" Grid.Column="1" x:Name="OSEditionCombo" Margin="4" Height="24" FontWeight="SemiBold" />
                             
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Activation" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="5" Grid.Column="1" x:Name="OSActivationCombo" Margin="4" Height="24" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Activation" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="6" Grid.Column="1" x:Name="OSActivationCombo" Margin="4" Height="24" FontWeight="SemiBold" />
                             
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="FileName" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <TextBlock Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="5" Margin="4" x:Name="SelectedFileNameText" Text="Default 26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_x64FRE_en-us.esd" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="FileName" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <TextBlock Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="5" Margin="4" x:Name="SelectedFileNameText" Text="Default 26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_x64FRE_en-us.esd" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" />
                             
-                            <TextBlock Grid.Row="8" Grid.Column="0" Text="DriverPack" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="5" x:Name="DriverPackCombo" Margin="4" Height="24" FontWeight="SemiBold" SelectedIndex="0" />
+                            <TextBlock Grid.Row="9" Grid.Column="0" Text="DriverPack" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
+                            <ComboBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="5" x:Name="DriverPackCombo" Margin="4" Height="24" FontWeight="SemiBold" SelectedIndex="0" />
                             
-                            <TextBlock Grid.Row="9" Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Text="DriverPack Url" Margin="4" />
-                            <TextBlock Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="5" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" x:Name="DriverPackUrlText" Text="None" Margin="4" />
+                            <TextBlock Grid.Row="10" Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Text="DriverPack Url" Margin="4" />
+                            <TextBlock Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="5" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="DarkGray" TextWrapping="Wrap" x:Name="DriverPackUrlText" Text="None" Margin="4" />
                         </Grid>
                     </ScrollViewer>
                 </Border>

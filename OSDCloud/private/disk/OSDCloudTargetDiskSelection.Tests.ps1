@@ -1,0 +1,100 @@
+BeforeAll {
+    . "$PSScriptRoot\OSDCloudTargetDiskSelection.ps1"
+    . "$PSScriptRoot\OSDCloudPreinstallDisk.ps1"
+    . "$PSScriptRoot\Get-OSDCloudDiskParameters.ps1"
+    . "$PSScriptRoot\Test-OSDCloudDiskLayout.ps1"
+    $originalDevice = $global:OSDCoreDevice
+    $originalDeploy = $global:OSDCloudDeploy
+    $originalSettings = $global:OSDCloudWorkflowSettingsUser
+    $originalDrive = $env:SystemDrive
+}
+
+AfterAll {
+    $global:OSDCoreDevice = $originalDevice
+    $global:OSDCloudDeploy = $originalDeploy
+    $global:OSDCloudWorkflowSettingsUser = $originalSettings
+    $env:SystemDrive = $originalDrive
+}
+
+Describe 'GUI target disk candidates' {
+    BeforeEach {
+        $env:SystemDrive = 'X:'
+        $global:OSDCloudDeploy = [pscustomobject]@{ DiskSizeOS = $null }
+        $global:OSDCloudWorkflowSettingsUser = [pscustomobject]@{
+            RecoveryPartition = [pscustomobject]@{ Force = $false; Skip = $false }
+        }
+        $script:disks = @(
+            [pscustomobject]@{ Number = 0; Eligible = $true; PNPDeviceID = 'PCI\DISK0'; SerialNumber = 'zero'; Size = 100GB; DeviceID = '\\.\PHYSICALDRIVE0'; FriendlyName = 'First SSD' }
+            [pscustomobject]@{ Number = 1; Eligible = $true; PNPDeviceID = 'PCI\DISK1'; SerialNumber = 'one'; Size = 200GB; DeviceID = '\\.\PHYSICALDRIVE1'; FriendlyName = 'Second SSD' }
+            [pscustomobject]@{ Number = 2; Eligible = $false; PNPDeviceID = 'USB\DISK2'; SerialNumber = 'two'; Size = 64GB; DeviceID = '\\.\PHYSICALDRIVE2'; FriendlyName = 'USB' }
+        )
+        $global:OSDCoreDevice = [pscustomobject]@{
+            IsVM = $false
+            LocalDisk = @([pscustomobject]@{ Number = 0; DiskNumber = 0; Size = 100GB; FriendlyName = 'First SSD' })
+            DiskDrives = @(
+                [pscustomobject]@{ Index = 0; PNPDeviceID = 'PCI\DISK0'; SerialNumber = 'zero'; Size = 100GB }
+                [pscustomobject]@{ Index = 1; PNPDeviceID = 'PCI\DISK1'; SerialNumber = 'one'; Size = 200GB }
+                [pscustomobject]@{ Index = 2; PNPDeviceID = 'USB\DISK2'; SerialNumber = 'two'; Size = 64GB }
+            )
+        }
+        $script:task = [pscustomobject]@{ steps = @(
+            [pscustomobject]@{ command = 'step-preinstall-partitiontargetdisk'; parameters = [pscustomobject]@{} }
+        ) }
+        Mock Get-OSDCloudPreinstallDiskInventory { $script:disks }
+    }
+
+    It 'lists eligible startup identities including disk zero, without Storage cmdlets' {
+        $choices = @(Get-OSDCloudTargetDiskCandidates -Task $script:task)
+        @($choices.Number) | Should -Be @(0, 1)
+        $choices[0].DisplayName | Should -Match 'Disk 0.*First SSD.*100 GB'
+        $choices[1].Disk.Number | Should -Be 1
+        Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 1 -Exactly -ParameterFilter { $IgnoreSavedUsb }
+    }
+
+    It 'excludes unsafe, duplicate, changed and insufficient disks' {
+        $script:disks[0].SerialNumber = 'changed'
+        $global:OSDCloudDeploy.DiskSizeOS = 201GB
+        @(Get-OSDCloudTargetDiskCandidates -Task $script:task).Count | Should -Be 0
+        $global:OSDCloudDeploy.DiskSizeOS = $null
+        $script:disks += $script:disks[1]
+        @(Get-OSDCloudTargetDiskCandidates -Task $script:task).Count | Should -Be 0
+    }
+
+    It 'uses the selected task recovery settings when filtering capacity' {
+        $global:OSDCloudDeploy.DiskSizeOS = 99GB
+        $script:task.steps[0].parameters | Add-Member RecoveryPartitionSkip $true
+        @(Get-OSDCloudTargetDiskCandidates -Task $script:task).Count | Should -Be 2
+        $script:task.steps[0].parameters.RecoveryPartitionSkip = $false
+        @(Get-OSDCloudTargetDiskCandidates -Task $script:task).Number | Should -Be 1
+    }
+
+    It 'rejects a selection whose current identity changed' {
+        $selection = @(Get-OSDCloudTargetDiskCandidates -Task $script:task)[0]
+        $script:disks[0].PNPDeviceID = 'PCI\OTHER'
+        { Confirm-OSDCloudTargetDiskSelection -Selection $selection -Task $script:task } | Should -Throw '*no longer eligible*'
+    }
+
+    It 'surfaces an unavailable WinPE source instead of choosing a disk' {
+        Mock Get-OSDCloudPreinstallDiskInventory { throw 'WinPE source unavailable' }
+        { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*WinPE source unavailable*'
+    }
+
+    It 'rejects a standard disk step with a script block instead of offering a target' {
+        $script:task.steps[0] | Add-Member scriptblock 'Write-Output "unexpected"'
+        { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*script block*'
+    }
+}
+
+Describe 'Target disk picker workflow resolution' {
+    BeforeEach {
+        $root = Join-Path $TestDrive 'workflow'
+        New-Item -ItemType Directory -Force -Path "$root\default\ux", "$root\recast\ui", "$root\custom\ui", "$root\fallback" | Out-Null
+        Set-Content -Path "$root\default\ux\MainWindow.ps1", "$root\recast\ui\MainWindow.ps1", "$root\custom\ui\MainWindow.ps1" -Value '# test'
+    }
+    It 'recognizes the default, recast, and fallback UI but not a custom override' {
+        Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName 'default' -WorkflowsRootPath $root | Should -BeTrue
+        Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName 'recast' -WorkflowsRootPath $root | Should -BeTrue
+        Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName 'fallback' -WorkflowsRootPath $root | Should -BeTrue
+        Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName 'custom' -WorkflowsRootPath $root | Should -BeFalse
+    }
+}

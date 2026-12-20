@@ -19,6 +19,7 @@ BeforeAll {
     }
     . "$PSScriptRoot\disk\Get-OSDCloudDiskParameters.ps1"
     . "$PSScriptRoot\disk\Test-OSDCloudDiskLayout.ps1"
+    . "$PSScriptRoot\disk\OSDCloudTargetDiskSelection.ps1"
     . "$PSScriptRoot\core-cache\Initialize-OSDCoreCache.ps1"
     . "$PSScriptRoot\core-driverpack\Initialize-ModuleCoreDriverPacks.ps1"
     . "$PSScriptRoot\core-driverpack\Get-OSDCoreModelDriversCacheObject.ps1"
@@ -196,6 +197,18 @@ Describe 'Initialize-DeployOSDCloud ModelDrivers defaults' {
     It 'rejects an oversized OS partition during initialization' {
         { Initialize-DeployOSDCloud -DiskSizeOS 100GB } | Should -Throw '*target disk capacity*'
         Should -Invoke Initialize-OSDCloudWorkflowTasks -Times 0 -Exactly
+    }
+
+    It 'defers an oversized initial target for GUI selection' {
+        Initialize-DeployOSDCloud -DiskSizeOS 100GB -DeferDiskSelection
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 0
+        Should -Invoke Initialize-OSDCloudWorkflowTasks -Times 1 -Exactly
+    }
+
+    It 'continues GUI initialization without silently replacing a missing explicit target' {
+        Initialize-DeployOSDCloud -DiskNumber 8 -DeferDiskSelection -WarningAction SilentlyContinue
+        $global:OSDCloudDeploy.DeploymentDisk | Should -BeNullOrEmpty
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -BeNullOrEmpty
     }
 
     It 'falls back for all overrides with exactly one warning for <Case>' -TestCases @(

@@ -8,6 +8,7 @@ BeforeAll {
         . "$ModuleRoot\private\Export-OSDCloudResults.ps1"
         . "$ModuleRoot\private\Send-OSDCloudResults.ps1"
         . "$ModuleRoot\private\Initialize-DeployOSDCloud.ps1"
+        . "$ModuleRoot\private\disk\OSDCloudTargetDiskSelection.ps1"
         . "$ModuleRoot\private\Update-OSDCloudCoreCatalogOS.ps1"
         . "$ModuleRoot\private\core-license\Get-OSDCoreLicense.ps1"
         . "$ModuleRoot\private\core-license\Test-OSDCoreLicense.ps1"
@@ -72,6 +73,23 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Mock Write-Host {} -ModuleName DiskParameterDeploymentTests
         Mock Out-Host {} -ModuleName DiskParameterDeploymentTests
         Mock Format-List { $InputObject } -ModuleName DiskParameterDeploymentTests
+    }
+
+    It 'defers target validation only for a supported GUI, not CLI' -TestCases @(
+        @{ CLI = $false; Expected = $true }
+        @{ CLI = $true; Expected = $false }
+    ) {
+        param ($CLI, $Expected)
+        Mock Test-OSDCloudTargetDiskPickerWorkflow { $true } -ModuleName DiskParameterDeploymentTests
+        Deploy-OSDCloud -CLI:$CLI
+        Should -Invoke Initialize-DeployOSDCloud -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter {
+            [bool]$DeferDiskSelection -eq $Expected
+        }
+        if (-not $CLI) {
+            Should -Invoke Test-OSDCloudTargetDiskPickerWorkflow -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter {
+                [System.IO.Path]::GetFullPath($WorkflowsRootPath) -eq [System.IO.Path]::GetFullPath("$moduleRoot\workflow")
+            }
+        }
     }
 
     It 'records completed results for CLI=<CLI> before terminal reporting' -TestCases @(

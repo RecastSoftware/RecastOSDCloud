@@ -147,6 +147,15 @@ Describe 'WinPE boot source disk identification' {
         Should -Invoke Get-CimInstance -Times 0 -Exactly
     }
 
+    It 'ignores stale saved USB state when resolving a newly mounted GUI source' {
+        $global:OSDCloudWorkflowInvoke.USBPartitions = @([pscustomobject]@{
+            DriveLetter = 'E:'; Removed = $true; DiskNumber = 0
+            PNPDeviceID = 'PCI\OLD'; SerialNumber = 'old'; Size = 128GB
+        })
+        Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks -IgnoreSavedUsb | Should -Be 1
+        Should -Invoke Get-CimInstance -Times 1 -Exactly
+    }
+
     It 'fails closed for <Scenario>' -TestCases @(
         @{ Scenario = 'missing registry value' }
         @{ Scenario = 'invalid source drive' }

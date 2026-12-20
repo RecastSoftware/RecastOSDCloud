@@ -107,6 +107,9 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         identity. Throws if the source cannot be identified uniquely.
     .PARAMETER Disks
         Current Win32_DiskDrive inventory.
+    .PARAMETER IgnoreSavedUsb
+        Resolves the currently mounted source drive without using saved USB
+        drive-letter state from a workflow.
     .EXAMPLE
         PS> Get-OSDCloudPreinstallBootSourceDiskNumber -Disks @(Get-CimInstance Win32_DiskDrive)
 
@@ -125,7 +128,9 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     param (
         [Parameter(Mandatory)]
         [AllowEmptyCollection()]
-        [object[]]$Disks
+        [object[]]$Disks,
+
+        [switch]$IgnoreSavedUsb
     )
 
     try {
@@ -139,8 +144,11 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         throw "Cannot identify the WinPE boot source drive from '$source'."
     }
     $sourceLetter = $Matches[1]
-    $removed = @($global:OSDCloudWorkflowInvoke.USBPartitions |
-        Where-Object { $_.Removed -eq $true -and $_.DriveLetter -eq $sourceLetter })
+    $removed = @()
+    if (-not $IgnoreSavedUsb) {
+        $removed = @($global:OSDCloudWorkflowInvoke.USBPartitions |
+            Where-Object { $_.Removed -eq $true -and $_.DriveLetter -eq $sourceLetter })
+    }
     if ($removed.Count -gt 1) {
         throw "WinPE boot source drive $sourceLetter has an ambiguous saved USB identity."
     }
@@ -182,6 +190,8 @@ function Get-OSDCloudPreinstallDiskInventory {
         must be available to distinguish USB and virtual devices. The WinPE
         boot source must resolve to a physical disk. An unknown state is not
         eligible for destructive operations.
+    .PARAMETER IgnoreSavedUsb
+        Resolves the currently mounted source drive without saved USB state.
     .EXAMPLE
         PS> Get-OSDCloudPreinstallDiskInventory
 
@@ -197,12 +207,14 @@ function Get-OSDCloudPreinstallDiskInventory {
         Date:    2026-12-19
     #>
     [CmdletBinding()]
-    param ()
+    param (
+        [switch]$IgnoreSavedUsb
+    )
 
     $Error.Clear()
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
     $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
-    $bootSourceDiskNumber = Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $disks
+    $bootSourceDiskNumber = Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $disks -IgnoreSavedUsb:$IgnoreSavedUsb
     $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
     $devices = @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop)
     $deviceMap = @{}

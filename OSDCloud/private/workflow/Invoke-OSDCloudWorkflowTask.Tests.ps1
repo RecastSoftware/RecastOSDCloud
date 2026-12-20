@@ -97,6 +97,40 @@ Describe 'Workflow disk snapshot and preflight' {
         Should -Invoke step-preinstall-cleartargetdisk -Times 0 -Exactly
     }
 
+    It 'uses the GUI-selected disk for validation and both disk steps despite task overrides' {
+        $global:OSDCloudDeploy | Add-Member GuiTargetDiskSelected $true
+        $global:OSDCoreDevice.LocalDisk += [pscustomobject]@{ Number = 1; Size = 1GB }
+        foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
+            $step | Add-Member parameters ([pscustomobject]@{ DiskNumber = 1 })
+        }
+        Invoke-OSDCloudWorkflowTask
+        Should -Invoke step-preinstall-cleartargetdisk -Times 1 -Exactly -ParameterFilter { $DiskNumber -eq 0 }
+        Should -Invoke step-preinstall-partitiontargetdisk -Times 1 -Exactly -ParameterFilter { $DiskNumber -eq 0 }
+        $global:OSDCloudDeploy.WorkflowTaskObject.steps[0].parameters.DiskNumber | Should -Be 1
+        $global:OSDCloudWorkflowInvoke.DeploymentDiskNumber | Should -Be 0
+    }
+
+    It 'rejects ambiguous positional disk arguments before any GUI-selected disk operation' {
+        $global:OSDCloudDeploy | Add-Member GuiTargetDiskSelected $true
+        $global:OSDCloudDeploy.WorkflowTaskObject.steps[0] | Add-Member args @('1')
+        { Invoke-OSDCloudWorkflowTask } | Should -Throw '*disk arguments*'
+        Should -Invoke step-preinstall-cleartargetdisk -Times 0 -Exactly
+    }
+
+    It 'rejects a command-line disk override before any GUI-selected disk operation' {
+        $global:OSDCloudDeploy | Add-Member GuiTargetDiskSelected $true
+        $global:OSDCloudDeploy.WorkflowTaskObject.steps[0].command = 'step-preinstall-cleartargetdisk -DiskNumber 1'
+        { Invoke-OSDCloudWorkflowTask } | Should -Throw '*disk arguments*'
+        Should -Invoke step-preinstall-cleartargetdisk -Times 0 -Exactly
+    }
+
+    It 'rejects a standard disk step with a script block before any GUI-selected disk operation' {
+        $global:OSDCloudDeploy | Add-Member GuiTargetDiskSelected $true
+        $global:OSDCloudDeploy.WorkflowTaskObject.steps[0] | Add-Member scriptblock 'Write-Output "unexpected"'
+        { Invoke-OSDCloudWorkflowTask } | Should -Throw '*script block*'
+        Should -Invoke step-preinstall-cleartargetdisk -Times 0 -Exactly
+    }
+
     It 'does not run disk preflight for a task without disk operations' {
         $global:OSDCloudDeploy.WorkflowTaskObject.steps = @()
         $global:OSDCloudDeploy.DeploymentDisk = $null

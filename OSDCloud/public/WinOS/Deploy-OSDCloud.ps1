@@ -30,6 +30,14 @@ function Deploy-OSDCloud {
         letters, plus R: when recovery is enabled. USB letters are temporarily
         removed and then restored.
 
+        The default and recast graphical interfaces allow selection of an
+        eligible target disk. A confirmed GUI selection overrides DiskNumber
+        parameters in the standard clear and partition steps. CLI workflow
+        parameters retain their existing precedence. Standard disk steps with
+        inline or positional arguments, or a script block, are rejected when
+        using the picker. Custom disk commands must honor the selected target
+        themselves.
+
         OSDCloud collects anonymous analytic data about the deployment environment and
         system configuration to help improve the product. No personally identifiable
         information (PII) is collected. By using OSDCloud you consent to this collection
@@ -471,6 +479,10 @@ function Deploy-OSDCloud {
 
                     $initializeOSDCloudDeployParameters[$parameterName] = $parameterValue
                 }
+            }
+            if (-not $CLI.IsPresent -and (Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName $WorkflowName `
+                    -WorkflowsRootPath (Join-Path $PSScriptRoot '..\..\workflow'))) {
+                $initializeOSDCloudDeployParameters.DeferDiskSelection = $true
             }
             Initialize-DeployOSDCloud @initializeOSDCloudDeployParameters
             #=================================================
