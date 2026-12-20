@@ -1,6 +1,7 @@
 BeforeAll {
     Add-Type -AssemblyName PresentationFramework
     . "$PSScriptRoot\..\private\disk\OSDCloudTargetDiskSelection.ps1"
+    $script:realTargetDiskCandidates = (Get-Command Get-OSDCloudTargetDiskCandidates).ScriptBlock
     function Get-OSDCloudModuleVersion { 'test' }
     function Get-OSDCoreOperatingSystemCacheObject { param ($OperatingSystemCloudObject) }
     function Get-OSDCoreDriverPackCacheObject { param ($DriverPackCloudObject) }
@@ -87,6 +88,74 @@ Describe 'Target disk selection in deployment windows' {
         $global:OSDCloudDeploy.DeploymentDisk.Number | Should -Be 1
         $global:OSDCloudDeploy.GuiTargetDiskSelected | Should -BeTrue
         $global:OSDCloudDeploy.TimeStart | Should -Not -BeNullOrEmpty
+    }
+
+    It '<Workflow> defaults to the initialized nonzero target and preserves it when the task changes' -TestCases @(
+        @{ Workflow = 'default' }
+        @{ Workflow = 'recast' }
+    ) {
+        param ($Workflow)
+        $global:OSDCloudDeploy.DeploymentDisk = $script:choices[1].Disk
+        $global:OSDCloudDeploy.DeploymentDiskNumber = 1
+        $script:UiTestRoot = if ($Workflow -eq 'default') { "$PSScriptRoot\default\ux" } else { "$PSScriptRoot\recast\ui" }
+        $script:UiTestHook = {
+            param ($window)
+            $combo = $window.FindName('TargetDiskCombo')
+            $combo.SelectedItem.Number | Should -Be 1
+            $window.FindName('TaskSequenceCombo').SelectedIndex = 1
+            $combo.SelectedItem.Number | Should -Be 1
+            $window.FindName('StartButton').RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        }
+        $text = Get-Content -Raw (Join-Path $script:UiTestRoot 'MainWindow.ps1')
+        $text = $text.Replace('$PSScriptRoot', '${script:UiTestRoot}').Replace('$null = $window.ShowDialog()', '& $script:UiTestHook $window')
+        $text = $text.Replace('$window.DialogResult = $true', '$null = $true').Replace('[System.Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable()', '$false')
+        & ([scriptblock]::Create($text))
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 1
+        $global:OSDCloudDeploy.TimeStart | Should -Not -BeNullOrEmpty
+    }
+
+    It '<Workflow> preselects and changes the full Windows target' -TestCases @(
+        @{ Workflow = 'default' }
+        @{ Workflow = 'recast' }
+    ) {
+        param ($Workflow)
+        $originalDrive = $env:SystemDrive
+        try {
+            $env:SystemDrive = 'C:'
+            $global:OSDCoreDevice | Add-Member LocalDisk @(
+                [pscustomobject]@{ Number = 0; Size = (100GB + 2MB); FriendlyName = 'First SSD' }
+                [pscustomobject]@{ Number = 1; Size = (200GB + 2MB); FriendlyName = 'Second SSD' }
+            )
+            $global:OSDCoreDevice | Add-Member DiskDrives @(
+                [pscustomobject]@{ Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; PNPDeviceID = 'PCI\0'; SerialNumber = 'zero'; Size = 100GB }
+                [pscustomobject]@{ Index = 1; DeviceID = '\\.\PHYSICALDRIVE1'; PNPDeviceID = 'PCI\1'; SerialNumber = 'one'; Size = 200GB }
+            )
+            $global:OSDCloudDeploy.DeploymentDisk = $global:OSDCoreDevice.LocalDisk[1]
+            $global:OSDCloudDeploy.DeploymentDiskNumber = 1
+            Mock Get-CimInstance { $global:OSDCoreDevice.DiskDrives }
+            Mock Get-OSDCloudPreinstallDiskInventory { throw 'WinPE inventory must not be used in full Windows.' }
+            Mock Get-OSDCloudTargetDiskCandidates { & $script:realTargetDiskCandidates -Task $Task }
+            $script:UiTestRoot = if ($Workflow -eq 'default') { "$PSScriptRoot\default\ux" } else { "$PSScriptRoot\recast\ui" }
+            $script:UiTestHook = {
+                param ($window)
+                $combo = $window.FindName('TargetDiskCombo')
+                @($combo.ItemsSource).Count | Should -Be 2
+                $combo.SelectedItem.Number | Should -Be 1
+                $window.FindName('StartButton').IsEnabled | Should -BeTrue
+                $combo.SelectedIndex = 0
+                $window.FindName('StartButton').RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+            }
+            $text = Get-Content -Raw (Join-Path $script:UiTestRoot 'MainWindow.ps1')
+            $text = $text.Replace('$PSScriptRoot', '${script:UiTestRoot}').Replace('$null = $window.ShowDialog()', '& $script:UiTestHook $window')
+            $text = $text.Replace('$window.DialogResult = $true', '$null = $true').Replace('[System.Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable()', '$false')
+            & ([scriptblock]::Create($text))
+            $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 0
+            $global:OSDCloudDeploy.TimeStart | Should -Not -BeNullOrEmpty
+            Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
+        }
+        finally {
+            $env:SystemDrive = $originalDrive
+        }
     }
 
     It '<Workflow> requires a choice if the initial disk is not eligible and cancellation does not commit' -TestCases @(
@@ -203,6 +272,9 @@ Describe 'Target disk selection in deployment windows' {
             $disk = $window.FindName('TargetDiskCombo')
             [System.Windows.Controls.Grid]::GetRow($disk) | Should -Be ([System.Windows.Controls.Grid]::GetRow($task) + 1)
             [System.Windows.Automation.AutomationProperties]::GetName($disk) | Should -Be 'Target Disk'
+            if ($Workflow -eq 'default') {
+                $window.FindName('DriverPackUrlText').Text = 'https://example.invalid/drivers/hp-z2-mini-g9/driverpack-example-2026.cab'
+            }
             $window.Show()
             $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
             $ancestor = [System.Windows.Media.VisualTreeHelper]::GetParent($disk)
@@ -214,7 +286,24 @@ Describe 'Target disk selection in deployment windows' {
             $start = $window.FindName('StartButton')
             $point = $start.TranslatePoint([System.Windows.Point]::new(0, 0), $window)
             ($point.Y + $start.ActualHeight) | Should -BeLessOrEqual $window.ActualHeight
-            if ($Workflow -eq 'recast') {
+            if ($Workflow -eq 'default') {
+                $ancestor.ScrollableHeight | Should -Be 0
+                $ancestor.ComputedVerticalScrollBarVisibility | Should -Be 'Collapsed'
+                $url = $window.FindName('DriverPackUrlText')
+                $urlPoint = $url.TranslatePoint([System.Windows.Point]::new(0, 0), $ancestor)
+                ($urlPoint.Y + $url.ActualHeight) | Should -BeLessOrEqual $ancestor.ActualHeight
+
+                $window.Height = 500
+                $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+                $ancestor.ScrollableHeight | Should -BeGreaterThan 0
+                $ancestor.ScrollToEnd()
+                $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+                $urlPoint = $url.TranslatePoint([System.Windows.Point]::new(0, 0), $ancestor)
+                ($urlPoint.Y + $url.ActualHeight) | Should -BeLessOrEqual $ancestor.ActualHeight
+                $point = $start.TranslatePoint([System.Windows.Point]::new(0, 0), $window)
+                ($point.Y + $start.ActualHeight) | Should -BeLessOrEqual $window.ActualHeight
+            }
+            else {
                 $window.Width = 760
                 $window.Height = 560
                 $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)

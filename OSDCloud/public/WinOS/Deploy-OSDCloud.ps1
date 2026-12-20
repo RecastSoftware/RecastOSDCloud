@@ -31,7 +31,12 @@ function Deploy-OSDCloud {
         removed and then restored.
 
         The default and recast graphical interfaces allow selection of an
-        eligible target disk. A confirmed GUI selection overrides DiskNumber
+        eligible target disk, initially using the disk identified during
+        initialization or specified by DiskNumber. In full Windows, the picker
+        uses the initialized local disks for testing; selection does not establish
+        WinPE eligibility. Clearing and partitioning are restricted to WinPE,
+        but other workflow steps can still run in full Windows.
+        A confirmed GUI selection overrides DiskNumber
         parameters in the standard clear and partition steps. CLI workflow
         parameters retain their existing precedence. Standard disk steps with
         inline or positional arguments, or a script block, are rejected when

@@ -17,12 +17,9 @@ function Test-OSDCloudTargetDiskPickerWorkflow {
     )
 }
 
-function Test-OSDCloudTargetDiskLayout {
+function Test-OSDCloudTargetDiskTask {
     [CmdletBinding()]
-    param (
-        [Parameter(Mandatory)]$Disk,
-        $Task
-    )
+    param ($Task)
 
     foreach ($step in @($Task.steps | Where-Object { $_.skip -ne $true -and $_.disable -ne $true })) {
         if ($step.command -match '^\s*step-preinstall-(clear|partition)targetdisk\s+' -or
@@ -31,6 +28,15 @@ function Test-OSDCloudTargetDiskLayout {
             throw "Task step '$($step.name)' uses disk arguments or a script block that cannot be safely reconciled with the selected target disk."
         }
     }
+}
+
+function Test-OSDCloudTargetDiskLayout {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]$Disk,
+        $Task
+    )
+
     $steps = @($Task.steps | Where-Object {
         $_.command -in @('step-preinstall-cleartargetdisk', 'step-preinstall-partitiontargetdisk') -and
         $_.skip -ne $true -and $_.disable -ne $true
@@ -63,8 +69,34 @@ function Get-OSDCloudTargetDiskCandidates {
     [CmdletBinding()]
     param ($Task)
 
+    Test-OSDCloudTargetDiskTask -Task $Task
     if ($env:SystemDrive -ne 'X:') {
-        throw 'Target disk selection requires WinPE.'
+        $currentDisks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
+        $localDisks = @($global:OSDCoreDevice.LocalDisk)
+        foreach ($local in $localDisks) {
+            $numberValue = if ($local.PSObject.Properties['Number']) { $local.Number } else { $local.DiskNumber }
+            $number = 0
+            if (-not [int]::TryParse([string]$numberValue, [ref]$number) -or $number -lt 0) { continue }
+            $localMatches = @($localDisks | Where-Object { $_.Number -eq $number -or $_.DiskNumber -eq $number })
+            $startup = @($global:OSDCoreDevice.DiskDrives | Where-Object { $_.Index -eq $number })
+            $current = @($currentDisks | Where-Object { $_.Index -eq $number })
+            if ($localMatches.Count -ne 1 -or $startup.Count -ne 1 -or $current.Count -ne 1 -or
+                [string]$startup[0].DeviceID -ne "\\.\PHYSICALDRIVE$number" -or
+                [string]$startup[0].DeviceID -ne [string]$current[0].DeviceID -or
+                [string]$startup[0].PNPDeviceID -ne [string]$current[0].PNPDeviceID -or
+                [string]$startup[0].SerialNumber -ne [string]$current[0].SerialNumber -or
+                [uint64]$startup[0].Size -eq 0 -or [uint64]$startup[0].Size -ne [uint64]$current[0].Size) { continue }
+
+            [pscustomobject]@{
+                Number = $number
+                PNPDeviceID = [string]$startup[0].PNPDeviceID
+                SerialNumber = [string]$startup[0].SerialNumber
+                Size = [uint64]$startup[0].Size
+                DisplayName = "Disk $number - $($local.FriendlyName) - $([math]::Round($local.Size / 1GB, 2)) GB"
+                Disk = $local
+            }
+        }
+        return
     }
     $inventory = @(Get-OSDCloudPreinstallDiskInventory -IgnoreSavedUsb)
     foreach ($disk in @($inventory | Where-Object { $_.Eligible } | Sort-Object Number)) {

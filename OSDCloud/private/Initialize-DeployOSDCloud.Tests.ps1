@@ -194,6 +194,15 @@ Describe 'Initialize-DeployOSDCloud ModelDrivers defaults' {
         Should -Invoke Initialize-OSDCoreLicense -Times 0 -Exactly
     }
 
+    It 'uses the initialized first local disk unless DiskNumber selects another' {
+        $global:OSDCoreDevice.LocalDisk += [pscustomobject]@{ Number = 1; FriendlyName = 'Second disk'; Size = 200GB }
+        Initialize-DeployOSDCloud -DeferDiskSelection
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 0
+        Initialize-DeployOSDCloud -DiskNumber 1 -DeferDiskSelection
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 1
+        $global:OSDCloudDeploy.DeploymentDisk.FriendlyName | Should -Be 'Second disk'
+    }
+
     It 'rejects an oversized OS partition during initialization' {
         { Initialize-DeployOSDCloud -DiskSizeOS 100GB } | Should -Throw '*target disk capacity*'
         Should -Invoke Initialize-OSDCloudWorkflowTasks -Times 0 -Exactly

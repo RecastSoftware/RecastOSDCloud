@@ -56,6 +56,13 @@ Describe 'Storage-free partition step' {
         $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk | Should -BeNullOrEmpty
     }
 
+    It 'does not partition disks in full Windows even with a cleared-disk record' {
+        $env:SystemDrive = 'C:'
+        { step-preinstall-partitiontargetdisk } | Should -Throw '*only supported in WinPE*'
+        Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
+    }
+
     It 'forwards fixed sizes, custom labels, and recovery policy' {
         $global:OSDCloudWorkflowInvoke.DiskLabelOS = 'Windows OS'
         $global:OSDCloudWorkflowInvoke.DiskLabelRecovery = 'WinRE'

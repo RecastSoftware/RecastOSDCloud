@@ -146,6 +146,14 @@ Describe 'Storage-free target disk clearing' {
         $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk.PNPDeviceID | Should -Be 'PCI\DISK'
     }
 
+    It 'does not clear disks in full Windows even when force is enabled' {
+        $env:SystemDrive = 'C:'
+        step-preinstall-cleartargetdisk -Confirm:$false -WarningVariable warnings -WarningAction SilentlyContinue
+        $warnings | Should -Match 'only supported in WinPE'
+        Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
+    }
+
     It 'does not clear an ineligible or changed disk' -TestCases @(
         @{ Scenario = 'ineligible' }
         @{ Scenario = 'changed' }

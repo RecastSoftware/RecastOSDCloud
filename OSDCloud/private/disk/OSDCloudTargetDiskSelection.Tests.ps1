@@ -83,6 +83,51 @@ Describe 'GUI target disk candidates' {
         $script:task.steps[0] | Add-Member scriptblock 'Write-Output "unexpected"'
         { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*script block*'
     }
+
+    Context 'in full Windows' {
+        BeforeEach {
+            $env:SystemDrive = 'C:'
+            $global:OSDCoreDevice.LocalDisk += [pscustomobject]@{ Number = 1; DiskNumber = 1; Size = 200GB; FriendlyName = 'Second SSD' }
+            foreach ($disk in $global:OSDCoreDevice.DiskDrives) {
+                $disk | Add-Member DeviceID "\\.\PHYSICALDRIVE$($disk.Index)"
+            }
+            $script:currentDisks = @($global:OSDCoreDevice.DiskDrives | ForEach-Object { $_.PSObject.Copy() })
+            Mock Get-CimInstance { $script:currentDisks }
+        }
+
+        It 'offers initialized local disks without WinPE inventory or layout restrictions' {
+            $global:OSDCloudDeploy.DiskSizeOS = 300GB
+            $global:OSDCoreDevice.LocalDisk[0].Size = 100GB + 2MB
+            $choices = @(Get-OSDCloudTargetDiskCandidates -Task $script:task)
+            @($choices.Number) | Should -Be @(0, 1)
+            $choices[0].Disk | Should -Be $global:OSDCoreDevice.LocalDisk[0]
+            $choices[0].DisplayName | Should -Match 'Disk 0.*First SSD'
+            Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
+            Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_DiskDrive' }
+        }
+
+        It 'excludes changed, missing, or ambiguous disk identities' {
+            $script:currentDisks[0].SerialNumber = 'changed'
+            $script:currentDisks += $script:currentDisks[1]
+            @(Get-OSDCloudTargetDiskCandidates -Task $script:task).Count | Should -Be 0
+        }
+
+        It 'revalidates the selected disk against current Windows inventory' {
+            $selection = @(Get-OSDCloudTargetDiskCandidates -Task $script:task)[0]
+            $script:currentDisks[0].PNPDeviceID = 'PCI\OTHER'
+            { Confirm-OSDCloudTargetDiskSelection -Selection $selection -Task $script:task } | Should -Throw '*no longer eligible*'
+        }
+
+        It 'reports Windows disk inventory failures' {
+            Mock Get-CimInstance { throw 'Synthetic disk inventory failure' }
+            { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*Synthetic disk inventory failure*'
+        }
+
+        It 'rejects ambiguous standard disk steps' {
+            $script:task.steps[0] | Add-Member scriptblock 'Write-Output "unexpected"'
+            { Get-OSDCloudTargetDiskCandidates -Task $script:task } | Should -Throw '*script block*'
+        }
+    }
 }
 
 Describe 'Target disk picker workflow resolution' {
