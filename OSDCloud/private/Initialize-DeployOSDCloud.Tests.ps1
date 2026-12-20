@@ -1,5 +1,9 @@
 BeforeAll {
     . "$PSScriptRoot\Initialize-DeployOSDCloud.ps1"
+    . "$PSScriptRoot\Initialize-OSDCloudResults.ps1"
+    . "$PSScriptRoot\Update-OSDCloudResults.ps1"
+    . "$PSScriptRoot\Export-OSDCloudResults.ps1"
+    . "$PSScriptRoot\Send-OSDCloudResults.ps1"
     . "$PSScriptRoot\Update-OSDCloudCoreCatalogOS.ps1"
     . "$PSScriptRoot\..\public\WinOS\Deploy-OSDCloud.ps1"
     . "$PSScriptRoot\core-license\Initialize-OSDCoreLicense.ps1"
@@ -26,10 +30,17 @@ BeforeAll {
     . "$PSScriptRoot\workflow\Initialize-OSDCloudWorkflowSettingsOS.ps1"
     . "$PSScriptRoot\workflow\Resolve-OSDCloudWorkflowOSActivation.ps1"
     . "$PSScriptRoot\workflow\Initialize-OSDCloudWorkflowTasks.ps1"
+    $deviceInitializerText = Get-Content -LiteralPath "$PSScriptRoot\core-device\Initialize-OSDCoreDevice.ps1" -Raw
+    $diskStart = $deviceInitializerText.IndexOf('    # Disk Information')
+    $diskEnd = $deviceInitializerText.IndexOf('    #   OSDCloudEnv', $diskStart)
+    if ($diskStart -lt 0 -or $diskEnd -lt 0) {
+        throw 'Unable to locate the device disk inventory block.'
+    }
+    $diskInventoryScript = [scriptblock]::Create($deviceInitializerText.Substring($diskStart, $diskEnd - $diskStart))
     $stateNames = @(
         'OSDCoreDevice', 'OSDCloudDeploy', 'OSDCloudEnv', 'OSDCoreDriverPacks',
         'ModuleCoreDriverPacks', 'OSDCoreOperatingSystems', 'OSDCloudWorkflowSettingsOS',
-        'OSDCloudWorkflowTasks', 'OSDCoreLicense'
+        'OSDCloudWorkflowTasks', 'OSDCoreLicense', 'OSDCloudResults', 'OSDCloudWorkflowInvoke'
     )
     $originalState = @{}
     foreach ($name in $stateNames) {
@@ -76,6 +87,8 @@ Describe 'Initialize-DeployOSDCloud ModelDrivers defaults' {
         Mock Initialize-OSDCoreDevice {}
         Mock Invoke-OSDCloudWorkflowTask {}
         Mock Invoke-OSDCloudWorkflowUI {}
+        Mock Export-OSDCloudResults {}
+        Mock Send-OSDCloudResults {}
         Mock Initialize-ModuleCoreDriverPacks {}
         Mock Get-OSDCoreModelDriversCacheObject { $entry }
         Mock Test-OSDCoreDriverPackCloudObject { $true }
@@ -238,6 +251,51 @@ Describe 'Initialize-DeployOSDCloud ModelDrivers defaults' {
         @($warnings).Count | Should -Be 0
         $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be 1
         Should -Invoke Initialize-OSDCoreLicense -Times 0 -Exactly
+    }
+
+    It 'reaches the GUI with a Win32-only ARM64 disk using <Selection> selection' -TestCases @(
+        @{ Selection = 'automatic'; Parameters = @{}; ExpectedDisk = 0 }
+        @{ Selection = 'explicit'; Parameters = @{ DiskNumber = 2 }; ExpectedDisk = 2 }
+    ) {
+        param ($Parameters, $ExpectedDisk)
+        Mock Get-Disk {}
+        Mock Get-Partition { throw 'Storage provider unavailable' }
+        Mock Initialize-OSDCoreDevice {
+            $classWin32DiskDrive = @(
+                [pscustomobject]@{ Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; Model = 'Internal SSD'; InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK\0'; Size = 100GB }
+                [pscustomobject]@{ Index = 2; DeviceID = '\\.\PHYSICALDRIVE2'; Model = 'Second SSD'; InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK\2'; Size = 100GB }
+            )
+            . $diskInventoryScript
+            $global:OSDCoreDevice = [pscustomobject]@{
+                OSDManufacturer = 'HP'; OSDProduct = '8CD1'; OSDModel = 'Test model'
+                ProcessorArchitecture = 'arm64'; LocalDisk = $LocalDisk
+            }
+        }
+        Deploy-OSDCloud -ProcessorArchitecture arm64 @Parameters -WarningVariable startupWarnings -WarningAction SilentlyContinue
+        $global:OSDCloudDeploy.DeploymentDiskNumber | Should -Be $ExpectedDisk
+        $global:OSDCloudDeploy.DeploymentDisk.FriendlyName | Should -Be $(if ($ExpectedDisk -eq 0) { 'Internal SSD' } else { 'Second SSD' })
+        @($startupWarnings | Where-Object { "$_" -like '*Get-Disk did not*' }).Count | Should -Be 2
+        @($startupWarnings | Where-Object { "$_" -like '*Unable to query Get-Partition*' }).Count | Should -Be 1
+        Should -Invoke Invoke-OSDCloudWorkflowUI -Times 1 -Exactly
+        Should -Invoke Invoke-OSDCloudWorkflowTask -Times 0 -Exactly
+    }
+
+    It 'rejects a missing Win32-backed disk number before the GUI' {
+        $global:OSDCoreDevice.LocalDisk = @(
+            [pscustomobject]@{ Number = 0; DiskNumber = 0; FriendlyName = 'Internal SSD'; Size = 100GB }
+        )
+        { Initialize-DeployOSDCloud -DiskNumber 2 } | Should -Throw "*DiskNumber '2' is not a valid local deployment disk*"
+        Should -Invoke Invoke-OSDCloudWorkflowUI -Times 0 -Exactly
+    }
+
+    It 'rejects a missing or undersized Win32-backed disk before the GUI: <Case>' -TestCases @(
+        @{ Case = 'missing'; Disks = @(); ExpectedError = '*Unable to determine Deployment Disk*' }
+        @{ Case = 'undersized'; Disks = @([pscustomobject]@{ Number = 0; FriendlyName = 'Small SSD'; Size = 100MB }); ExpectedError = '*target disk capacity*' }
+    ) {
+        param ($Disks, $ExpectedError)
+        $global:OSDCoreDevice.LocalDisk = $Disks
+        { Initialize-DeployOSDCloud } | Should -Throw $ExpectedError
+        Should -Invoke Invoke-OSDCloudWorkflowUI -Times 0 -Exactly
     }
 
     It 'initializes missing license state and checks validity: valid=<Valid>' -TestCases @(

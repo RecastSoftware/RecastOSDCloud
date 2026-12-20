@@ -33,6 +33,13 @@ BeforeAll {
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst]
     }, $true)
     $statements = $initializerFunction.Body.EndBlock.Statements
+    $initializerText = $initializerFunction.Extent.Text
+    $diskStart = $initializerText.IndexOf('    # Disk Information')
+    $diskEnd = $initializerText.IndexOf('    #   OSDCloudEnv', $diskStart)
+    if ($diskStart -lt 0 -or $diskEnd -lt 0) {
+        throw 'Unable to locate the device disk inventory block.'
+    }
+    $diskCollection = [scriptblock]::Create($initializerText.Substring($diskStart, $diskEnd - $diskStart))
     for ($i = 0; $i -lt $statements.Count; $i++) {
         if ($statements[$i] -is [System.Management.Automation.Language.AssignmentStatementAst] -and
             $statements[$i].Left.Extent.Text -eq '$classWin32PhysicalMemory') {
@@ -41,6 +48,109 @@ BeforeAll {
             )
             break
         }
+    }
+}
+
+Describe 'Initialize-OSDCoreDevice startup disk discovery' {
+    BeforeEach {
+        $classWin32DiskDrive = @(
+            [pscustomobject]@{
+                Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; Model = 'Internal SSD'
+                InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK&VEN_NVME\0'; Size = 100GB
+            }
+        )
+        Mock Get-Disk {}
+        Mock Get-Partition {}
+        Mock Write-Warning {}
+    }
+
+    It 'exposes a Win32-only disk and warns about the mismatch and uncertain eligibility' {
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 1
+        $LocalDisk[0].Number | Should -Be 0
+        $LocalDisk[0].DiskNumber | Should -Be 0
+        $LocalDisk[0].FriendlyName | Should -Be 'Internal SSD'
+        $LocalDisk[0].Size | Should -Be 100GB
+        $LocalDisk[0].PSObject.Properties.Name | Should -Not -Contain 'IsOffline'
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*disk 0*Get-Disk did not*' }
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*disk 0*eligibility cannot be verified*' }
+    }
+
+    It 'preserves matched eligible Storage disk properties without discrepancy warnings' {
+        $script:providerDisk = [pscustomobject]@{
+            Number = 0; DiskNumber = 0; FriendlyName = 'Storage SSD'; Size = 100GB
+            IsOffline = $false; OperationalStatus = 'Online'; BusType = 'NVMe'
+        }
+        Mock Get-Disk { $script:providerDisk }
+        . $diskCollection
+        $LocalDisk[0].FriendlyName | Should -Be 'Storage SSD'
+        $LocalDisk[0].BusType | Should -Be 'NVMe'
+        $LocalDisk[0].IsOffline | Should -BeFalse
+        Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'retains numeric ordering and excludes known USB, virtual, and offline disks' {
+        $classWin32DiskDrive += @(
+            [pscustomobject]@{ Index = 5; DeviceID = '\\.\PHYSICALDRIVE5'; Model = 'Later SSD'; InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK\5'; Size = 100GB }
+            [pscustomobject]@{ Index = '10'; DeviceID = '\\.\PHYSICALDRIVE10'; Model = 'Last SSD'; InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK\10'; Size = 100GB }
+            [pscustomobject]@{ Index = 1; DeviceID = '\\.\PHYSICALDRIVE1'; Model = 'USB stick'; InterfaceType = 'USB'; PNPDeviceID = 'USBSTOR\DISK\1'; Size = 64GB }
+            [pscustomobject]@{ Index = 2; DeviceID = '\\.\PHYSICALDRIVE2'; Model = 'Virtual Disk'; InterfaceType = 'SCSI'; PNPDeviceID = 'ROOT\VIRTUAL\2'; Size = 100GB }
+            [pscustomobject]@{ Index = 3; DeviceID = '\\.\PHYSICALDRIVE3'; Model = 'Offline SSD'; InterfaceType = 'SCSI'; PNPDeviceID = 'SCSI\DISK\3'; Size = 100GB }
+        )
+        Mock Get-Disk {
+            [pscustomobject]@{ Number = 3; DiskNumber = 3; IsOffline = $true; OperationalStatus = 'Offline'; BusType = 'NVMe' }
+        }
+        . $diskCollection
+        @($LocalDisk | ForEach-Object Number) | Should -Be @(0, 5, 10)
+        @($USBDisk | ForEach-Object Number) | Should -Be @(1)
+        Should -Invoke Write-Warning -Times 0 -Exactly -ParameterFilter { $Message -like '*disk 3*Get-Disk did not*' }
+    }
+
+    It 'rejects malformed, inconsistent, and duplicate disk identities' {
+        $classWin32DiskDrive += @(
+            [pscustomobject]@{ Index = 0; DeviceID = '\\.\PHYSICALDRIVE0'; Model = 'Duplicate' }
+            [pscustomobject]@{ Index = 1; DeviceID = '\\.\PHYSICALDRIVE2'; Model = 'Inconsistent' }
+            [pscustomobject]@{ Index = $null; DeviceID = '\\.\PHYSICALDRIVE0'; Model = 'Missing index' }
+            [pscustomobject]@{ Index = 3; DeviceID = 'not a physical drive'; Model = 'Invalid path' }
+        )
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 0
+        Should -Invoke Write-Warning -Times 3 -Exactly -ParameterFilter { $Message -like '*invalid or inconsistent disk identity*' }
+        Should -Invoke Write-Warning -Times 2 -Exactly -ParameterFilter { $Message -like '*duplicate Win32_DiskDrive identity*' }
+    }
+
+    It 'distinguishes a failed Storage query from a successful empty result' {
+        Mock Get-Disk { throw 'Storage provider failed' }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 1
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Unable to query Get-Disk*Storage provider failed*' }
+        Should -Invoke Write-Warning -Times 0 -Exactly -ParameterFilter { $Message -like '*Get-Disk did not*' }
+    }
+
+    It 'rejects inconsistent Storage provider disk numbers' {
+        Mock Get-Disk {
+            [pscustomobject]@{ Number = 0; DiskNumber = 1; IsOffline = $false; OperationalStatus = 'Online'; BusType = 'NVMe' }
+        }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 0
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*inconsistent disk numbers*' }
+    }
+
+    It 'continues with the disk when partition discovery fails' {
+        Mock Get-Partition { throw 'Partition provider failed' }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 1
+        @($LocalPartition).Count | Should -Be 0
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Unable to query Get-Partition*Partition provider failed*' }
+    }
+
+    It 'reports volume failures without discarding disk candidates' {
+        Mock Get-Partition { [pscustomobject]@{ DiskNumber = 0; PartitionNumber = 1; AccessPaths = @('C:\') } }
+        Mock Get-Volume { throw 'Volume provider failed' }
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 1
+        $LocalVolume | Should -BeNullOrEmpty
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Unable to query local volumes*Volume provider failed*' }
     }
 }
 

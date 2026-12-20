@@ -31,6 +31,9 @@ function Initialize-OSDCoreDevice {
         adapter index from the collected IP-enabled network configurations.
         PhysicalMemory includes the installed memory module inventory, including
         Speed and ConfiguredClockSpeed, without CIM infrastructure metadata.
+        Startup disk candidates come from Win32_DiskDrive and are compared with
+        Get-Disk when available. Disks with unknown eligibility may be selected
+        with a warning; later deployment steps still require the Storage provider.
 
     .EXAMPLE
     Initialize-OSDCoreDevice
@@ -64,6 +67,8 @@ function Initialize-OSDCoreDevice {
         - Updates global state in $global:OSDCoreDevice.
 
         Changelog:
+        - 2026-12-19 | pending | Discover startup disks from Win32_DiskDrive.
+            Warn when Storage-provider disk information is missing or unavailable.
         - 2026-10-10 | pending | Collect physical memory module inventory.
             Added Win32_PhysicalMemory diagnostics and the PhysicalMemory snapshot
             array for memory speed and installed DIMM count display.
@@ -621,17 +626,94 @@ function Initialize-OSDCoreDevice {
     }
     #=================================================
     # Disk Information
-    # Include only disks that are online and available.
-    $GetDisk = Get-Disk |
-    Where-Object {
-        $_.IsOffline -eq $false -and
-        $_.OperationalStatus -eq 'Online'
-    } |
-    Sort-Object DiskNumber |
-    Select-Object -Property *
+    $storageDiskQuerySucceeded = $false
+    $GetDisk = @()
+    try {
+        $GetDisk = @(Get-Disk -ErrorAction Stop)
+        $storageDiskQuerySucceeded = $true
+    }
+    catch {
+        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query Get-Disk: $($_.Exception.Message). Storage-provider disk eligibility cannot be verified; deployment still requires the Storage provider."
+    }
 
-    $USBDisk = $GetDisk | Where-Object { $_.BusType -eq 'USB' }
-    $LocalDisk = $GetDisk | Where-Object { $_.BusType -notin 'File Backed Virtual', 'MAX', 'Microsoft Reserved', 'USB', 'Virtual' }
+    $win32Disks = @()
+    $diskNumberCounts = @{}
+    foreach ($disk in @($classWin32DiskDrive | Where-Object { $null -ne $_ })) {
+        $diskNumber = [uint32]0
+        if (-not [uint32]::TryParse([string]$disk.Index, [ref]$diskNumber) -or
+            $diskNumber -gt [int]::MaxValue -or
+            [string]$disk.DeviceID -notmatch '^\\\\\.\\PHYSICALDRIVE(\d+)$' -or
+            $Matches[1] -ne [string]$diskNumber) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping Win32_DiskDrive with invalid or inconsistent disk identity: '$($disk.DeviceID)', index '$($disk.Index)'."
+            continue
+        }
+        $diskNumber = [int]$diskNumber
+        if (-not $diskNumberCounts.ContainsKey($diskNumber)) {
+            $diskNumberCounts[$diskNumber] = 0
+        }
+        $diskNumberCounts[$diskNumber]++
+        $win32Disks += $disk
+    }
+
+    $USBDisk = @()
+    $LocalDisk = @()
+    foreach ($disk in @($win32Disks | Sort-Object -Property { [uint32]$_.Index })) {
+        $diskNumber = [int]$disk.Index
+        if ($diskNumberCounts[$diskNumber] -ne 1) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping duplicate Win32_DiskDrive identity for disk $diskNumber."
+            continue
+        }
+        $storageMatches = @($GetDisk | Where-Object { $_.Number -eq $diskNumber -or $_.DiskNumber -eq $diskNumber })
+        if ($storageMatches.Count -gt 1) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned multiple matching disk identities."
+            continue
+        }
+        $storageDisk = if ($storageMatches.Count -eq 1) { $storageMatches[0] } else { $null }
+        if ($storageDisk -and $null -ne $storageDisk.Number -and $null -ne $storageDisk.DiskNumber -and
+            $storageDisk.Number -ne $storageDisk.DiskNumber) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned inconsistent disk numbers."
+            continue
+        }
+        if ($storageDiskQuerySucceeded -and -not $storageDisk) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Win32_DiskDrive detected disk $diskNumber [$($disk.Model)] ($($disk.DeviceID)), but Get-Disk did not. Deployment still requires the Storage provider."
+        }
+
+        $isUsb = $disk.InterfaceType -eq 'USB' -or $disk.PNPDeviceID -match '^(USB|USBSTOR|UASPSTOR)\\' -or
+            ($storageDisk -and $storageDisk.BusType -eq 'USB')
+        $isVirtual = $disk.Model -match '^(Microsoft )?Virtual (HD|Disk)' -or
+            $disk.PNPDeviceID -match '^ROOT\\(VHD|VIRTUAL)' -or
+            ($storageDisk -and $storageDisk.BusType -in @('File Backed Virtual', 'MAX', 'Microsoft Reserved', 'Virtual'))
+        if ($storageDisk -and -not ($storageDisk.IsOffline -eq $false -and $storageDisk.OperationalStatus -eq 'Online')) {
+            continue
+        }
+        if ($isVirtual) {
+            continue
+        }
+
+        $candidate = if ($storageDisk) {
+            $storageDisk | Select-Object -Property *
+        }
+        else {
+            [pscustomobject]@{
+                Number        = $diskNumber
+                DiskNumber    = $diskNumber
+                FriendlyName  = $disk.Model
+                Size          = $disk.Size
+                DeviceID      = $disk.DeviceID
+                PNPDeviceID   = $disk.PNPDeviceID
+                InterfaceType = $disk.InterfaceType
+            }
+        }
+        if ($isUsb) {
+            $USBDisk += $candidate
+        }
+        else {
+            if (-not $storageDisk) {
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $diskNumber [$($disk.Model)] may be selected automatically, but its USB, virtual, boot, online, and read-only eligibility cannot be verified. Deployment still requires the Storage provider."
+            }
+            $LocalDisk += $candidate
+        }
+    }
 
     $usbDiskNumbers = [System.Collections.Generic.HashSet[int]]::new()
     foreach ($disk in $USBDisk) {
@@ -643,7 +725,14 @@ function Initialize-OSDCoreDevice {
     }
 
     # Partition Information
-    $GetPartition = Get-Partition |
+    $partitionInventory = @()
+    try {
+        $partitionInventory = @(Get-Partition -ErrorAction Stop)
+    }
+    catch {
+        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query Get-Partition: $($_.Exception.Message). Partition and volume information is unavailable."
+    }
+    $GetPartition = $partitionInventory |
     Sort-Object DiskNumber, PartitionNumber |
     Select-Object -Property *, @{
         Name       = 'IsUSB'
@@ -669,8 +758,13 @@ function Initialize-OSDCoreDevice {
 
     $USBVolume = $null
     if ($usbDriveLetters) {
-        $USBVolume = Get-Volume -DriveLetter $usbDriveLetters -ErrorAction SilentlyContinue |
-        Sort-Object DriveLetter -Unique
+        try {
+            $USBVolume = Get-Volume -DriveLetter $usbDriveLetters -ErrorAction Stop |
+            Sort-Object DriveLetter -Unique
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query USB volumes: $($_.Exception.Message)"
+        }
     }
     $USBCache = $null
     if ($USBVolume) {
@@ -690,8 +784,13 @@ function Initialize-OSDCoreDevice {
 
     $LocalVolume = $null
     if ($localDriveLetters) {
-        $LocalVolume = Get-Volume -DriveLetter $localDriveLetters -ErrorAction SilentlyContinue |
-        Sort-Object DriveLetter -Unique
+        try {
+            $LocalVolume = Get-Volume -DriveLetter $localDriveLetters -ErrorAction Stop |
+            Sort-Object DriveLetter -Unique
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query local volumes: $($_.Exception.Message)"
+        }
     }
     #=================================================
     #   OSDCloudEnv
