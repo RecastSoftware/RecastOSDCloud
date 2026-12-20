@@ -187,27 +187,84 @@ Describe 'WinPE boot source disk identification' {
 }
 
 Describe 'Preinstall DiskPart script runner' {
-    It 'passes commands in a script and removes the temporary file' {
+    BeforeEach {
+        $script:originalTemp = $env:TEMP
+        $env:TEMP = $TestDrive
+    }
+
+    AfterEach {
+        $env:TEMP = $script:originalTemp
+    }
+
+    It 'retains the UTF-8 script in the deployment logs on success' {
         $script:capturedPath = $null
         $script:capturedCommands = $null
+        $script:capturedBytes = $null
         Mock diskpart.exe {
             $script:capturedPath = $Path
+            $script:capturedBytes = [System.IO.File]::ReadAllBytes($Path)
             $script:capturedCommands = @(Get-Content -LiteralPath $Path)
             $global:LASTEXITCODE = 0
         }
         Invoke-OSDCloudPreinstallDiskPart -Commands @('select disk 4', 'clean', 'exit')
+        @($script:capturedBytes[0..2]) | Should -Be @(0xEF, 0xBB, 0xBF)
+        [System.Text.Encoding]::UTF8.GetString($script:capturedBytes, 3, $script:capturedBytes.Length - 3) |
+            Should -Be "select disk 4`r`nclean`r`nexit`r`n"
         $script:capturedCommands | Should -Be @('select disk 4', 'clean', 'exit')
-        Test-Path -LiteralPath $script:capturedPath | Should -BeFalse
+        (Split-Path -Parent $script:capturedPath) | Should -Be (Join-Path $TestDrive 'osdcloud-logs')
+        Test-Path -LiteralPath $script:capturedPath | Should -BeTrue
     }
 
-    It 'throws on native failure and removes the temporary file' {
+    It 'retains the script and reports its path on native failure' {
         $script:capturedPath = $null
         Mock diskpart.exe {
             $script:capturedPath = $Path
             $global:LASTEXITCODE = 5
             'Synthetic DiskPart failure'
         }
-        { Invoke-OSDCloudPreinstallDiskPart -Commands @('select disk 4', 'clean') } | Should -Throw '*exit code 5*'
-        Test-Path -LiteralPath $script:capturedPath | Should -BeFalse
+        try {
+            Invoke-OSDCloudPreinstallDiskPart -Commands @('select disk 4', 'clean')
+            throw 'DiskPart failure was not reported.'
+        }
+        catch {
+            $_.Exception.Message | Should -Match 'exit code 5'
+            $_.Exception.Message | Should -Match ([regex]::Escape($script:capturedPath))
+        }
+        Test-Path -LiteralPath $script:capturedPath | Should -BeTrue
+    }
+
+    It 'retains separate scripts for successive DiskPart invocations' {
+        $script:capturedPaths = @()
+        Mock diskpart.exe {
+            $script:capturedPaths += $Path
+            $global:LASTEXITCODE = 0
+        }
+        Invoke-OSDCloudPreinstallDiskPart -Commands @('select disk 4', 'clean', 'exit')
+        Invoke-OSDCloudPreinstallDiskPart -Commands @('select disk 4', 'convert gpt', 'exit')
+        $script:capturedPaths.Count | Should -Be 2
+        $script:capturedPaths[0] | Should -Not -Be $script:capturedPaths[1]
+        @(Get-Content -LiteralPath $script:capturedPaths[0]) | Should -Be @('select disk 4', 'clean', 'exit')
+        @(Get-Content -LiteralPath $script:capturedPaths[1]) | Should -Be @('select disk 4', 'convert gpt', 'exit')
+    }
+
+    It 'does not invoke DiskPart when the script cannot be written' {
+        $blockedPath = Join-Path $TestDrive 'not-a-directory'
+        Set-Content -LiteralPath $blockedPath -Value 'test'
+        $env:TEMP = $blockedPath
+        Mock diskpart.exe { throw 'DiskPart must not be invoked.' }
+        { Invoke-OSDCloudPreinstallDiskPart -Commands @('list disk') } | Should -Throw
+        Should -Invoke diskpart.exe -Times 0 -Exactly
+    }
+
+    It 'preserves non-ASCII text in the encoded script' {
+        $script:capturedBytes = $null
+        $command = 'format quick fs=ntfs label="Donn' + [char]0x00E9 + 'es"'
+        Mock diskpart.exe {
+            $script:capturedBytes = [System.IO.File]::ReadAllBytes($Path)
+            $global:LASTEXITCODE = 0
+        }
+        Invoke-OSDCloudPreinstallDiskPart -Commands @($command, 'exit')
+        [System.Text.Encoding]::UTF8.GetString($script:capturedBytes, 3, $script:capturedBytes.Length - 3) |
+            Should -Be "$command`r`nexit`r`n"
     }
 }

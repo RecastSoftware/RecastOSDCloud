@@ -347,8 +347,9 @@ function Invoke-OSDCloudPreinstallDiskPart {
     .SYNOPSIS
         Runs a fail-fast DiskPart script
     .DESCRIPTION
-        Runs the supplied commands as a DiskPart script and throws on failure.
-        The temporary script is removed after DiskPart exits.
+        Writes the supplied commands to a uniquely named UTF-8 DiskPart script
+        under $env:TEMP\osdcloud-logs, retains it, and throws on failure.
+        Scripts in RAM-backed WinPE temporary storage do not survive restart.
     .PARAMETER Commands
         Ordered DiskPart commands to execute.
     .EXAMPLE
@@ -373,18 +374,29 @@ function Invoke-OSDCloudPreinstallDiskPart {
 
     $Error.Clear()
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
-    $scriptPath = [System.IO.Path]::GetTempFileName()
+    $logsPath = Join-Path -Path $env:TEMP -ChildPath 'osdcloud-logs'
+    [void][System.IO.Directory]::CreateDirectory($logsPath)
+    $scriptPath = Join-Path -Path $logsPath -ChildPath "diskpart-$([guid]::NewGuid().ToString('N')).txt"
+    $file = [System.IO.FileStream]::new($scriptPath, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::Read)
     try {
-        Set-Content -LiteralPath $scriptPath -Value $Commands -Encoding Unicode -ErrorAction Stop
-        $global:LASTEXITCODE = -1
-        $output = @(& diskpart.exe /s $scriptPath 2>&1)
-        if ($LASTEXITCODE -ne 0) {
-            throw "DiskPart failed with exit code $LASTEXITCODE. $($output -join ' ')"
+        $writer = [System.IO.StreamWriter]::new($file, [System.Text.UTF8Encoding]::new($true, $true))
+        try {
+            foreach ($command in $Commands) {
+                $writer.WriteLine($command)
+            }
         }
-
+        finally {
+            $writer.Dispose()
+        }
     }
     finally {
-        Remove-Item -LiteralPath $scriptPath -Force -ErrorAction Stop
+        $file.Dispose()
+    }
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] DiskPart script: $scriptPath"
+    $global:LASTEXITCODE = -1
+    $output = @(& diskpart.exe /s $scriptPath 2>&1)
+    if ($LASTEXITCODE -ne 0) {
+        throw "DiskPart failed with exit code $LASTEXITCODE. Script: $scriptPath. $($output -join ' ')"
     }
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
 }
