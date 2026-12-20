@@ -207,6 +207,8 @@ function Invoke-OSDCloudWorkflowTask {
     if ($null -ne $global:OSDCloudDeploy.WorkflowTaskObject) {
         Write-Host ''
 
+        $stepFailure = $null
+        try {
         foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
             # Set the current step in the global variable
             $global:OSDCloudCurrentStep = $step
@@ -340,6 +342,26 @@ function Invoke-OSDCloudWorkflowTask {
             else {
                 Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] No command to execute."
                 continue
+            }
+        }
+        }
+        catch {
+            $stepFailure = $_
+            throw
+        }
+        finally {
+            if (@($global:OSDCloudWorkflowInvoke.USBPartitions | Where-Object { $_.Removed -eq $true }).Count -gt 0) {
+                try {
+                    step-preinstall-restoreusbdriveletter
+                }
+                catch {
+                    if ($stepFailure) {
+                        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to restore USB drive letters after the workflow failed: $($_.Exception.Message)"
+                    }
+                    else {
+                        throw
+                    }
+                }
             }
         }
         # End of workflow steps

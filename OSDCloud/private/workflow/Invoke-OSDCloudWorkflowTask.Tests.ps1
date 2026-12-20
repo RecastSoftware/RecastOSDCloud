@@ -5,6 +5,7 @@ BeforeAll {
     . "$PSScriptRoot\..\core-driverpack\Set-OSDCloudModelDriversCacheObject.ps1"
     . "$PSScriptRoot\..\steps\3-preinstall\step-preinstall-cleartargetdisk.ps1"
     . "$PSScriptRoot\..\steps\3-preinstall\step-preinstall-partitiontargetdisk.ps1"
+    . "$PSScriptRoot\..\steps\3-preinstall\step-preinstall-restoreusbdriveletter.ps1"
     $stateNames = @('OSDCloudDeploy', 'OSDCoreDevice', 'OSDCloudWorkflowInvoke', 'OSDCloudWorkflowSettingsUser', 'OSDCloudCurrentStep', 'IsVM')
     $originalState = @{}
     foreach ($name in $stateNames) {
@@ -101,5 +102,29 @@ Describe 'Workflow disk snapshot and preflight' {
         $global:OSDCloudDeploy.DeploymentDisk = $null
         { Invoke-OSDCloudWorkflowTask -Test } | Should -Not -Throw
         Should -Invoke step-preinstall-cleartargetdisk -Times 0 -Exactly
+    }
+
+    It 'attempts USB letter restoration when a preinstall step throws' {
+        Mock step-preinstall-cleartargetdisk {
+            $global:OSDCloudWorkflowInvoke.USBPartitions = @([pscustomobject]@{ Removed = $true })
+            throw 'Synthetic clear failure'
+        }
+        Mock step-preinstall-restoreusbdriveletter {
+            $global:OSDCloudWorkflowInvoke.USBPartitions[0].Removed = $false
+        }
+        { Invoke-OSDCloudWorkflowTask } | Should -Throw '*Synthetic clear failure*'
+        Should -Invoke step-preinstall-restoreusbdriveletter -Times 1 -Exactly
+        Should -Invoke step-preinstall-partitiontargetdisk -Times 0 -Exactly
+    }
+
+    It 'preserves the original error when USB restoration also fails' {
+        Mock step-preinstall-cleartargetdisk {
+            $global:OSDCloudWorkflowInvoke.USBPartitions = @([pscustomobject]@{ Removed = $true })
+            throw 'Synthetic clear failure'
+        }
+        Mock step-preinstall-restoreusbdriveletter { throw 'Synthetic restore failure' }
+        Mock Write-Warning {}
+        { Invoke-OSDCloudWorkflowTask } | Should -Throw '*Synthetic clear failure*'
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Synthetic restore failure*' }
     }
 }

@@ -17,39 +17,83 @@ function step-preinstall-partitiontargetdisk {
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DiskNumber: $DiskNumber"
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] RecoveryPartitionForce: $RecoveryPartitionForce; RecoveryPartitionSkip: $RecoveryPartitionSkip; IsVM: $IsVM"
 
+    if ($env:SystemDrive -ne 'X:') {
+        throw 'Disk partitioning is only supported in WinPE.'
+    }
+    $clearedDisk = $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk
+    if ($null -eq $clearedDisk -or $null -eq $DiskNumber -or $clearedDisk.Number -ne $DiskNumber) {
+        throw 'The target disk was not successfully cleared and confirmed in this workflow; partitioning is stopped.'
+    }
+    $remainingWait = 15 - ([datetime]::UtcNow - $clearedDisk.ClearedAt).TotalSeconds
+    if ($remainingWait -gt 0) {
+        Start-Sleep -Seconds ([int][math]::Ceiling($remainingWait))
+    }
+    $matches = @(Get-OSDCloudPreinstallDiskInventory | Where-Object { $_.Number -eq $DiskNumber })
+    if ($matches.Count -ne 1 -or -not $matches[0].Eligible -or
+        $matches[0].PNPDeviceID -ne $clearedDisk.PNPDeviceID -or
+        $matches[0].SerialNumber -ne $clearedDisk.SerialNumber -or
+        $matches[0].Size -ne $clearedDisk.Size -or @($matches[0].Partitions).Count -ne 0) {
+        throw "Disk $DiskNumber changed, became ineligible, or is not empty; partitioning is stopped."
+    }
+
     $diskParameters = Get-OSDCloudDiskParameters -Settings $global:OSDCloudWorkflowInvoke `
         -RecoveryPartitionForce $RecoveryPartitionForce -RecoveryPartitionSkip $RecoveryPartitionSkip
-    if ($null -ne $DiskNumber) {
-        $diskParameters.DiskNumber = $DiskNumber
+    $systemMB = [uint64][math]::Ceiling([decimal]$diskParameters.SizeSystemGpt / 1MB)
+    $recoveryMB = [uint64][math]::Ceiling([decimal]$diskParameters.SizeRecovery / 1MB)
+    $layout = $diskParameters.Clone()
+    $layout.SizeSystemGpt = $systemMB * 1MB
+    $layout.SizeRecovery = $recoveryMB * 1MB
+    if ($diskParameters.ContainsKey('SizeWindows')) {
+        $windowsMB = [uint64][math]::Ceiling([decimal]$diskParameters.SizeWindows / 1MB)
+        $layout.SizeWindows = $windowsMB * 1MB
     }
-    $diskParameters.Force = $true
-    $diskParameters.ErrorAction = 'Stop'
+    Test-OSDCloudDiskLayout -DiskSize $matches[0].Size @layout
+    $reservedLetters = if ($diskParameters.NoRecoveryPartition) { @('C:', 'S:') } else { @('C:', 'S:', 'R:') }
+    $occupied = @(Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction Stop |
+        Where-Object { $_.DeviceID -in $reservedLetters } |
+        Select-Object -ExpandProperty DeviceID)
+    if ($occupied.Count -gt 0) {
+        throw "Required deployment drive letters are already in use: $($occupied -join ', '). Release them before partitioning."
+    }
 
-    if ($diskParameters.NoRecoveryPartition) {
-        Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating GPT disk without recovery partition."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Recovery partition: None"
-        New-OSDCloudDisk @diskParameters
-        Write-Host "=========================================================================" -ForegroundColor DarkCyan
-        Write-Host "| SYSTEM | MSR |                    WINDOWS                             |" -ForegroundColor DarkCyan
-        Write-Host "=========================================================================" -ForegroundColor DarkCyan
+    $commands = @(
+        "select disk $DiskNumber"
+        'convert gpt'
+        "create partition efi size=$systemMB"
+        'format quick fs=fat32 label="System"'
+        'assign letter=S'
+        'create partition msr size=16'
+    )
+    if ($diskParameters.ContainsKey('SizeWindows')) {
+        $commands += "create partition primary size=$windowsMB"
     }
     else {
-        Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating GPT disk with $($diskParameters.SizeRecovery) byte recovery partition."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Recovery partition: $($diskParameters.SizeRecovery / 1MB)MB"
-        New-OSDCloudDisk @diskParameters
-        Write-Host "=========================================================================" -ForegroundColor DarkCyan
-        Write-Host "| SYSTEM | MSR |                    WINDOWS                  | RECOVERY |" -ForegroundColor DarkCyan
-        Write-Host "=========================================================================" -ForegroundColor DarkCyan
+        $commands += 'create partition primary'
     }
+    $commands += @(
+        "format quick fs=ntfs label=`"$($diskParameters.LabelWindows)`""
+        'assign letter=C'
+    )
+    if (-not $diskParameters.NoRecoveryPartition) {
+        if ($diskParameters.ContainsKey('SizeWindows')) {
+            $commands += "create partition primary size=$recoveryMB"
+        }
+        else {
+            $commands += @("shrink desired=$recoveryMB minimum=$recoveryMB", 'create partition primary')
+        }
+        $commands += @(
+            "format quick fs=ntfs label=`"$($diskParameters.LabelRecovery)`""
+            'assign letter=R'
+            'set id=de94bba4-06d1-4d40-a16a-bfd50179d6ac'
+            'gpt attributes=0x8000000000000001'
+        )
+    }
+    $commands += 'exit'
+    $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk = $null
+    Invoke-OSDCloudPreinstallDiskPart -Commands $commands
     Start-Sleep -Seconds 5
-
-    # Make sure that there is a PSDrive
-    if (!(Get-PSDrive -Name 'C')) {
-        Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PSDrive C was not created after partitioning."
-        Write-Warning "[$(Get-Date -format s)] Failed to create a PSDrive FileSystem at C:\."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Press Ctrl+C to exit OSDCloud"
-        Start-Sleep -Seconds 86400
-        exit
+    if (-not (Get-PSDrive -Name 'C' -ErrorAction SilentlyContinue)) {
+        throw 'DiskPart completed, but the Windows partition is not available as C:.'
     }
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PSDrive C is available after partitioning."
     #=================================================
