@@ -313,4 +313,52 @@ Describe 'Target disk selection in deployment windows' {
         }
         finally { $window.Close() }
     }
+
+    It '<Workflow> shows the example disk and a longer task without overlapping disk status' -TestCases @(
+        @{ Workflow = 'default' }
+        @{ Workflow = 'recast' }
+    ) {
+        param ($Workflow)
+        $path = if ($Workflow -eq 'default') { "$PSScriptRoot\default\ux\MainWindow.xaml" } else { "$PSScriptRoot\recast\ui\MainWindow.xaml" }
+        $xaml = Get-Content -Raw -LiteralPath $path
+        $reader = [System.Xml.XmlReader]::Create([System.IO.StringReader]::new($xaml))
+        $window = [Windows.Markup.XamlReader]::Load($reader)
+        try {
+            $task = $window.FindName('TaskSequenceCombo')
+            $disk = $window.FindName('TargetDiskCombo')
+            $status = $window.FindName('TargetDiskStatus')
+            $null = $task.Items.Add('OSDCloud - Windows 11 Enterprise Deployment')
+            $null = $disk.Items.Add('Disk 0 - Samsung SSD 990 PRO 2TB - 1863.01 GB')
+            $task.SelectedIndex = 0
+            $disk.SelectedIndex = 0
+            $status.Text = 'Select an eligible disk.'
+            $window.Show()
+            $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+
+            $sizes = if ($Workflow -eq 'recast') {
+                @(@{ Width = 1000; Height = 760 }, @{ Width = 760; Height = 560 })
+            }
+            else {
+                @(@{ Width = 800; Height = 700 })
+            }
+            foreach ($size in $sizes) {
+                $window.Width = $size.Width
+                $window.Height = $size.Height
+                $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+                foreach ($combo in @($task, $disk)) {
+                    $typeface = [System.Windows.Media.Typeface]::new($combo.FontFamily, $combo.FontStyle, $combo.FontWeight, $combo.FontStretch)
+                    $text = [System.Windows.Media.FormattedText]::new(
+                        [string]$combo.SelectedItem, [System.Globalization.CultureInfo]::CurrentUICulture,
+                        $combo.FlowDirection, $typeface, $combo.FontSize, [System.Windows.Media.Brushes]::Black)
+                    ($text.WidthIncludingTrailingWhitespace + 36) | Should -BeLessOrEqual $combo.ActualWidth
+                }
+                $diskPoint = $disk.TranslatePoint([System.Windows.Point]::new(0, 0), $window)
+                $statusPoint = $status.TranslatePoint([System.Windows.Point]::new(0, 0), $window)
+                ($diskPoint.X + $disk.ActualWidth) | Should -BeLessOrEqual $statusPoint.X
+                $status.ActualWidth | Should -BeGreaterThan 70
+                ($statusPoint.X + $status.ActualWidth) | Should -BeLessOrEqual $window.ActualWidth
+            }
+        }
+        finally { $window.Close() }
+    }
 }

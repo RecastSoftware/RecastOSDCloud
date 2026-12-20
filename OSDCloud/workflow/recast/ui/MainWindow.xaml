@@ -820,7 +820,8 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" MinWidth="130"/>
-                                <ColumnDefinition Width="*" MinWidth="200" MaxWidth="360"/>
+                                <ColumnDefinition Width="2*" MinWidth="200" MaxWidth="360"/>
+                                <ColumnDefinition Width="140"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
@@ -835,28 +836,28 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Grid.Row="0" Text="Task Sequence" Style="{StaticResource LabelTextStyle}"/>
-                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="TaskSequenceCombo" Margin="0,4" AutomationProperties.Name="Task Sequence"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TaskSequenceCombo" Margin="0,4" AutomationProperties.Name="Task Sequence"/>
                             <TextBlock Grid.Row="1" Text="Target Disk" Style="{StaticResource LabelTextStyle}"/>
-                            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="TargetDiskCombo" Margin="0,4" AutomationProperties.Name="Target Disk"/>
-                            <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TargetDiskStatus" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TargetDiskCombo" Margin="0,4" AutomationProperties.Name="Target Disk"/>
+                            <TextBlock Grid.Row="1" Grid.Column="3" x:Name="TargetDiskStatus" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Grid.Row="2" Text="Operating System" Style="{StaticResource LabelTextStyle}"/>
                             <ComboBox Grid.Row="2" Grid.Column="1" x:Name="OperatingSystemCombo" Margin="0,4" AutomationProperties.Name="Operating System"/>
                             <TextBlock Grid.Row="3" Text="Language" Style="{StaticResource LabelTextStyle}"/>
                             <ComboBox Grid.Row="3" Grid.Column="1" x:Name="OSLanguageCodeCombo" Margin="0,4" AutomationProperties.Name="Language"/>
-                            <TextBlock Grid.Row="3" Grid.Column="2" x:Name="SelectedOSLanguageText" Text="-" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" x:Name="SelectedOSLanguageText" Text="-" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center"/>
                             <TextBlock Grid.Row="4" Text="Edition" Style="{StaticResource LabelTextStyle}"/>
                             <ComboBox Grid.Row="4" Grid.Column="1" x:Name="OSEditionCombo" Margin="0,4" AutomationProperties.Name="Edition"/>
                             <TextBlock Grid.Row="5" Text="Activation" Style="{StaticResource LabelTextStyle}"/>
                             <ComboBox Grid.Row="5" Grid.Column="1" x:Name="OSActivationCombo" Margin="0,4" AutomationProperties.Name="Activation"/>
-                            <TextBlock Grid.Row="5" Grid.Column="2" x:Name="OSActivationHintText" Text="Retail or Volume license channel" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="5" Grid.Column="2" Grid.ColumnSpan="2" x:Name="OSActivationHintText" Text="Retail or Volume license channel" Style="{StaticResource DescriptionTextStyle}" Margin="16,0,0,0" VerticalAlignment="Center"/>
                             <TextBlock Grid.Row="6" Text="Windows Image" Style="{StaticResource LabelTextStyle}" VerticalAlignment="Top"/>
-                            <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4">
+                            <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,4">
                                 <TextBlock x:Name="SelectedFileNameText" Text="-" Style="{StaticResource ValueTextStyle}" Margin="0"/>
                                 <TextBlock x:Name="SelectedIdText" Text="-" Style="{StaticResource StatusTextStyle}" Margin="0,2,0,0"/>
                             </StackPanel>
                             <TextBlock Grid.Row="7" Text="Driver Pack" Style="{StaticResource LabelTextStyle}"/>
-                            <ComboBox Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" x:Name="DriverPackCombo" Margin="0,4" AutomationProperties.Name="Driver Pack"/>
-                            <TextBlock Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" x:Name="DriverPackUrlText" Text="-" Style="{StaticResource DescriptionTextStyle}" Margin="0,2,0,4"/>
+                            <ComboBox Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3" x:Name="DriverPackCombo" Margin="0,4" AutomationProperties.Name="Driver Pack"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" x:Name="DriverPackUrlText" Text="-" Style="{StaticResource DescriptionTextStyle}" Margin="0,2,0,4"/>
                         </Grid>
                     </StackPanel>
                 </Expander>

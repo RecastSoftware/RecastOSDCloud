@@ -124,11 +124,11 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="Task Sequence" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TaskSequenceCombo" Margin="4" Height="24" FontWeight="SemiBold" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4" x:Name="TaskSequenceCombo" Margin="4" Height="24" FontWeight="SemiBold" />
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="Target Disk" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
-                            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TargetDiskCombo" Margin="4" Height="24" FontWeight="SemiBold" AutomationProperties.Name="Target Disk" />
-                            <TextBlock Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="2" x:Name="TargetDiskStatus" VerticalAlignment="Center" Foreground="#3b455a" TextTrimming="CharacterEllipsis" Margin="4" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" x:Name="TargetDiskCombo" Margin="4" Height="24" FontWeight="SemiBold" AutomationProperties.Name="Target Disk" />
+                            <TextBlock Grid.Row="1" Grid.Column="5" x:Name="TargetDiskStatus" VerticalAlignment="Center" Foreground="#3b455a" TextTrimming="CharacterEllipsis" Margin="4" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="Operating System" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#3b455a" Margin="4" />
                             <ComboBox Grid.Row="3" Grid.Column="1" x:Name="OperatingSystemCombo" Margin="4" Height="24" FontWeight="SemiBold" />
