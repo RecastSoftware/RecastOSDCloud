@@ -7,7 +7,7 @@
 @{
     # --- Identity ---
     RootModule           = 'OSDCloud.psm1'
-    ModuleVersion        = '26.12.18.1'
+    ModuleVersion        = '26.12.20.1'
     CompatiblePSEditions = @('Core', 'Desktop')
     GUID                 = '2fbd5c65-79c7-4561-9a2e-c4a4eebc89c7'
 
@@ -16,10 +16,10 @@
     CompanyName          = 'Recast Software'
     Copyright            = '(c) 2026 Recast Software. All rights reserved.'
     Description          = @'
-Recast OSDCloud PowerShell Module.
-PowerShell module for OSDCloud v2 deployment automation and WinpeStartup from recastsoftware.com.
-Includes operating system, driver pack, and device provisioning workflows.
-Windows 11 26H2 GA Release
+Recast OSDCloud PowerShell module for Windows deployment automation.
+Provides guided and command-line deployment workflows, operating system and driver catalogs,
+device information, and WinpeStartup automation for Windows PE.
+Supports Windows 11 26H2 deployments on amd64 and arm64 devices.
 '@
 
     # --- Requirements ---

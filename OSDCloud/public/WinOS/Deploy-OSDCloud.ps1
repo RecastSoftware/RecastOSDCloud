@@ -20,6 +20,30 @@ function Deploy-OSDCloud {
         DiskNumber remains available without a license. Parameter-binding
         validation still applies before the license check.
 
+        Preinstall validates disk identity, Plug and Play ancestry, native disk
+        attributes, and partition information without Storage cmdlets. USB,
+        offline, read-only, uncertain, and most virtual disks are not cleared.
+        A Hyper-V guest disk with verified VMBUS ancestry may be eligible.
+        The WinPE boot source disk is protected; the source must map to a disk
+        or be identified by WinPE as optical. An existing boot partition
+        on another eligible target does not prevent reimaging. Partitioning
+        requires a successful clear in the same workflow and free C: and S:
+        letters, plus R: when recovery is enabled. USB letters are temporarily
+        removed and then restored.
+
+        The default and recast graphical interfaces allow selection of an
+        eligible target disk, initially using the disk identified during
+        initialization or specified by DiskNumber. In full Windows, the picker
+        uses the initialized local disks for testing; selection does not establish
+        WinPE eligibility. Clearing and partitioning are restricted to WinPE,
+        but other workflow steps can still run in full Windows.
+        A confirmed GUI selection overrides DiskNumber
+        parameters in the standard clear and partition steps. CLI workflow
+        parameters retain their existing precedence. Standard disk steps with
+        inline or positional arguments, or a script block, are rejected when
+        using the picker. Custom disk commands must honor the selected target
+        themselves.
+
         OSDCloud collects anonymous analytic data about the deployment environment and
         system configuration to help improve the product. No personally identifiable
         information (PII) is collected. By using OSDCloud you consent to this collection
@@ -461,6 +485,10 @@ function Deploy-OSDCloud {
 
                     $initializeOSDCloudDeployParameters[$parameterName] = $parameterValue
                 }
+            }
+            if (-not $CLI.IsPresent -and (Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName $WorkflowName `
+                    -WorkflowsRootPath (Join-Path $PSScriptRoot '..\..\workflow'))) {
+                $initializeOSDCloudDeployParameters.DeferDiskSelection = $true
             }
             Initialize-DeployOSDCloud @initializeOSDCloudDeployParameters
             #=================================================

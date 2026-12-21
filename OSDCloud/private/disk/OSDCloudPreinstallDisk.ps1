@@ -1,0 +1,472 @@
+function Get-OSDCloudPreinstallDiskAttributes {
+    <#
+    .SYNOPSIS
+        Reads physical disk attributes without Storage cmdlets
+    .DESCRIPTION
+        Uses a read-only native disk handle to query offline and read-only flags
+        and the reported storage bus type. Throws if the disk cannot be queried.
+    .PARAMETER DeviceID
+        Win32 physical disk device path.
+    .EXAMPLE
+        PS> Get-OSDCloudPreinstallDiskAttributes -DeviceID '\\.\PHYSICALDRIVE0'
+
+        Queries disk zero without changing it.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        OSDCloud.Preinstall.DiskProperties. Returns disk flags and bus type.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [ValidatePattern('^\\\\\.\\PHYSICALDRIVE\d+$')]
+        [string]$DeviceID
+    )
+
+    $Error.Clear()
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
+    if (-not ('OSDCloud.Preinstall.NativeDisk' -as [type])) {
+        Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+namespace OSDCloud.Preinstall {
+    public sealed class DiskProperties {
+        public ulong Attributes { get; set; }
+        public uint BusType { get; set; }
+    }
+
+    public static class NativeDisk {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct DiskAttributes {
+            public uint Version;
+            public uint Reserved;
+            public ulong Attributes;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern SafeFileHandle CreateFile(
+            string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DeviceIoControl(
+            SafeFileHandle handle, uint code, IntPtr input, uint inputSize,
+            out DiskAttributes output, uint outputSize, out uint returned, IntPtr overlapped);
+
+        [DllImport("kernel32.dll", EntryPoint = "DeviceIoControl", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool QueryStorageProperty(
+            SafeFileHandle handle, uint code, byte[] input, uint inputSize,
+            [Out] byte[] output, uint outputSize, out uint returned, IntPtr overlapped);
+
+        public static DiskProperties GetAttributes(string path) {
+            using (SafeFileHandle handle = CreateFile(path, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
+                if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+                DiskAttributes attributes;
+                uint returned;
+                uint size = (uint)Marshal.SizeOf(typeof(DiskAttributes));
+                if (!DeviceIoControl(handle, 0x000700f0, IntPtr.Zero, 0, out attributes, size, out returned, IntPtr.Zero))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                if (returned < size) throw new InvalidOperationException("Incomplete disk attributes.");
+                byte[] query = new byte[12];
+                byte[] descriptor = new byte[4096];
+                if (!QueryStorageProperty(handle, 0x002d1400, query, (uint)query.Length,
+                    descriptor, (uint)descriptor.Length, out returned, IntPtr.Zero))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                if (returned < 32) throw new InvalidOperationException("Incomplete storage device descriptor.");
+                return new DiskProperties {
+                    Attributes = attributes.Attributes,
+                    BusType = BitConverter.ToUInt32(descriptor, 28)
+                };
+            }
+        }
+    }
+}
+'@
+    }
+    $attributes = [OSDCloud.Preinstall.NativeDisk]::GetAttributes($DeviceID)
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
+    return $attributes
+}
+
+function Get-OSDCloudPreinstallBootSourceDiskNumber {
+    <#
+    .SYNOPSIS
+        Identifies the physical disk containing the WinPE boot image
+    .DESCRIPTION
+        Resolves the WinPE RAM disk source drive to its physical disk. A USB
+        source whose drive letter was removed is resolved from the saved disk
+        identity. A source identified by WinPE as optical has no source disk
+        number. Throws if the source cannot be identified uniquely.
+    .PARAMETER Disks
+        Current Win32_DiskDrive inventory.
+    .PARAMETER IgnoreSavedUsb
+        Resolves the currently mounted source drive without using saved USB
+        drive-letter state from a workflow.
+    .EXAMPLE
+        PS> Get-OSDCloudPreinstallBootSourceDiskNumber -Disks @(Get-CimInstance Win32_DiskDrive)
+
+        Identifies the disk containing the WinPE source drive.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        System.Int32. Returns the source disk number, or no output for optical boot.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]]$Disks,
+
+        [switch]$IgnoreSavedUsb
+    )
+
+    try {
+        $bootInfo = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction Stop
+    }
+    catch {
+        throw "Cannot identify the WinPE boot source drive: $($_.Exception.Message)"
+    }
+    if (-not $bootInfo.PSObject.Properties['PEBootRamdiskSourceDrive'] -or
+        [string]::IsNullOrWhiteSpace([string]$bootInfo.PEBootRamdiskSourceDrive)) {
+        if ($bootInfo.PEBootType -eq 'Ramdisk:OpticalDrive') {
+            return
+        }
+        throw 'Cannot identify the WinPE boot source drive: the source drive is not recorded.'
+    }
+    $source = $bootInfo.PEBootRamdiskSourceDrive
+    if ([string]$source -notmatch '^([A-Za-z]:)\\?$' -or $Matches[1] -eq $env:SystemDrive) {
+        throw "Cannot identify the WinPE boot source drive from '$source'."
+    }
+    $sourceLetter = $Matches[1]
+    $removed = @()
+    if (-not $IgnoreSavedUsb) {
+        $removed = @($global:OSDCloudWorkflowInvoke.USBPartitions |
+            Where-Object { $_.Removed -eq $true -and $_.DriveLetter -eq $sourceLetter })
+    }
+    if ($removed.Count -gt 1) {
+        throw "WinPE boot source drive $sourceLetter has an ambiguous saved USB identity."
+    }
+    if ($removed.Count -eq 1) {
+        $saved = $removed[0]
+        $matches = @($Disks | Where-Object { $_.Index -eq $saved.DiskNumber })
+        if ($matches.Count -ne 1 -or [string]::IsNullOrWhiteSpace($saved.PNPDeviceID) -or
+            [string]$matches[0].PNPDeviceID -ne [string]$saved.PNPDeviceID -or
+            [string]$matches[0].SerialNumber -ne [string]$saved.SerialNumber -or
+            [uint64]$matches[0].Size -ne [uint64]$saved.Size) {
+            throw "WinPE boot source drive $sourceLetter no longer matches its saved USB disk identity."
+        }
+        return [int]$matches[0].Index
+    }
+
+    $logicalDisks = @(Get-CimInstance -ClassName Win32_LogicalDisk `
+        -Filter "DeviceID = '$sourceLetter'" -ErrorAction Stop)
+    if ($logicalDisks.Count -ne 1) {
+        throw "WinPE boot source drive $sourceLetter is unavailable or ambiguous."
+    }
+    if ($logicalDisks[0].DriveType -eq 5) {
+        if ($bootInfo.PEBootType -ne 'Ramdisk:OpticalDrive') {
+            throw "WinPE boot source drive $sourceLetter is optical, but its boot type is not verified."
+        }
+        return
+    }
+    $partitions = @(Get-CimAssociatedInstance -InputObject $logicalDisks[0] `
+        -Association Win32_LogicalDiskToPartition -ResultClassName Win32_DiskPartition -ErrorAction Stop)
+    if ($partitions.Count -ne 1 -or $null -eq $partitions[0].DiskIndex) {
+        throw "WinPE boot source drive $sourceLetter cannot be mapped to one disk partition."
+    }
+    $matches = @($Disks | Where-Object { $_.Index -eq $partitions[0].DiskIndex })
+    if ($matches.Count -ne 1) {
+        throw "WinPE boot source drive $sourceLetter cannot be mapped to one physical disk."
+    }
+    return [int]$matches[0].Index
+}
+
+function Get-OSDCloudPreinstallDiskInventory {
+    <#
+    .SYNOPSIS
+        Discovers disks and their preinstall eligibility without Storage cmdlets
+    .DESCRIPTION
+        Uses Win32 disk, partition, and Plug and Play inventory. Disk ancestry
+        must be available to distinguish USB and virtual devices. Hyper-V
+        guest disks require verified VMBUS ancestry. The WinPE boot source
+        must resolve to a disk or be identified as optical. An unknown state
+        is not eligible for destructive operations.
+    .PARAMETER IgnoreSavedUsb
+        Resolves the currently mounted source drive without saved USB state.
+    .EXAMPLE
+        PS> Get-OSDCloudPreinstallDiskInventory
+
+        Returns disk identities and their preinstall eligibility.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        System.Management.Automation.PSCustomObject. Returns one object per disk.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [switch]$IgnoreSavedUsb
+    )
+
+    $Error.Clear()
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
+    $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
+    $bootSourceDiskNumber = Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $disks -IgnoreSavedUsb:$IgnoreSavedUsb
+    $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
+    $devices = @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop)
+    $isHyperVGuest = $global:OSDCoreDevice.IsVM -and
+        $global:OSDCoreDevice.ComputerManufacturer -eq 'Microsoft Corporation' -and
+        $global:OSDCoreDevice.ComputerModel -eq 'Virtual Machine'
+    $deviceMap = @{}
+    foreach ($device in $devices) {
+        if (-not [string]::IsNullOrWhiteSpace($device.DeviceID)) {
+            if ($deviceMap.ContainsKey([string]$device.DeviceID)) {
+                throw 'Plug and Play inventory contains duplicate device identities.'
+            }
+            $deviceMap[[string]$device.DeviceID] = $device
+        }
+    }
+
+    foreach ($disk in $disks) {
+        $number = [uint32]0
+        $reason = $null
+        $bus = 'Unknown'
+        if (-not [uint32]::TryParse([string]$disk.Index, [ref]$number) -or
+            $number -gt [int]::MaxValue -or
+            [string]$disk.DeviceID -notmatch '^\\\\\.\\PHYSICALDRIVE(\d+)$' -or
+            $Matches[1] -ne [string]$number -or
+            [string]::IsNullOrWhiteSpace($disk.PNPDeviceID)) {
+            $reason = 'Disk identity is invalid or incomplete.'
+        }
+        else {
+            $seen = @{}
+            $deviceId = [string]$disk.PNPDeviceID
+            $bus = 'Other'
+            $hasPhysicalBus = $false
+            $hasVmbus = $false
+            $hasOtherVirtualBus = $false
+            while ($deviceId) {
+                if ($seen.ContainsKey($deviceId) -or $seen.Count -ge 64 -or -not $deviceMap.ContainsKey($deviceId)) {
+                    $bus = 'Unknown'
+                    $reason = 'Plug and Play ancestry is incomplete or invalid.'
+                    break
+                }
+                $seen[$deviceId] = $true
+                if ($deviceId -match '^(PCI|ACPI|IDE)\\') {
+                    $hasPhysicalBus = $true
+                }
+                if ($deviceId -match '^VMBUS\\') {
+                    $hasVmbus = $true
+                }
+                if ($deviceId -match '^(ROOT\\(VHD|VIRTUAL)|SCSI\\DISK&VEN_(VMWARE|VBOX|QEMU))') {
+                    $hasOtherVirtualBus = $true
+                }
+                if ($deviceId -match '^(USB|USBSTOR|UASPSTOR)\\') {
+                    $bus = 'USB'
+                }
+                elseif ($bus -ne 'USB' -and $deviceId -match '^(VMBUS\\|ROOT\\(VHD|VIRTUAL)|SCSI\\DISK&VEN_(VMWARE|VBOX|QEMU))') {
+                    $bus = 'Virtual'
+                }
+                $parent = Invoke-CimMethod -InputObject $deviceMap[$deviceId] -MethodName GetDeviceProperties `
+                    -Arguments @{ devicePropertyKeys = @('DEVPKEY_Device_Parent') } -ErrorAction Stop
+                if ($parent.ReturnValue -ne 0 -or @($parent.deviceProperties).Count -ne 1) {
+                    $bus = 'Unknown'
+                    $reason = 'Plug and Play parent information is unavailable.'
+                    break
+                }
+                $parentId = [string]$parent.deviceProperties[0].Data
+                if (-not $parentId -and $deviceId -notmatch '^HTREE\\ROOT\\') {
+                    $bus = 'Unknown'
+                    $reason = 'Plug and Play ancestry ended before the device root.'
+                    break
+                }
+                $deviceId = $parentId
+            }
+            if ($disk.InterfaceType -eq 'USB' -or $disk.PNPDeviceID -match '^(USB|USBSTOR|UASPSTOR)\\') {
+                $bus = 'USB'
+            }
+            elseif ($bus -ne 'USB' -and ($disk.Model -match '^(Microsoft )?Virtual (HD|Disk)' -or $disk.Model -match '^(VMware|VBOX|QEMU)')) {
+                $bus = 'Virtual'
+            }
+            elseif ($bus -eq 'Other' -and -not $hasPhysicalBus) {
+                $bus = 'Unknown'
+                $reason = 'A physical controller could not be established from Plug and Play ancestry.'
+            }
+            if (-not $reason -and $bus -eq 'Virtual' -and $isHyperVGuest -and $hasVmbus -and
+                -not $hasOtherVirtualBus -and $disk.Model -notmatch '^(VMware|VBOX|QEMU)') {
+                $bus = 'Hyper-V'
+            }
+        }
+
+        $diskPartitions = @($partitions | Where-Object { $_.DiskIndex -eq $number })
+        if ($null -eq $disk.Partitions -or $disk.Partitions -ne $diskPartitions.Count) {
+            $bus = 'Unknown'
+            $reason = 'Disk partition inventory is incomplete.'
+        }
+        if ($bus -in @('Other', 'Hyper-V') -and -not $reason) {
+            try {
+                $nativeDisk = Get-OSDCloudPreinstallDiskAttributes -DeviceID $disk.DeviceID -ErrorAction Stop
+                if ($nativeDisk.BusType -eq 7) {
+                    $bus = 'USB'
+                }
+                elseif ($nativeDisk.BusType -in @(15, 16) -or
+                    ($nativeDisk.BusType -eq 14 -and $bus -ne 'Hyper-V')) {
+                    $bus = 'Virtual'
+                }
+                elseif ($nativeDisk.BusType -eq 0 -or $nativeDisk.BusType -ge 20) {
+                    $bus = 'Unknown'
+                    $reason = 'Native storage bus type is unknown.'
+                }
+                if (-not $reason -and ($nativeDisk.Attributes -band 3) -ne 0) {
+                    $reason = 'Disk is offline or read-only.'
+                }
+            }
+            catch {
+                $bus = 'Unknown'
+                $reason = "Disk attributes and bus type could not be verified: $($_.Exception.Message)"
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $number : $reason"
+            }
+        }
+        if (-not $reason -and $bus -notin @('Other', 'Hyper-V')) {
+            $reason = "Disk bus is $bus."
+        }
+        if (-not $reason -and ($disk.ConfigManagerErrorCode -ne 0 -or $disk.Status -ne 'OK' -or $disk.MediaLoaded -ne $true)) {
+            $reason = 'Disk health or media availability cannot be verified.'
+        }
+        if (-not $reason -and $number -eq $bootSourceDiskNumber) {
+            $reason = 'Disk contains the WinPE boot source.'
+        }
+        if (-not $reason -and ([uint64]$disk.Size -le 15GB)) {
+            $reason = 'Disk is too small for deployment.'
+        }
+        [pscustomobject]@{
+            Number       = [int]$number
+            DeviceID     = [string]$disk.DeviceID
+            PNPDeviceID  = [string]$disk.PNPDeviceID
+            SerialNumber = [string]$disk.SerialNumber
+            FriendlyName = [string]$disk.Model
+            Size         = [uint64]$disk.Size
+            BusType      = $bus
+            Partitions   = $diskPartitions
+            Eligible     = ($null -eq $reason)
+            Reason       = $reason
+        }
+    }
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
+}
+
+function Invoke-OSDCloudPreinstallDiskPart {
+    <#
+    .SYNOPSIS
+        Runs a fail-fast DiskPart script
+    .DESCRIPTION
+        Writes the supplied commands to a uniquely named UTF-8 DiskPart script
+        under $env:TEMP\osdcloud-logs, retains it, and throws on failure.
+        Scripts in RAM-backed WinPE temporary storage do not survive restart.
+    .PARAMETER Commands
+        Ordered DiskPart commands to execute.
+    .EXAMPLE
+        PS> Invoke-OSDCloudPreinstallDiskPart -Commands @('list disk')
+
+        Runs a read-only DiskPart command.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        None.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [string[]]$Commands
+    )
+
+    $Error.Clear()
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
+    $logsPath = Join-Path -Path $env:TEMP -ChildPath 'osdcloud-logs'
+    [void][System.IO.Directory]::CreateDirectory($logsPath)
+    $scriptPath = Join-Path -Path $logsPath -ChildPath "diskpart-$([guid]::NewGuid().ToString('N')).txt"
+    $file = [System.IO.FileStream]::new($scriptPath, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::Read)
+    try {
+        $writer = [System.IO.StreamWriter]::new($file, [System.Text.UTF8Encoding]::new($true, $true))
+        try {
+            foreach ($command in $Commands) {
+                $writer.WriteLine($command)
+            }
+        }
+        finally {
+            $writer.Dispose()
+        }
+    }
+    finally {
+        $file.Dispose()
+    }
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] DiskPart script: $scriptPath"
+    $global:LASTEXITCODE = -1
+    $output = @(& diskpart.exe /s $scriptPath 2>&1)
+    if ($LASTEXITCODE -ne 0) {
+        throw "DiskPart failed with exit code $LASTEXITCODE. Script: $scriptPath. $($output -join ' ')"
+    }
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
+}
+
+function Invoke-OSDCloudPreinstallMountVol {
+    <#
+    .SYNOPSIS
+        Runs MountVol and reports failures
+    .DESCRIPTION
+        Invokes MountVol with the supplied arguments and returns its output.
+    .PARAMETER Arguments
+        MountVol command-line arguments.
+    .EXAMPLE
+        PS> Invoke-OSDCloudPreinstallMountVol -Arguments @('C:\', '/L')
+
+        Retrieves the volume identifier for C:.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        System.String. Returns the native command output.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-19
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [string[]]$Arguments
+    )
+
+    $Error.Clear()
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] Start"
+    $global:LASTEXITCODE = -1
+    $output = @(& mountvol.exe @Arguments 2>&1)
+    if ($LASTEXITCODE -ne 0) {
+        throw "MountVol failed with exit code $LASTEXITCODE. $($output -join ' ')"
+    }
+    Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
+    $output | ForEach-Object { [string]$_ }
+}

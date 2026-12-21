@@ -79,14 +79,15 @@ Describe 'Disk confirmation duration' {
                 . "$Root\step-preinstall-cleartargetdisk.ps1"
                 $env:SystemDrive = 'X:'
                 $global:OSDCloudWorkflowInvoke = [ordered]@{ Force = $Mode -in @('Force', 'ForceConfirm'); DeploymentDiskNumber = 0; Durations = @{} }
-                function Get-Disk {
+                $global:OSDCoreDevice = [pscustomobject]@{ DiskDrives = @([pscustomobject]@{ Index = 0; PNPDeviceID = 'PCI\DISK'; SerialNumber = 'serial'; Size = 128GB }) }
+                function Get-OSDCloudPreinstallDiskInventory {
                     [CmdletBinding()] param ()
-                    [pscustomobject]@{ Number = 0; IsOffline = $false; OperationalStatus = 'Online'; BusType = 'NVMe'; IsBoot = $false; Size = 128GB; FriendlyName = 'Test' }
+                    [pscustomobject]@{ Number = 0; Eligible = $true; PNPDeviceID = 'PCI\DISK'; SerialNumber = 'serial'; BusType = 'Other'; Size = 128GB; FriendlyName = 'Test' }
                 }
-                function diskpart.exe {
+                function Invoke-OSDCloudPreinstallDiskPart {
+                    param ($Commands)
                     [System.Threading.Thread]::Sleep(400)
                     $global:diskCleaned = $true
-                    $global:LASTEXITCODE = 0
                 }
                 if ($Mode -eq 'Force') { step-preinstall-cleartargetdisk }
                 elseif ($Mode -eq 'ConfirmFalse') { step-preinstall-cleartargetdisk -Confirm:$false }
@@ -101,6 +102,7 @@ Describe 'Disk confirmation duration' {
                 $testHost.TestUI.Prompts | Should -Be 1
                 $output[0].Wait | Should -BeGreaterOrEqual 0.1
             }
+
             else { $testHost.TestUI.Prompts | Should -Be 0 }
             $output[0].Wait | Should -BeLessThan 0.4
             $output[0].Cleaned | Should -Be ($Mode -in @('Accept', 'Force', 'ForceConfirm', 'ConfirmFalse'))
@@ -110,5 +112,65 @@ Describe 'Disk confirmation duration' {
             $powershell.Dispose()
             $runspace.Dispose()
         }
+    }
+}
+
+Describe 'Storage-free target disk clearing' {
+    BeforeAll {
+        . "$PSScriptRoot\..\..\disk\OSDCloudPreinstallDisk.ps1"
+        . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
+        . "$PSScriptRoot\step-preinstall-cleartargetdisk.ps1"
+        $originalDrive = $env:SystemDrive
+        $originalInvoke = $global:OSDCloudWorkflowInvoke
+        $originalDevice = $global:OSDCoreDevice
+    }
+    BeforeEach {
+        $env:SystemDrive = 'X:'
+        $global:OSDCloudWorkflowInvoke = [ordered]@{ Force = $true; DeploymentDiskNumber = 0; Durations = @{} }
+        $global:OSDCoreDevice = [pscustomobject]@{ DiskDrives = @([pscustomobject]@{ Index = 0; PNPDeviceID = 'PCI\DISK'; SerialNumber = 'serial'; Size = 128GB }) }
+        $script:disk = [pscustomobject]@{ Number = 0; Eligible = $true; PNPDeviceID = 'PCI\DISK'; SerialNumber = 'serial'; BusType = 'Other'; Size = 128GB; FriendlyName = 'Test'; Reason = $null }
+        Mock Get-OSDCloudPreinstallDiskInventory { $script:disk }
+        Mock Invoke-OSDCloudPreinstallDiskPart {}
+        Mock Write-Host {}
+    }
+    AfterAll {
+        $env:SystemDrive = $originalDrive
+        $global:OSDCloudWorkflowInvoke = $originalInvoke
+        $global:OSDCoreDevice = $originalDevice
+    }
+
+    It 'clears only a revalidated target and records its identity' {
+        step-preinstall-cleartargetdisk -Confirm:$false
+        Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 2 -Exactly
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 1 -Exactly -ParameterFilter { $Commands -contains 'select disk 0' -and $Commands -contains 'clean' }
+        $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk.PNPDeviceID | Should -Be 'PCI\DISK'
+    }
+
+    It 'does not clear disks in full Windows even when force is enabled' {
+        $env:SystemDrive = 'C:'
+        step-preinstall-cleartargetdisk -Confirm:$false -WarningVariable warnings -WarningAction SilentlyContinue
+        $warnings | Should -Match 'only supported in WinPE'
+        Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
+    }
+
+    It 'does not clear an ineligible or changed disk' -TestCases @(
+        @{ Scenario = 'ineligible' }
+        @{ Scenario = 'changed' }
+        @{ Scenario = 'duplicate' }
+    ) {
+        param ($Scenario)
+        if ($Scenario -eq 'ineligible') { $script:disk.Eligible = $false; $script:disk.Reason = 'USB' }
+        if ($Scenario -eq 'changed') { $global:OSDCoreDevice.DiskDrives[0].PNPDeviceID = 'PCI\OTHER' }
+        if ($Scenario -eq 'duplicate') { Mock Get-OSDCloudPreinstallDiskInventory { $script:disk; $script:disk } }
+        { step-preinstall-cleartargetdisk -Confirm:$false } | Should -Throw
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
+        $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk | Should -BeNullOrEmpty
+    }
+
+    It 'does not record a cleared target when DiskPart fails' {
+        Mock Invoke-OSDCloudPreinstallDiskPart { throw 'DiskPart failed' }
+        { step-preinstall-cleartargetdisk -Confirm:$false } | Should -Throw '*DiskPart failed*'
+        $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk | Should -BeNullOrEmpty
     }
 }

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## 26.12.20 - December 20, 2026
+
+### Added
+
+- Add Target Disk selection to the default and Recast deployment windows.
+- Identify and protect WinPE boot-source disks during target disk selection and preinstall operations.
+
+### Changed
+
+- Improve disk discovery and eligibility checks, including Hyper-V guest and optical-boot scenarios.
+- Improve USB drive-letter handling and validation during disk preparation.
+- Encode DiskPart scripts as UTF-8 and improve DiskPart logging.
+- Module version bumped from `26.12.18.1` to `26.12.20.1`.
+
 ## 26.12.18 - December 18, 2026
 
 ### Added

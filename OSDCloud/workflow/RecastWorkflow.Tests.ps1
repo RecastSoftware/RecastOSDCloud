@@ -34,7 +34,7 @@ Describe 'recast workflow' {
         $controls = @(
             'RootGrid', 'VersionText', 'LogoImage', 'MinimizeButton', 'MaximizeButton', 'CloseButton',
             'LogsMenuButton', 'WmiMenuButton', 'ShellMenuButton', 'PrivacyButton',
-            'TaskSequenceCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo', 'OSEditionCombo', 'OSActivationCombo',
+            'TaskSequenceCombo', 'TargetDiskCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo', 'OSEditionCombo', 'OSActivationCombo',
             'DriverPackCombo', 'SummaryText', 'StatusText', 'CancelButton', 'StartButton'
         )
         foreach ($control in $controls) {
@@ -120,7 +120,7 @@ Describe 'recast keyboard navigation and hardware summary' {
         $window = Get-WorkflowWindow
         $StartButton = $window.FindName('StartButton')
         foreach ($name in @(
-                'TaskSequenceCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo',
+                'TaskSequenceCombo', 'TargetDiskCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo',
                 'OSEditionCombo', 'OSActivationCombo', 'DriverPackCombo'
             )) {
             $combo = $window.FindName($name)
@@ -158,20 +158,24 @@ Describe 'recast keyboard navigation and hardware summary' {
         $window.Show()
         $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
         $names = @(
-            'TaskSequenceCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo', 'OSEditionCombo',
+            'TaskSequenceCombo', 'TargetDiskCombo', 'OperatingSystemCombo', 'OSLanguageCodeCombo', 'OSEditionCombo',
             'OSActivationCombo', 'DriverPackCombo', 'CancelButton', 'StartButton'
         )
         $null = $window.FindName($names[0]).Focus()
         foreach ($name in $names | Select-Object -Skip 1) {
-            $focused = [System.Windows.Input.Keyboard]::FocusedElement
-            $focused.MoveFocus([System.Windows.Input.TraversalRequest]::new(
-                    [System.Windows.Input.FocusNavigationDirection]::Next)) | Should -BeTrue
+            do {
+                $focused = [System.Windows.Input.Keyboard]::FocusedElement
+                $focused.MoveFocus([System.Windows.Input.TraversalRequest]::new(
+                        [System.Windows.Input.FocusNavigationDirection]::Next)) | Should -BeTrue
+            } while ([System.Windows.Input.Keyboard]::FocusedElement.Name -eq 'HeaderToggle')
             [System.Windows.Input.Keyboard]::FocusedElement.Name | Should -Be $name
         }
         for ($index = $names.Count - 2; $index -ge 0; $index--) {
-            $focused = [System.Windows.Input.Keyboard]::FocusedElement
-            $focused.MoveFocus([System.Windows.Input.TraversalRequest]::new(
-                    [System.Windows.Input.FocusNavigationDirection]::Previous)) | Should -BeTrue
+            do {
+                $focused = [System.Windows.Input.Keyboard]::FocusedElement
+                $focused.MoveFocus([System.Windows.Input.TraversalRequest]::new(
+                        [System.Windows.Input.FocusNavigationDirection]::Previous)) | Should -BeTrue
+            } while ([System.Windows.Input.Keyboard]::FocusedElement.Name -eq 'HeaderToggle')
             [System.Windows.Input.Keyboard]::FocusedElement.Name | Should -Be $names[$index]
         }
     }
@@ -183,9 +187,11 @@ Describe 'recast keyboard navigation and hardware summary' {
         $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
         $null = $window.FindName('OSEditionCombo').Focus()
         foreach ($name in 'DriverPackCombo', 'CancelButton', 'StartButton') {
-            [System.Windows.Input.Keyboard]::FocusedElement.MoveFocus(
-                [System.Windows.Input.TraversalRequest]::new(
-                    [System.Windows.Input.FocusNavigationDirection]::Next)) | Should -BeTrue
+            do {
+                [System.Windows.Input.Keyboard]::FocusedElement.MoveFocus(
+                    [System.Windows.Input.TraversalRequest]::new(
+                        [System.Windows.Input.FocusNavigationDirection]::Next)) | Should -BeTrue
+            } while ([System.Windows.Input.Keyboard]::FocusedElement.Name -eq 'HeaderToggle')
             [System.Windows.Input.Keyboard]::FocusedElement.Name | Should -Be $name
         }
     }

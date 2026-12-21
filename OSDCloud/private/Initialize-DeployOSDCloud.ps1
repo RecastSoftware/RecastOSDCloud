@@ -12,6 +12,9 @@ function Initialize-DeployOSDCloud {
         [System.UInt32]
         $DiskNumber,
 
+        [switch]
+        $DeferDiskSelection,
+
         [ValidateLength(1, 32)]
         [ValidatePattern('^(?!\s*$)[^\x00-\x1f\\/:*?"<>|+,;=\[\]]+$')]
         [System.String]
@@ -303,7 +306,9 @@ function Initialize-DeployOSDCloud {
                 }
             )
             $availableLocalDiskMessage = if ($availableLocalDiskDetails.Count -gt 0) { $availableLocalDiskDetails -join ', ' } else { 'None' }
-            throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DiskNumber '$DiskNumber' is not a valid local deployment disk. Valid DiskNumber values: $availableLocalDiskMessage"
+            $message = "DiskNumber '$DiskNumber' is not a valid local deployment disk. Valid DiskNumber values: $availableLocalDiskMessage"
+            if (-not $DeferDiskSelection) { throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] $message" }
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] $message Select an eligible disk in the GUI."
         }
 
         $tempDeploymentDisk = $selectedDeploymentDisk
@@ -335,13 +340,17 @@ function Initialize-DeployOSDCloud {
         }
     }
     else {
-        throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to determine Deployment Disk. Please check your system configuration."
+        if (-not $DeferDiskSelection) {
+            throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to determine Deployment Disk. Please check your system configuration."
+        }
+        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to determine the initial deployment disk. Select an eligible disk in the GUI."
     }
     $global:OSDCloudDeploy.DeploymentDisk = $tempDeploymentDisk
-    $global:OSDCloudDeploy.DeploymentDiskNumber = [System.UInt32]$tempDeploymentDiskNumber
-    $diskParameters = Get-OSDCloudDiskParameters -Settings $global:OSDCloudDeploy -RecoveryPartitionSkip $true
-    # Recovery policy is resolved at workflow start; validate the required OS/system space now.
-    Test-OSDCloudDiskLayout -DiskSize $tempDeploymentDisk.Size @diskParameters
+    $global:OSDCloudDeploy.DeploymentDiskNumber = if ($null -ne $tempDeploymentDisk) { [System.UInt32]$tempDeploymentDiskNumber } else { $null }
+    if ($tempDeploymentDisk -and -not $DeferDiskSelection) {
+        $diskParameters = Get-OSDCloudDiskParameters -Settings $global:OSDCloudDeploy -RecoveryPartitionSkip $true
+        Test-OSDCloudDiskLayout -DiskSize $tempDeploymentDisk.Size @diskParameters
+    }
     #endregion
     #=================================================
     #region DriverPacks
