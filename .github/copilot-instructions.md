@@ -111,6 +111,7 @@ Publish-Module -Name OSDCloud -NuGetApiKey $env:PSGALLERY_KEY
 
 Publishing is triggered manually via `.github/workflows/publish-module.yaml`.
 Version follows `YY.M.D.revision` format – update `ModuleVersion` in `OSDCloud.psd1` before publishing.
+When `OSDCloud.psd1` `ModuleVersion` changes, set the same `ModuleVersion` in every core module manifest under `OSDCloud/core/modules/*/*.psd1` (currently `OSDCloudPost` and `OSDCloudWinPE`).
 
 ## Common pitfalls
 

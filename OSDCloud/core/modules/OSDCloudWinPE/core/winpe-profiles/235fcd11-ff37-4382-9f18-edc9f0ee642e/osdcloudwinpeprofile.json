@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "info": {
+    "id": "235fcd11-ff37-4382-9f18-edc9f0ee642e",
+    "name": "OSDCloud",
+    "author": "OSDeploy",
+    "description": "Start Deploy-OSDCloud to deploy Windows 11."
+  },
+  "env": {
+    "OSDCLOUDBOOT_AUTHOR": "OSDeploy",
+    "OSDCLOUDWINPE_PROFILE": "OSDCloud"
+  },
+  "osdcloudBoot": {
+    "requireWinRE": false,
+    "installModule": []
+  },
+  "osdcloudWinPE": {
+    "enabled": true,
+    "onScreenKeyboard": true,
+    "showPnpDevices": false,
+    "showPnpErrors": false,
+    "ipConfig": true,
+    "updateOSDCloud": true,
+    "installModules": [],
+    "startup": {
+      "commands": [],
+      "noExit": false,
+      "errorAction": "Continue"
+    },
+    "main": {
+      "commands": [
+        "Show-OSDCloudDeviceInfo",
+        "Deploy-OSDCloud"
+      ],
+      "noExit": true,
+      "errorAction": "Continue"
+    },
+    "shutdown": {
+      "commands": [],
+      "noExit": false,
+      "errorAction": "Continue"
+    }
+  }
+}

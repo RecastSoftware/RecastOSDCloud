@@ -20,6 +20,30 @@ function Deploy-OSDCloud {
         DiskNumber remains available without a license. Parameter-binding
         validation still applies before the license check.
 
+        Preinstall validates disk identity, Plug and Play ancestry, native disk
+        attributes, and partition information without Storage cmdlets. USB,
+        offline, read-only, uncertain, and most virtual disks are not cleared.
+        A Hyper-V guest disk with verified VMBUS ancestry may be eligible.
+        The WinPE boot source disk is protected; the source must map to a disk
+        or be identified by WinPE as optical. An existing boot partition
+        on another eligible target does not prevent reimaging. Partitioning
+        requires a successful clear in the same workflow and free C: and S:
+        letters, plus R: when recovery is enabled. USB letters are temporarily
+        removed and then restored.
+
+        The default and recast graphical interfaces allow selection of an
+        eligible target disk, initially using the disk identified during
+        initialization or specified by DiskNumber. In full Windows, the picker
+        uses the initialized local disks for testing; selection does not establish
+        WinPE eligibility. Clearing and partitioning are restricted to WinPE,
+        but other workflow steps can still run in full Windows.
+        A confirmed GUI selection overrides DiskNumber
+        parameters in the standard clear and partition steps. CLI workflow
+        parameters retain their existing precedence. Standard disk steps with
+        inline or positional arguments, or a script block, are rejected when
+        using the picker. Custom disk commands must honor the selected target
+        themselves.
+
         OSDCloud collects anonymous analytic data about the deployment environment and
         system configuration to help improve the product. No personally identifiable
         information (PII) is collected. By using OSDCloud you consent to this collection
@@ -51,10 +75,6 @@ function Deploy-OSDCloud {
 
     .PARAMETER Force
         Suppresses supported confirmation prompts for destructive workflow steps.
-
-    .PARAMETER ProfileName
-        The full OS profile name used to resolve the Env file path. Defaults to 'default'.
-        Ignored in WinPE.
 
     .PARAMETER DiskNumber
         Specifies the local disk number to use for deployment. The disk number must
@@ -131,11 +151,6 @@ function Deploy-OSDCloud {
         Deploy-OSDCloud -CLI -OperatingSystem 'Windows 11 24H2' -OSEdition 'Enterprise'
 
         Runs in CLI mode using dynamic runtime overrides from the selected workflow.
-
-    .EXAMPLE
-        Deploy-OSDCloud -ProfileName 'Lab'
-
-        Launches the OSDCloud graphical UX using the 'Lab' profile Env path.
 
     .EXAMPLE
         Deploy-OSDCloud -CLI -DiskNumber 1
@@ -256,32 +271,6 @@ function Deploy-OSDCloud {
         [Parameter(Mandatory = $false)]
         [System.Management.Automation.SwitchParameter]
         $Force,
-
-        [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({
-                param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-
-                $profileNames = @('default')
-                if ($env:SystemDrive -ne 'X:' -and $env:ProgramData) {
-                    $profileRoot = Join-Path -Path $env:ProgramData -ChildPath 'OSDeployCore\OSDCloud\Profiles'
-                    if (Test-Path -Path $profileRoot -PathType Container) {
-                        $directoryNames = Get-ChildItem -Path $profileRoot -Directory -ErrorAction SilentlyContinue |
-                            Select-Object -ExpandProperty Name
-                        if ($directoryNames) {
-                            $profileNames += $directoryNames
-                        }
-                    }
-                }
-
-                foreach ($profileName in ($profileNames | Sort-Object -Unique)) {
-                    if ($profileName -like "$wordToComplete*") {
-                        [System.Management.Automation.CompletionResult]::new($profileName, $profileName, 'ParameterValue', $profileName)
-                    }
-                }
-            })]
-        [ValidateNotNullOrEmpty()]
-        [System.String]
-        $ProfileName = 'default',
 
         [Parameter(Mandatory = $false, HelpMessage = 'Skips the custom workflow verification prompt.')]
         [System.Management.Automation.SwitchParameter]
@@ -454,7 +443,6 @@ function Deploy-OSDCloud {
                 OSDModel              = $global:OSDCoreDevice.OSDModel
                 OSDProduct            = $global:OSDCoreDevice.OSDProduct
                 ProcessorArchitecture = $global:OSDCoreDevice.ProcessorArchitecture
-                ProfileName           = $ProfileName
                 WorkflowName          = $WorkflowName
             }
             $initializeOSDCloudDeployCommand = Get-Command -Name 'Initialize-DeployOSDCloud' -ErrorAction Ignore
@@ -497,6 +485,10 @@ function Deploy-OSDCloud {
 
                     $initializeOSDCloudDeployParameters[$parameterName] = $parameterValue
                 }
+            }
+            if (-not $CLI.IsPresent -and (Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName $WorkflowName `
+                    -WorkflowsRootPath (Join-Path $PSScriptRoot '..\..\workflow'))) {
+                $initializeOSDCloudDeployParameters.DeferDiskSelection = $true
             }
             Initialize-DeployOSDCloud @initializeOSDCloudDeployParameters
             #=================================================

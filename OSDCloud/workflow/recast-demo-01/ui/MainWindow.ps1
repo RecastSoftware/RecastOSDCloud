@@ -2,7 +2,7 @@
 .SYNOPSIS
     OSDCloud deployment settings window for the refresh workflow.
 .DESCRIPTION
-    Dark sidebar layout that matches OSDCloud Boot and OSDCloud BootMenu.
+    Dark sidebar layout that matches OSDCloud Boot and OSDCloud WinPE.
     Provides the same selections and deployment write-back as the default workflow UI.
 #>
 [CmdletBinding()]

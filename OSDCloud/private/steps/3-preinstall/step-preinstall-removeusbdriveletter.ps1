@@ -4,37 +4,65 @@ function step-preinstall-removeusbdriveletter {
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
     #=================================================
-    <#
-        https://docs.microsoft.com/en-us/powershell/module/storage/remove-partitionaccesspath
-        Partition Access Paths are being removed from USB Drive Letters
-        This prevents issues when Drive Letters are reassigned
-    #>
-
-    # Store the USB Partitions
-    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB' -and $_.NumberOfPartitions -gt 0})
-    $global:OSDCloudWorkflowInvoke.USBPartitions = @(
-        foreach ($usbDisk in $usbDisks) {
-            Get-Partition -DiskNumber $usbDisk.Number
-        }
-    ) | Sort-Object -Property DiskNumber, PartitionNumber
-    Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] USB partition count: $(@($global:OSDCloudWorkflowInvoke.USBPartitions).Count)"
-
-    # Remove USB Drive Letters
-    if ($global:OSDCloudWorkflowInvoke.USBPartitions) {
-        foreach ($Item in $global:OSDCloudWorkflowInvoke.USBPartitions) {
-            $Params = @{
-                AccessPath      = "$($Item.DriveLetter):"
-                DiskNumber      = $Item.DiskNumber
-                PartitionNumber = $Item.PartitionNumber
-                ErrorAction     = 'SilentlyContinue'
+    if ($env:SystemDrive -ne 'X:') {
+        throw 'Removing USB drive letters is only supported in WinPE.'
+    }
+    if (@($global:OSDCloudWorkflowInvoke.USBPartitions | Where-Object { $_.Removed -eq $true }).Count -gt 0) {
+        throw 'USB drive letters are already pending restoration; restore them before removing letters again.'
+    }
+    $inventory = @(Get-OSDCloudPreinstallDiskInventory)
+    $unknown = @($inventory | Where-Object { $_.BusType -eq 'Unknown' })
+    if ($unknown.Count -gt 0) {
+        throw 'Cannot identify all disk buses; USB drive letters were not changed.'
+    }
+    $volumes = @()
+    foreach ($disk in @($inventory | Where-Object { $_.BusType -eq 'USB' })) {
+        foreach ($partition in $disk.Partitions) {
+            $logicalDisks = @(Get-CimAssociatedInstance -InputObject $partition `
+                -Association Win32_LogicalDiskToPartition -ResultClassName Win32_LogicalDisk -ErrorAction Stop)
+            foreach ($logicalDisk in $logicalDisks) {
+                $letter = [string]$logicalDisk.DeviceID
+                if ($letter -notmatch '^[A-Za-z]:$') {
+                    throw "Invalid USB drive letter '$letter'; no USB drive letters were changed."
+                }
+                if ($letter -eq $env:SystemDrive) {
+                    throw "USB drive $letter is the current system drive; no USB drive letters were changed."
+                }
+                $volumeIds = @(Invoke-OSDCloudPreinstallMountVol -Arguments @("$letter\", '/L') |
+                    ForEach-Object { $_.Trim() } |
+                    Where-Object { $_ -match '^\\\\\?\\Volume\{[0-9a-fA-F-]{36}\}\\$' })
+                if ($volumeIds.Count -ne 1 -or @($volumes | Where-Object { $_.VolumeId -eq $volumeIds[0] -or $_.DriveLetter -eq $letter }).Count -gt 0) {
+                    throw "USB volume identity for $letter is unavailable or ambiguous; no USB drive letters were changed."
+                }
+                $volumes += [pscustomobject]@{
+                    DiskNumber = $disk.Number
+                    PNPDeviceID = $disk.PNPDeviceID
+                    SerialNumber = $disk.SerialNumber
+                    Size = $disk.Size
+                    DriveLetter = $letter
+                    VolumeId = $volumeIds[0]
+                    Removed = $false
+                }
             }
-            Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Removing access path $($Params.AccessPath) from Disk $($Params.DiskNumber), Partition $($Params.PartitionNumber)."
-            Remove-PartitionAccessPath @Params
-            Start-Sleep -Seconds 3
         }
     }
-    else {
-        Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No USB partitions were found."
+    $global:OSDCloudWorkflowInvoke.USBPartitions = $volumes
+    try {
+        foreach ($volume in $volumes) {
+            Write-Verbose "[$($MyInvocation.MyCommand.Name)] Removing $($volume.DriveLetter) from USB disk $($volume.DiskNumber)."
+            $null = Invoke-OSDCloudPreinstallMountVol -Arguments @("$($volume.DriveLetter)\", '/D')
+            $volume.Removed = $true
+        }
+    }
+    catch {
+        $removeError = $_
+        try {
+            step-preinstall-restoreusbdriveletter
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] USB drive-letter rollback failed: $($_.Exception.Message)"
+        }
+        throw $removeError
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

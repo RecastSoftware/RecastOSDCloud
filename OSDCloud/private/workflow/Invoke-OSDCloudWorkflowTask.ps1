@@ -73,6 +73,18 @@ function Invoke-OSDCloudWorkflowTask {
         $_.skip -ne $true -and $_.disable -ne $true
     })
     $partitionSteps = @($diskSteps | Where-Object { $_.command -eq 'step-preinstall-partitiontargetdisk' })
+    if ($global:OSDCloudDeploy.GuiTargetDiskSelected -eq $true) {
+        foreach ($step in @($global:OSDCloudDeploy.WorkflowTaskObject.steps | Where-Object { $_.skip -ne $true -and $_.disable -ne $true })) {
+            if ($step.command -match '^\s*step-preinstall-(clear|partition)targetdisk\s+') {
+                throw "Task step '$($step.name)' uses disk arguments that cannot be safely reconciled with the selected target disk."
+            }
+        }
+        foreach ($diskStep in $diskSteps) {
+            if ($diskStep.scriptblock -or @($diskStep.args | Where-Object { $_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0) {
+                throw "Task step '$($diskStep.name)' uses disk arguments or a script block that cannot be safely reconciled with the selected target disk."
+            }
+        }
+    }
     if ($partitionSteps.Count -gt 0) {
         $diskSteps = $partitionSteps
     }
@@ -87,7 +99,7 @@ function Invoke-OSDCloudWorkflowTask {
         }
         $diskParameters = Get-OSDCloudDiskParameters @resolveParameters
         $targetDisk = $global:OSDCloudWorkflowInvoke.DeploymentDisk
-        if ($null -ne $diskStep.parameters.DiskNumber) {
+        if ($global:OSDCloudDeploy.GuiTargetDiskSelected -ne $true -and $null -ne $diskStep.parameters.DiskNumber) {
             $targetDisk = $global:OSDCoreDevice.LocalDisk | Where-Object {
                 $_.Number -eq $diskStep.parameters.DiskNumber -or $_.DiskNumber -eq $diskStep.parameters.DiskNumber
             } | Select-Object -First 1
@@ -207,6 +219,8 @@ function Invoke-OSDCloudWorkflowTask {
     if ($null -ne $global:OSDCloudDeploy.WorkflowTaskObject) {
         Write-Host ''
 
+        $stepFailure = $null
+        try {
         foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
             # Set the current step in the global variable
             $global:OSDCloudCurrentStep = $step
@@ -272,6 +286,11 @@ function Invoke-OSDCloudWorkflowTask {
                 if ($parameters.Count -eq 0) {
                     $parameters = $null
                 }
+            }
+            if ($global:OSDCloudDeploy.GuiTargetDiskSelected -eq $true -and
+                $command -in @('step-preinstall-cleartargetdisk', 'step-preinstall-partitiontargetdisk')) {
+                if (-not $parameters) { $parameters = [ordered]@{} }
+                $parameters['DiskNumber'] = $global:OSDCloudWorkflowInvoke.DeploymentDiskNumber
             }
 
             # Execute
@@ -340,6 +359,26 @@ function Invoke-OSDCloudWorkflowTask {
             else {
                 Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] No command to execute."
                 continue
+            }
+        }
+        }
+        catch {
+            $stepFailure = $_
+            throw
+        }
+        finally {
+            if (@($global:OSDCloudWorkflowInvoke.USBPartitions | Where-Object { $_.Removed -eq $true }).Count -gt 0) {
+                try {
+                    step-preinstall-restoreusbdriveletter
+                }
+                catch {
+                    if ($stepFailure) {
+                        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to restore USB drive letters after the workflow failed: $($_.Exception.Message)"
+                    }
+                    else {
+                        throw
+                    }
+                }
             }
         }
         # End of workflow steps

@@ -2,16 +2,45 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 26.12.20 - December 20, 2026
 
 ### Added
 
-- OSDCloudWinPE imports Wi-Fi profiles staged by OSDCloud Boot. When the startup Wi-Fi step finds no connection, `Import-WinpeStartupWifiProfiles` adds every `X:\WinpeStartup\core\<name>\wifi-profiles\*.xml` (in `order.json` order) with `netsh wlan add profile`, connects to the automatic profiles in order until the internet is reachable, and otherwise opens the Wi-Fi selector as before. Profiles are also added when already connected. Requires a Recast license.
+- Add Target Disk selection to the default and Recast deployment windows.
+- Identify and protect WinPE boot-source disks during target disk selection and preinstall operations.
+
+### Changed
+
+- Improve disk discovery and eligibility checks, including Hyper-V guest and optical-boot scenarios.
+- Improve USB drive-letter handling and validation during disk preparation.
+- Encode DiskPart scripts as UTF-8 and improve DiskPart logging.
+- Module version bumped from `26.12.18.1` to `26.12.20.1`.
+
+## 26.12.18 - December 18, 2026
+
+### Added
+
+- Added an operating system catalog snapshot for Windows 11 build `26300.10251`.
+
+### Changed
+
+- Refreshed the HP, Microsoft Surface and Lenovo driver pack catalogs.
+- Module version bumped from `26.12.17` to `26.12.18.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
+
+## 26.12.17 - December 17, 2026
+
+### Added
+
+- OSDCloudWinPE connects to Wi-Fi before the BootMenu opens. During **Initialize network**, after wpeinit, `Initialize-WinpeStartupWifi` adds the boot image Wi-Fi profiles and, when offline, tries the automatic profiles for up to 30 seconds each (Esc stops waiting). On WinRE with the wireless components and a wireless adapter, the BootMenu window has a **Wi-Fi** page that lists networks in range and connects to Open and WPA/WPA2/WPA3-Personal networks. The page's **Disconnect** button disconnects wireless adapters without deleting saved profiles, and **Details** shows Wi-Fi connection information (`netsh wlan show interfaces`) and IP information (`ipconfig /all`); the window opens on it when there is no internet connection. Without the window (one profile, no profiles or `-CLI`) the console Wi-Fi selector still runs when offline. The `-SkipWiFi` parameter of `Invoke-OSDCloudBootMenu` is removed, and the `osdcloudBootStartup.wifi` profile setting is accepted but ignored. The legacy `Invoke-WinpeStartup` is unchanged.
+- The OSDCloud BootMenu window minimizes the startup console while it is displayed and restores it after **Start** (or if the window fails). `Test-OSDCloudBootMenu` previews leave the console unchanged. The window title is now `OSDCloud BootMenu <version>` (was `Recast Software - OSDCloud BootMenu <version>`).
+- OSDCloudWinPE imports WLAN profiles staged by OSDCloud Boot. When the startup Wi-Fi step finds no connection, `Import-WinpeStartupWifiProfiles` adds every `X:\WinpeStartup\core\<name>\wlan-profiles\*.xml` (in `order.json` order) with `netsh wlan add profile`, connects to the automatic profiles in order until the internet is reachable, and otherwise opens the Wi-Fi selector as before. Profiles are also added when already connected. Requires a Recast license.
 - Microsoft Connected Cache support. When `OSDCLOUD_DOCACHEHOST` (`host` or `host:port`) is set in WinPE, the Windows image is downloaded from the cache as `http://<cache><path>?cacheHostOrigin=<original host>`. The download resumes from the original Microsoft host when the cache makes no progress, and the catalog hash is verified. Without the variable, downloads are unchanged.
 - New `step-update-connectedcachepolicy` step in every workflow task. It sets a temporary Delivery Optimization `DOCacheHost` policy in the applied Windows image (cache on port 80 only). `SetupComplete.cmd` removes it; a scheduled task registered from the `specialize` pass also removes it after MDM enrollment, after Windows Setup finishes or after 12 hours. The step adds a `RunSynchronous` command to `Windows\Panther\Unattend.xml`.
 
 ### Changed
 
+- Rename OSDCloud BootMenu to **OSDCloud WinPE** in the OSDCloudWinPE module, with no aliases: `Invoke-OSDCloudWinPE`, `Test-OSDCloudWinPE`, `Protect-OSDCloudWinPEProfileString` and `Unprotect-OSDCloudWinPEProfileString` replace `Invoke-OSDCloudBootMenu`, `Test-OSDCloudBootMenu`, `Protect-OSDCloudBootString` and `Unprotect-OSDCloudBootString`. Profiles move from `core\bootmenu-profiles\<id>\osdcloudbootmenu.json` to `core\osdcloudwinpe-profiles\<id>\osdcloudwinpeprofile.json`, the `osdcloudBootStartup` section is now `osdcloudWinPE`, `OSDCLOUDBOOTMENU_PROFILE` is now `OSDCLOUDWINPE_PROFILE`, encrypted tokens use the `OSDWS1` prefix (was `OSDBS1`), and the log is `osdcloudwinpe.log`. Existing BootMenu profiles must be renamed and re-encrypted. Legacy `Invoke-WinpeStartup` and `core\winpestartup-profiles` are unchanged.
+- OSDCloud BootMenu startup status lines now use the same ISO timestamp as USB drive-letter messages. Routine progress is DarkGray; color is reserved for notable waits, successful outcomes and warnings/errors. Fixed-pause messages are replaced with firewall and boot-info progress, while DHCP lease renewal remains visibly marked.
 - Use the name **OSDCloud Post PreOOBE** consistently in window titles, status and log messages, the `OOBE.cmd` failure message and documentation. Command, module, file and log names such as `Invoke-OSDCloudPreOOBE` and `OSDCloudPreOOBE.log`, and the `:: RecastOSDCloud PreOOBE` block markers, are unchanged.
 - Stop reading `ID_REGISTEREDEMAIL` and the license email: `OSDCoreDevice` no longer has `idRegisteredEmail` (personal information), and the registered message no longer shows an email. `idRegisteredLicense` is unchanged.
 - OSDCloud BootMenu honors an optional `OSDCloud\core\bootmenu-profiles\order.json` (`schemaVersion` 1, `profiles` list of `info.id` GUIDs) written by the OSDCloud Boot builder. Ordered profiles are listed first in that order; unlisted profiles follow sorted by name, and a malformed file is ignored with a warning.
@@ -39,6 +68,10 @@ All notable changes to this project will be documented in this file.
 - PreOOBE runs Install staged drivers first, since OEM drivers may be needed for connectivity and time sync. For demos, the window waits for **Start** before running tasks, the step button reads **Start** during each countdown to begin that step immediately, and a **Continue to OOBE** button replaces the 15-second automatic completion countdown. A collapsible left pane lists each step with a checkbox; unchecking a step before it starts skips it. The resize border is widened to 8 pixels without changing the visible border.
 - Fix the PreOOBE connectivity probe failing with "The remote certificate is invalid". `https://www.msftconnecttest.com` serves a mismatched Akamai certificate; the probe now checks NCSI over HTTP and validates HTTPS against `https://sls.update.microsoft.com/`. Certificate failures log TLS, certificate chain, proxy, DNS and time-service diagnostics and run a ±1 hour clock shift test that always restores the clock.
 - Keep OOBE and SetupComplete menus topmost after rendering so ordinary Windows Setup windows cannot cover them. Log activation, topmost state and window bounds instead of claiming rendering proves visibility.
+
+### Removed
+
+- OSDCloud BootMenu no longer applies Import Packs or Build Packs. `X:\OSDCloud\boot-packs` and selected-profile `boot-packs` folders are ignored, and their `.env`, `.reg`, `.cer`, and script items are no longer imported or run. `osdcloudbootmenu.json` profiles containing `osdcloudBoot.buildPacks` or `osdcloudBoot.importPacks` are rejected with a message to delete the property. Normal `WinpeStartup\core` and selected-profile assets are unchanged.
 
 ### Added
 

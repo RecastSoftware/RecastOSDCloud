@@ -38,10 +38,6 @@ function Deploy-OSDCloudCLI {
     .PARAMETER Force
         Skips confirmation prompts for destructive workflow steps that support force behavior.
 
-    .PARAMETER ProfileName
-        The full OS profile name used to resolve the Env file path. Defaults to 'default'.
-        Ignored in WinPE.
-
     .EXAMPLE
         Deploy-OSDCloudCLI
 
@@ -72,11 +68,6 @@ function Deploy-OSDCloudCLI {
 
         Runs the default workflow and suppresses supported confirmation prompts.
 
-    .EXAMPLE
-        Deploy-OSDCloudCLI -ProfileName 'Lab'
-
-        Runs the CLI workflow using the 'Lab' profile Env path.
-
     .OUTPUTS
         System.Void
 
@@ -93,33 +84,7 @@ function Deploy-OSDCloudCLI {
 
         [Parameter(Mandatory = $false)]
         [System.Management.Automation.SwitchParameter]
-        $Force,
-
-        [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({
-                param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-
-                $profileNames = @('default')
-                if ($env:SystemDrive -ne 'X:' -and $env:ProgramData) {
-                    $profileRoot = Join-Path -Path $env:ProgramData -ChildPath 'OSDeployCore\OSDCloud\Profiles'
-                    if (Test-Path -Path $profileRoot -PathType Container) {
-                        $directoryNames = Get-ChildItem -Path $profileRoot -Directory -ErrorAction SilentlyContinue |
-                        Select-Object -ExpandProperty Name
-                        if ($directoryNames) {
-                            $profileNames += $directoryNames
-                        }
-                    }
-                }
-
-                foreach ($profileName in ($profileNames | Sort-Object -Unique)) {
-                    if ($profileName -like "$wordToComplete*") {
-                        [System.Management.Automation.CompletionResult]::new($profileName, $profileName, 'ParameterValue', $profileName)
-                    }
-                }
-            })]
-        [ValidateNotNullOrEmpty()]
-        [System.String]
-        $ProfileName = 'default'
+        $Force
     )
 
     dynamicparam {
@@ -146,7 +111,7 @@ function Deploy-OSDCloudCLI {
         if (Get-Command -Name 'ConvertTo-OSDCloudEnvParameter' -ErrorAction Ignore) {
             $envParameters = ConvertTo-OSDCloudEnvParameter -BoundParameters $PSBoundParameters
         }
-        Initialize-DeployOSDCloud -WorkflowName $WorkflowName -EnvParameters $envParameters -Force:$Force.IsPresent -ProfileName $ProfileName
+        Initialize-DeployOSDCloud -WorkflowName $WorkflowName -EnvParameters $envParameters -Force:$Force.IsPresent
 
         $selectedTask = if ($null -ne $Task) { $Task } else { [System.String]$global:OSDCloudDeploy.WorkflowTaskName }
         $selectedOperatingSystem = if ($null -ne $OperatingSystem) { $OperatingSystem } else { [System.String]$global:OSDCloudDeploy.OperatingSystem }

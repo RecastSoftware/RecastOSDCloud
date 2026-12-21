@@ -13,7 +13,7 @@ Starts an OSDCloud operating system deployment.
 ## SYNTAX
 
 ```
-Deploy-OSDCloud [[-WorkflowName] <String>] [-CLI] [-Incognito] [-Force] [-ProfileName <String>]
+Deploy-OSDCloud [[-WorkflowName] <String>] [-CLI] [-Incognito] [-Force]
  [-DiskNumber <UInt32>] [-DiskLabelOS <String>] [-DiskLabelRecovery <String>]
  [-DiskSizeSystem <UInt64>] [-DiskSizeOS <UInt64>] [-DiskSizeRecovery <UInt64>]
  [-ProgressAction <ActionPreference>] [-OperatingSystem <String>] [-OSEdition <String>]
@@ -195,19 +195,12 @@ Runs in CLI mode using dynamic runtime overrides from the selected workflow.
 
 ### EXAMPLE 5
 ```
-Deploy-OSDCloud -ProfileName 'Lab'
-```
-
-Launches the OSDCloud graphical UX using the 'Lab' profile Env path.
-
-### EXAMPLE 6
-```
 Deploy-OSDCloud -CLI -DiskNumber 1
 ```
 
 Runs the default OSDCloud workflow immediately and deploys to local disk 1.
 
-### EXAMPLE 7
+### EXAMPLE 6
 ```powershell
 Deploy-OSDCloud -CLI -DiskNumber 0 -DiskLabelOS 'Windows' -DiskLabelRecovery 'WinRE' `
     -DiskSizeSystem 1GB -DiskSizeOS 100GB -DiskSizeRecovery 2GB
@@ -219,7 +212,7 @@ Additional disk space remains unallocated. The same overrides work without
 `-CLI`; GUI controls are unchanged.
 Unregistered devices display one warning and use the default layout.
 
-### EXAMPLE 8
+### EXAMPLE 7
 ```powershell
 Deploy-OSDCloud -CLI -Incognito
 ```
@@ -293,23 +286,6 @@ Aliases:
 Required: False
 Position: Named
 Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ProfileName
-The full OS profile name used to resolve the Env file path.
-Defaults to 'default'.
-Ignored in WinPE.
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: Default
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
