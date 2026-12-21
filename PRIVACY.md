@@ -1,12 +1,12 @@
 Privacy Policy
 ==============
 
-Effective date: July 22, 2026
+Effective date: December 21, 2026
 
 Summary
 -------
 
-OSDCloud is a PowerShell module that runs locally. It collects device and deployment information so it can select operating system content, match driver packs, display deployment details, and write diagnostic logs. Some workflow tasks also send a deployment analytics event to PostHog.
+OSDCloud is a PowerShell module that runs locally. It collects device and deployment information so it can select operating system content, match driver packs, display deployment details, and write diagnostic logs. It also sends deployment start and results events to PostHog as described below.
 
 The module transmits data only when a command or workflow performs a network operation, such as sending deployment analytics, checking internet connectivity, checking Microsoft Update Catalog or PowerShell Gallery availability, retrieving catalog metadata, running a user-provided startup URL, or downloading operating system, firmware, driver, or module content.
 
@@ -18,8 +18,8 @@ Before workflow steps run, `Invoke-OSDCloudWorkflowTask` sends a `Deploy-OSDClou
 The analytics event includes:
 
 - A hashed device identifier derived from the device UUID (see below)
-- Device details used for driver matching and reporting, including manufacturer, model, product, system family, system product, SKU, and system type
-- BIOS details, including release date and SMBIOS BIOS version when available
+- Device details used for driver matching and reporting, including manufacturer, model, product, system family, system product, SKU, system type, baseboard product, processor architecture, and physical memory capacity
+- BIOS release date and version, and a system firmware hardware ID when available
 - Keyboard name and layout
 - Windows environment details, including architecture, build, build lab, country code, edition, installation type, language, name, time zone, and version
 - OSDCloud workflow details, including workflow name, task name, selected driver pack name, selected OS name, version, activation status, build, build version, and language code
@@ -58,8 +58,9 @@ Size
 uses 1 MB = 1,048,576 bytes; each transfer total is rounded from original byte
 counts, not summed rounded sizes. Cached content contributes only to the copy
 total. Totals do not measure retries or network overhead. GUI cancellation and initialization failures do not send the
-new event. The request uses HTTPS and a two-second timeout; failures warn and
-deployment continues. The original, more detailed start event remains unchanged.
+results event. The request uses HTTPS and a two-second timeout; failures are not
+surfaced to the operator and do not stop deployment. The more detailed start event
+is separate.
 Standalone deployment helpers and direct workflow invocation do not add the new
 terminal event.
 
@@ -68,13 +69,11 @@ details, local paths, download URLs, and exception messages. Its explicit proper
 allowlist prevents additional properties added to the local results object from
 being transmitted.
 
-The analytics payload does not intentionally include usernames, email addresses, device serial numbers, computer names, hardware hashes, MAC addresses, IP addresses, or raw UUID values. Network metadata such as source IP address, request headers, and timestamps may still be processed by PostHog as part of receiving the HTTPS request.
+Neither event has dedicated fields for usernames, email addresses, license identifiers, device serial numbers, computer names, Autopilot hardware hashes, MAC addresses, IP addresses, or raw device UUIDs. The start event's system firmware hardware ID is separate from the Autopilot hardware hash. PostHog may still process network metadata such as source IP address, request headers, and timestamps.
 
 **Device identifier hashing**
 
-The analytics distinct ID is derived from the device UUID obtained from WMI. Before transmission, the UUID is hashed with **SHA-256** and the resulting hex digest is used as the identifier. This process is one-way: the original UUID is not sent in the analytics event and cannot be recovered from the hash by OSDCloud.
-
-If no distinct ID is produced, OSDCloud generates a random GUID for that run and uses it instead.
+Both events use an unsalted **SHA-256** hash of the device UUID obtained from WMI when available. The raw UUID is not sent. The hash is stable across deployments on the same device, so it is pseudonymous, not anonymous. When a hash is unavailable, the event uses a randomly generated GUID instead.
 
 Local Device Data and Logs
 --------------------------
@@ -89,6 +88,8 @@ OSDCloud gathers device information locally through WMI/CIM and related Windows 
 
 Diagnostic files are written under `$env:TEMP\osdcloud-logs`. When an `OSDCloudLogs` folder is available on a writable drive, logs may also be copied to `OSDCloudLogs\<device serial number>`. These local logs can contain device identifiers and environment details. They are not sent to PostHog by OSDCloud, but they may be visible to anyone with access to the deployment media, local disk, network share, or copied log package.
 
+Device inventory snapshots (`OSDCoreDevice.xml` and `OSDCoreDevice.json`) are saved with the diagnostic logs and can contain the raw UUID, local network details, and the license GUID copied from the WinPE environment. Autopilot inventory artifacts may also be copied to the log folder when hardware-hash collection is available.
+
 `Deploy-OSDCloud` creates `$global:OSDCloudResults` with the reduced summary described
 above. It overwrites `OSDCloudResults.clixml` directly in current `$env:TEMP` at
 workflow start and termination, and in the deployed Windows volume's `Windows\Temp`
@@ -101,6 +102,8 @@ log directory and are accessible to anyone with access to those locations.
 
 Some graphical workflow screens display the device serial number, UUID, and hardware hash when available and provide copy-to-clipboard actions for operator convenience. Displaying or copying these values is local to the deployment session.
 
+The bundled OSDCloud WinPE runtime can import WLAN profiles from the boot image and use profiles configured for automatic connection. Those profiles may contain Wi-Fi passwords. The bundled OSDCloud Post runtime can run Windows Update or operator-provided applications and scripts after deployment when configured. Its diagnostic logs remain under the deployed system's `Windows\Temp\osdcloud-logs`. Operator-provided code can make its own network requests; the analytics limits above do not govern that code.
+
 When `OSDCLOUD_DOCACHEHOST` is set, OSDCloud requests Microsoft content from that
 operator-provided Connected Cache over HTTP, and writes the cache host name to the
 deployed Windows image (a temporary Delivery Optimization policy, a marker file in
@@ -111,9 +114,9 @@ What Data May Be Shared
 -----------------------
 
 - Deployment analytics events include the fields described in the Deployment Analytics section.
-- Connectivity and time checks send standard HTTP HEAD requests to endpoints such as Microsoft connectivity test services or Google, depending on the workflow path.
-- Catalog lookups and content downloads send standard HTTP or HTTPS requests to Microsoft, GitHub, OEM, PowerShell Gallery, or other selected content endpoints.
-- User-provided WinpeStartup command URLs may be fetched and executed if configured by the operator.
+- Connectivity and time checks send HTTP or HTTPS requests to endpoints such as Microsoft connectivity test services, Microsoft Windows Update, or Google, depending on the workflow path.
+- Catalog lookups and content downloads send HTTP or HTTPS requests to Microsoft, GitHub, OEM, PowerShell Gallery, or other selected content endpoints. Firmware lookups can submit a system firmware hardware ID to Microsoft Update Catalog.
+- Operator-provided startup command URLs may be fetched and executed by WinpeStartup or OSDCloud WinPE when configured.
 - Third-party services you connect to may log network metadata such as IP address, request headers, requested URL, and timestamp.
 
 External Services
@@ -123,22 +126,24 @@ OSDCloud may interact with external services when you choose to download content
 
 - **Microsoft Update Catalog and Microsoft download services** - used to query and download operating system images, firmware, drivers, and Surface packages. See the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
 - **Microsoft connectivity test services and Google** - used by some startup or time synchronization paths to test internet connectivity or read an HTTP Date header.
+- **Windows Update** - used when enabled by OSDCloud Post PreOOBE to check for and install Windows and driver updates. Governed by the Microsoft Privacy Statement.
+- **Microsoft Connected Cache** - an operator-configured host can receive requests for Microsoft content and see the requested content paths and original Microsoft host. OSDCloud can fall back to the original Microsoft download endpoint.
 - **GitHub** - used for project hosting, issue tracking, and raw catalog metadata. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **PowerShell Gallery** - used for module availability checks and updates. Governed by the Microsoft Privacy Statement.
 - **OEM driver sites** - Dell, HP, Lenovo, Panasonic, Microsoft Surface, and other selected driver pack sources may be queried or downloaded from vendor-hosted servers. Consult each vendor's privacy policy.
 - **PostHog** - deployment analytics. Events are sent to `https://us.i.posthog.com`. See the [PostHog Privacy Policy](https://posthog.com/privacy).
-- **Operator-provided URLs** - WinpeStartup workflows can be configured to download and execute commands from URLs provided by the operator. Those endpoints are controlled by the operator or their organization.
+- **Operator-provided URLs** - startup profiles can download and execute commands from configured endpoints. Review the endpoint and any code it serves before enabling it.
 
 Your Choices
 ------------
 
 - You control when network requests happen by choosing which commands and workflow steps to run.
-- Analytics events are sent when `Invoke-OSDCloudWorkflowTask` runs. Commands that only display information, such as `Show-OSDCloudDeviceInfo` or `Get-OSDCloudModuleVersion`, do not send analytics events.
-- To avoid deployment analytics entirely, do not run deployment workflow commands that call `Invoke-OSDCloudWorkflowTask`, including normal `Deploy-OSDCloud` workflow execution.
-- To limit local diagnostic data, review and delete local log files from `$env:TEMP\osdcloud-logs` and any writable `OSDCloudLogs` destination after deployment, subject to your organization's troubleshooting and retention requirements.
+- The start event is attempted by `Invoke-OSDCloudWorkflowTask` after its initial checks. The results event is attempted by `Deploy-OSDCloud` after a started workflow returns or fails. Commands that only display information, such as `Show-OSDCloudDeviceInfo` or `Get-OSDCloudModuleVersion`, do not send these events.
+- OSDCloud does not provide an analytics opt-out. `-Incognito` runs deployment without using a Recast license; it does not disable analytics. To avoid deployment analytics, do not start a deployment workflow.
+- To limit local diagnostic data, review `$env:TEMP\osdcloud-logs`, the deployed system's `Windows\Temp\osdcloud-logs`, and any writable `OSDCloudLogs` destination. Delete files only as permitted by your organization's troubleshooting and retention requirements.
 - Also review and delete `OSDCloudResults.clixml` from current TEMP and the deployed Windows `Windows\Temp` directory according to your organization's retention requirements.
 
 Contact
 -------
 
-For questions or concerns, open an issue at <https://github.com/OSDeploy/OSDCloud/issues>.
+For questions or concerns, open an issue at <https://github.com/RecastSoftware/RecastOSDCloud/issues>. Do not include private logs, credentials, or device identifiers in a public issue.
