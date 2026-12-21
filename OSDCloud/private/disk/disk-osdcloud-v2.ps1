@@ -500,7 +500,7 @@ function Get-OSDCloudVolume {
     #=================================================
     #	Get Variables
     #=================================================
-    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB'})
+    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB' -and $_.NumberOfPartitions -gt 0})
     $usbPartitions = @(
         foreach ($usbDisk in $usbDisks) {
             Get-Partition -DiskNumber $usbDisk.Number
