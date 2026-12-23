@@ -93,6 +93,43 @@ deployment will still proceed using firmware + Microsoft Update drivers.
 To add a pack permanently, see the catalog instructions referenced from
 `CONTRIBUTING.md`.
 
+### Disk clearing or partitioning fails
+
+Disk preparation prints the selected disk identity, DiskPart commands, native
+output, exit code, and post-clean partition count without requiring `-Verbose`.
+Each invocation retains `diskpart-<id>.txt` (commands) and
+`diskpart-<id>.log` (commands, output, and exit code) in
+`$env:TEMP\osdcloud-logs`, normally `X:\Windows\Temp\osdcloud-logs` in WinPE.
+A zero exit code alone is not proof that the disk is empty; the partition step
+independently checks the disk identity and remaining partitions.
+
+Before partitioning, occupied `C:`, `S:`, and `R:`
+are reassigned to unused letters in `H:` through `Z:`. The console reports the
+conflicting letters, volume labels, drive types, and associated disk/partition
+owners. Each volume is mounted at its replacement letter and its volume GUID
+verified before the original letter is released. A matching
+`disk-conflict-<id>.json` records the target disk, logical drives, conflict owners,
+saved USB drive-letter state, and reassignment results. Workflow state retains
+the original/replacement letters and volume GUIDs for boot-source resolution
+and cached Windows-image paths. The replacement letters remain assigned.
+
+Partitioning stops if there are insufficient free letters, a stable volume GUID
+cannot be obtained (for example, for a network drive or an empty optical drive),
+the replacement mount cannot be verified, or a required letter remains occupied.
+No volume is formatted or deleted during reassignment.
+
+If "Disk contains the WinPE boot source" appears, no disk was cleared.
+The console records `PEBootType`, `PEBootRamdiskSourceDrive`, and the source
+drive-to-partition-to-disk mapping. ConfigMgr task sequences may stage their
+WinPE image on the local disk; this can cause the target disk to be identified
+as the boot source. Collect the transcript and `smsts.log` to verify that mapping.
+The boot-source safety check is not bypassed automatically.
+
+Collect these files and the transcript before restarting WinPE. Copy them to a
+known writable USB or network destination; RAM-backed `X:` logs disappear on
+restart. For failures that require manual intervention, identify the volume
+before changing letters so boot media and deployment content remain accessible.
+
 ### ESD download fails or restarts
 
 ```

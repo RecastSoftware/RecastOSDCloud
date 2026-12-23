@@ -105,12 +105,15 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         Resolves the WinPE RAM disk source drive to its physical disk. A USB
         source whose drive letter was removed is resolved from the saved disk
         identity. A source identified by WinPE as optical has no source disk
-        number. Throws if the source cannot be identified uniquely.
+        number. Displays the WinPE boot-source registry values and resolved
+        source disk mapping. Follows verified workflow drive-letter
+        reassignments by volume identity. Throws if the source cannot be
+        identified uniquely.
     .PARAMETER Disks
         Current Win32_DiskDrive inventory.
     .PARAMETER IgnoreSavedUsb
         Resolves the currently mounted source drive without using saved USB
-        drive-letter state from a workflow.
+        drive-letter or reassignment state from a workflow.
     .EXAMPLE
         PS> Get-OSDCloudPreinstallBootSourceDiskNumber -Disks @(Get-CimInstance Win32_DiskDrive)
 
@@ -140,9 +143,11 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     catch {
         throw "Cannot identify the WinPE boot source drive: $($_.Exception.Message)"
     }
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE boot source: PEBootType=$($bootInfo.PEBootType); PEBootRamdiskSourceDrive=$($bootInfo.PEBootRamdiskSourceDrive); SystemDrive=$env:SystemDrive; IgnoreSavedUsb=$IgnoreSavedUsb"
     if (-not $bootInfo.PSObject.Properties['PEBootRamdiskSourceDrive'] -or
         [string]::IsNullOrWhiteSpace([string]$bootInfo.PEBootRamdiskSourceDrive)) {
         if ($bootInfo.PEBootType -eq 'Ramdisk:OpticalDrive') {
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports optical boot; no physical source disk is protected."
             return
         }
         throw 'Cannot identify the WinPE boot source drive: the source drive is not recorded.'
@@ -169,7 +174,32 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
             [uint64]$matches[0].Size -ne [uint64]$saved.Size) {
             throw "WinPE boot source drive $sourceLetter no longer matches its saved USB disk identity."
         }
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter maps to disk $($matches[0].Index) using saved USB identity; Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing."
         return [int]$matches[0].Index
+    }
+
+    $reassigned = @()
+    if (-not $IgnoreSavedUsb) {
+        $reassigned = @($global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments |
+            Where-Object { $_.OriginalDriveLetter -eq $sourceLetter -and $_.Released -eq $true })
+    }
+    if ($reassigned.Count -gt 1) {
+        throw "WinPE boot source drive $sourceLetter has an ambiguous reassignment."
+    }
+    if ($reassigned.Count -eq 1) {
+        $move = $reassigned[0]
+        if ($move.DriveLetter -notmatch '^[A-Za-z]:$' -or
+            $move.VolumeId -notmatch '^\\\\\?\\Volume\{[0-9a-fA-F-]{36}\}\\$') {
+            throw "WinPE boot source drive $sourceLetter has an invalid reassignment identity."
+        }
+        $volumeIds = @(Invoke-OSDCloudPreinstallMountVol -Arguments @("$($move.DriveLetter)\", '/L') |
+            ForEach-Object { ([string]$_).Trim() } |
+            Where-Object { $_ -match '^\\\\\?\\Volume\{[0-9a-fA-F-]{36}\}\\$' })
+        if ($volumeIds.Count -ne 1 -or $volumeIds[0] -ne $move.VolumeId) {
+            throw "WinPE boot source drive $sourceLetter no longer matches its reassigned volume identity."
+        }
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter was reassigned to $($move.DriveLetter)."
+        $sourceLetter = $move.DriveLetter
     }
 
     $logicalDisks = @(Get-CimInstance -ClassName Win32_LogicalDisk `
@@ -177,6 +207,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     if ($logicalDisks.Count -ne 1) {
         throw "WinPE boot source drive $sourceLetter is unavailable or ambiguous."
     }
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source drive $sourceLetter : DriveType=$($logicalDisks[0].DriveType); Label=$($logicalDisks[0].VolumeName); FileSystem=$($logicalDisks[0].FileSystem)"
     if ($logicalDisks[0].DriveType -eq 5) {
         if ($bootInfo.PEBootType -ne 'Ramdisk:OpticalDrive') {
             throw "WinPE boot source drive $sourceLetter is optical, but its boot type is not verified."
@@ -192,6 +223,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     if ($matches.Count -ne 1) {
         throw "WinPE boot source drive $sourceLetter cannot be mapped to one physical disk."
     }
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter maps to disk $($matches[0].Index), partition $($partitions[0].DeviceID); Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing."
     return [int]$matches[0].Index
 }
 
@@ -379,7 +411,8 @@ function Invoke-OSDCloudPreinstallDiskPart {
         Runs a fail-fast DiskPart script
     .DESCRIPTION
         Writes the supplied commands to a uniquely named UTF-8 DiskPart script
-        under $env:TEMP\osdcloud-logs, retains it, and throws on failure.
+        under $env:TEMP\osdcloud-logs, retains it and a matching output log,
+        displays native output and the exit code, and throws on failure.
         Scripts in RAM-backed WinPE temporary storage do not survive restart.
     .PARAMETER Commands
         Ordered DiskPart commands to execute.
@@ -423,11 +456,40 @@ function Invoke-OSDCloudPreinstallDiskPart {
     finally {
         $file.Dispose()
     }
-    Write-Verbose "[$($MyInvocation.MyCommand.Name)] DiskPart script: $scriptPath"
+    $outputPath = [System.IO.Path]::ChangeExtension($scriptPath, '.log')
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart script: $scriptPath"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart output log: $outputPath"
+    foreach ($command in $Commands) {
+        Write-Host -ForegroundColor DarkGray "  DiskPart> $command"
+    }
     $global:LASTEXITCODE = -1
-    $output = @(& diskpart.exe /s $scriptPath 2>&1)
-    if ($LASTEXITCODE -ne 0) {
-        throw "DiskPart failed with exit code $LASTEXITCODE. Script: $scriptPath. $($output -join ' ')"
+    $nativeError = $null
+    $output = @()
+    try {
+        $output = @(& diskpart.exe /s $scriptPath 2>&1)
+    }
+    catch {
+        $nativeError = $_
+        $output += $_.Exception.Message
+    }
+    $exitCode = $LASTEXITCODE
+    foreach ($line in $output) {
+        Write-Host -ForegroundColor DarkGray ([string]$line)
+    }
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart exit code: $exitCode"
+    try {
+        $logText = @("Script: $scriptPath", 'Commands:') + $Commands + @('Output:') +
+            @($output | ForEach-Object { [string]$_ }) + @("Exit code: $exitCode")
+        [System.IO.File]::WriteAllText($outputPath, ($logText -join "`r`n") + "`r`n", [System.Text.UTF8Encoding]::new($true, $true))
+    }
+    catch {
+        Write-Warning "Could not save DiskPart output to $outputPath : $($_.Exception.Message)"
+    }
+    if ($null -ne $nativeError) {
+        throw $nativeError
+    }
+    if ($exitCode -ne 0) {
+        throw "DiskPart failed with exit code $exitCode. Script: $scriptPath. Output log: $outputPath. $($output -join ' ')"
     }
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
 }

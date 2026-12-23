@@ -38,27 +38,52 @@ function step-powershell-updatemodule {
         }
         Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Modules to check: $($ExistingModules.Count)"
 
+        $ProgressPhase = 'Finding registered PowerShell repositories'
+        $Repositories = @(Get-PSRepository -ErrorAction Stop)
+        if ($Repositories.Count -eq 0) {
+            throw 'No PowerShell repositories are registered.'
+        }
+
+        $FailedModules = 0
         foreach ($Name in $ExistingModules) {
-            $ProgressPhase = "Checking PowerShell Gallery for module '$Name'"
+            $ProgressPhase = "Checking PowerShell repositories for module '$Name'"
             try {
-                $FindModule = Find-Module -Name $Name -ErrorAction Stop
-                if ($null -eq $FindModule) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping '$Name'. Not found in PowerShell Gallery."
+                $Candidates = foreach ($Repository in $Repositories) {
+                    $ProgressPhase = "Checking repository '$($Repository.Name)' for module '$Name'"
+                    try {
+                        Find-Module -Name $Name -Repository $Repository.Name -ErrorAction Stop
+                    }
+                    catch {
+                        if ($_.FullyQualifiedErrorId -notmatch '^NoMatchFoundForCriteria(,|$)') {
+                            throw
+                        }
+                    }
+                }
+                if (-not $Candidates) {
+                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping '$Name'. Not found in registered repositories."
                     continue
                 }
 
+                $SelectedModule = $Candidates | Sort-Object -Property `
+                    @{ Expression = { [version]$_.Version }; Descending = $true }, `
+                    @{ Expression = { $_.Repository -eq 'PSGalleryPE' }; Descending = $true }, `
+                    @{ Expression = { $_.Repository }; Descending = $false } |
+                    Select-Object -First 1
                 $ProgressPhase = "Saving PowerShell module '$Name'"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to: $ModulesPath"
-                Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
-                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' version $($SelectedModule.Version) from '$($SelectedModule.Repository)' to: $ModulesPath"
+                Save-Module -Name $Name -RequiredVersion $SelectedModule.Version.ToString() -Repository $SelectedModule.Repository -Path $ModulesPath -Force -ErrorAction Stop
             }
             catch {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Could not update module '$Name'"
-                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($_.Exception.Message)"
-                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Could not update module '$Name': $($_.Exception.Message)"
+                $FailedModules++
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Could not update module '$Name' during '$ProgressPhase': $($_.Exception.Message)"
             }
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module updates complete"
+        if ($FailedModules -gt 0) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Module updates completed with $FailedModules failure(s)."
+        }
+        else {
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module updates complete"
+        }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
