@@ -122,10 +122,17 @@ function Invoke-OSDCloudWinPE {
         Skips displaying IP configuration details.
 
     .PARAMETER SkipUpdateOSDCloud
-        Skips updating the OSDCloud module.
+        Skips updating the OSDCloud module. Profiles always set this and list
+        OSDCloud in UpdateModule when it should be updated.
 
     .PARAMETER InstallModule
-        One or more additional module names to update during startup.
+        One or more module names to install from the PowerShell Gallery during
+        startup when no version is installed. An installed module is not updated.
+
+    .PARAMETER UpdateModule
+        One or more module names to install or update to the latest PowerShell
+        Gallery version during startup. A name in both InstallModule and
+        UpdateModule is only updated.
 
     .PARAMETER InvokeStartupCommand
         One or more PowerShell command lines or URLs to execute during startup in a
@@ -258,6 +265,9 @@ function Invoke-OSDCloudWinPE {
         [string[]]$InstallModule,
 
         [Parameter()]
+        [string[]]$UpdateModule,
+
+        [Parameter()]
         [string[]]$InvokeStartupCommand,
 
         [Parameter()]
@@ -341,6 +351,7 @@ function Invoke-OSDCloudWinPE {
 
         $arrayParameters = @(
             'InstallModule',
+            'UpdateModule',
             'InvokeStartupCommand',
             'InvokeMainCommand',
             'InvokeShutdownCommand'
@@ -795,6 +806,9 @@ function Invoke-OSDCloudWinPE {
                 'InstallModule' {
                     $InstallModule = ConvertTo-WinpeStartupStringArray -Value $parameterValue
                 }
+                'UpdateModule' {
+                    $UpdateModule = ConvertTo-WinpeStartupStringArray -Value $parameterValue
+                }
                 'InvokeStartupCommand' {
                     $InvokeStartupCommand = ConvertTo-WinpeStartupStringArray -Value $parameterValue
                 }
@@ -880,14 +894,22 @@ function Invoke-OSDCloudWinPE {
             Invoke-OSDCloudWinPEStartupManager IPConfig
         }
 
-        if ($InstallModule) {
-            foreach ($module in $InstallModule) {
-                Invoke-OSDCloudWinPEStartupManager UpdateModule -Value $module
+        # Update wins over install for a module in both lists; OSDCloud is updated once.
+        $updateModuleNames = [System.Collections.Generic.List[string]]::new()
+        $seenModuleNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($module in @($UpdateModule)) {
+            if (-not [string]::IsNullOrWhiteSpace($module) -and $seenModuleNames.Add($module)) { $updateModuleNames.Add($module) }
+        }
+        if (-not $SkipUpdateOSDCloud -and $seenModuleNames.Add('OSDCloud')) { $updateModuleNames.Add('OSDCloud') }
+
+        foreach ($module in @($InstallModule)) {
+            if (-not [string]::IsNullOrWhiteSpace($module) -and $seenModuleNames.Add($module)) {
+                Invoke-OSDCloudWinPEStartupManager InstallModule -Value $module
             }
         }
 
-        if (-not $SkipUpdateOSDCloud) {
-            Invoke-OSDCloudWinPEStartupManager UpdateModule -Value OSDCloud
+        foreach ($module in $updateModuleNames) {
+            Invoke-OSDCloudWinPEStartupManager UpdateModule -Value $module
         }
 
         $newChildCommand = ${function:New-OSDCloudWinPEChildCommand}

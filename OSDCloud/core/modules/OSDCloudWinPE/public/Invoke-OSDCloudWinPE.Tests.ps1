@@ -152,6 +152,50 @@ Describe 'OSDCloud WinPE schema conversion' {
         ('{"schemaVersion":1,"osdcloudBoot":{"' + $Key + '":[]}}') | Set-Content -LiteralPath $file
         { Assert-OSDCloudWinPEProfile -Path $file } | Should -Throw "*'osdcloudBoot.$Key' is no longer supported*Delete the property*"
     }
+
+    It 'accepts requiresModule with several entries and the legacy installModule' {
+        $file = Join-Path $TestDrive 'requires.json'
+        '{"schemaVersion":1,"osdcloudBoot":{"requiresModule":["OSD",{"name":"Contoso.Tools","version":"1.2.3","source":"Local"}],"installModule":["Legacy"]},"osdcloudWinPE":{"installModule":["A"],"updateModule":["B"],"main":{"commands":["x"]}}}' |
+            Set-Content -LiteralPath $file
+        { Assert-OSDCloudWinPEProfile -Path $file } | Should -Not -Throw
+    }
+
+    It 'rejects invalid module entries' -ForEach @(
+        @{ Section = '"osdcloudBoot":{"requiresModule":"OSD"}' }
+        @{ Section = '"osdcloudBoot":{"requiresModule":[{"version":"1.0"}]}' }
+        @{ Section = '"osdcloudWinPE":{"installModule":[""],"main":{"commands":["x"]}}' }
+        @{ Section = '"osdcloudWinPE":{"updateModule":"OSD","main":{"commands":["x"]}}' }
+    ) {
+        $file = Join-Path $TestDrive 'invalid-modules.json'
+        ('{"schemaVersion":1,' + $Section + '}') | Set-Content -LiteralPath $file
+        { Assert-OSDCloudWinPEProfile -Path $file } | Should -Throw
+    }
+
+    It 'maps startup modules and the OSDCloud update' -ForEach @(
+        @{ Case = 'no module settings'; Startup = '{}'; Install = $null; Update = $null }
+        @{ Case = 'legacy installModules'; Startup = '{"installModules":["OSD"]}'; Install = $null; Update = @('OSD', 'OSDCloud') }
+        @{ Case = 'legacy updateOSDCloud true'; Startup = '{"updateOSDCloud":true}'; Install = $null; Update = @('OSDCloud') }
+        @{ Case = 'legacy updateOSDCloud false'; Startup = '{"updateOSDCloud":false,"installModules":["OSD"]}'; Install = $null; Update = @('OSD') }
+        @{ Case = 'updateModule without OSDCloud'; Startup = '{"updateModule":["OSD"]}'; Install = $null; Update = @('OSD') }
+        @{ Case = 'updateModule with OSDCloud'; Startup = '{"updateModule":["OSDCloud"],"updateOSDCloud":true}'; Install = $null; Update = @('OSDCloud') }
+        @{ Case = 'install and update'; Startup = '{"installModule":["A","B"],"updateModule":["b","C"],"installModules":["C","D"]}'; Install = @('A'); Update = @('b', 'C', 'D') }
+    ) {
+        $file = Join-Path $TestDrive 'modules.json'
+        $startup = (ConvertFrom-Json $Startup)
+        $startup | Add-Member -NotePropertyName main -NotePropertyValue @{ commands = @('x') }
+        @{ schemaVersion = 1; osdcloudWinPE = $startup } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $file
+        $settings = ConvertFrom-OSDCloudWinPEProfile -Path $file
+        if ($null -eq $Update) {
+            $settings.Contains('Invoke-OSDCloudWinPE:UpdateModule') | Should -BeFalse
+            $settings.Contains('Invoke-OSDCloudWinPE:SkipUpdateOSDCloud') | Should -BeFalse
+        }
+        else {
+            @($settings['Invoke-OSDCloudWinPE:UpdateModule']) | Should -Be $Update
+            $settings['Invoke-OSDCloudWinPE:SkipUpdateOSDCloud'] | Should -BeTrue
+        }
+        if ($null -eq $Install) { $settings.Contains('Invoke-OSDCloudWinPE:InstallModule') | Should -BeFalse }
+        else { @($settings['Invoke-OSDCloudWinPE:InstallModule']) | Should -Be $Install }
+    }
 }
 
 Describe 'OSDCloud WinPE runtime' {
@@ -194,6 +238,23 @@ Describe 'OSDCloud WinPE runtime' {
         Should -Invoke Import-OSDCloudWinPEStartupAssets -Times 1 -Exactly
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -notcontains '-NoExit' }
         Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'installs missing modules, updates others, and updates OSDCloud once' {
+        Invoke-OSDCloudWinPE -InstallModule 'A', 'B' -UpdateModule 'b', 'OSDCloud'
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'InstallModule' -and $Value -eq 'A' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Step -eq 'InstallModule' -and $Value -eq 'B' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'b' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'OSDCloud' }
+    }
+
+    It 'updates profile modules without OSDCloud for a current profile' {
+        '{"schemaVersion":1,"info":{"name":"Menu"},"osdcloudWinPE":{"onScreenKeyboard":false,"ipConfig":false,"installModule":["Pinned"],"updateModule":["OSD"],"main":{"commands":["Write-Output ''Menu''"]}}}' |
+            Set-Content -LiteralPath $script:candidate.Path
+        Invoke-OSDCloudWinPE
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'InstallModule' -and $Value -eq 'Pinned' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'OSD' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Value -eq 'OSDCloud' }
     }
 
     It 'enables verbose output when OSDCLOUDWINPE_STARTUP_VERBOSE is true' {

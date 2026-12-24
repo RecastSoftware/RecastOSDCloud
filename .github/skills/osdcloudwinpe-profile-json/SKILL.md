@@ -39,8 +39,8 @@ examples. Do not execute stored commands during authoring or validation.
 | `env` | Map of environment variable names to strings; no secrets |
 | `encryptedEnv` | Map of environment names to password-encrypted `OSDWS1:` string tokens |
 | `password` | Optional `OSDWS1:` profile access token, not a plaintext password |
-| `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `installModule` |
-| `osdcloudWinPE` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the OSDCloud WinPE opens), `ipConfig`, `updateOSDCloud`, `installModules`, `startup`, `main`, `shutdown` |
+| `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `requiresModule` (legacy `installModule`) |
+| `osdcloudWinPE` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the OSDCloud WinPE opens), `ipConfig`, `installModule`, `updateModule`, legacy `updateOSDCloud` and `installModules`, `startup`, `main`, `shutdown` |
 | `osdcloudBootMenu` | `enabled`, `command` (`Invoke-OSDCloudWinPE`), `parameters` object |
 
 - Keep native JSON types: `schemaVersion: 1`, booleans, string arrays, and objects.
@@ -49,13 +49,26 @@ examples. Do not execute stored commands during authoring or validation.
 - `osdcloudBoot.requireWinRE` requires a Windows RE source; `requireWinPE`
   requires an ADK Windows PE source. Both cannot be true. Omitted or false
   requirements allow either source. These gates apply to UI selections and builds.
-- `osdcloudBoot.installModule` adds modules at build time. Entries may be module
-  name strings or `{ "name": "Module", "version": "1.2.3", "source": "PSGallery", "enabled": true }`.
-  Version and source are optional; disabled entries are skipped.
+- `osdcloudBoot.requiresModule` is an array of the modules the profile requires;
+  the builder adds each enabled entry to WinPE. Entries may be module name strings
+  or `{ "name": "Module", "version": "1.2.3", "source": "PSGallery", "enabled": true }`.
+  Version and source are optional; `source` is `PSGallery` (default) or `Local`,
+  and any other value is a repository name. Disabled entries are skipped. The
+  legacy name `installModule` is still accepted; both lists merge by name and
+  `requiresModule` wins. The runtime validates these entries but does not act on them.
 - `osdcloudBoot.buildPacks` and `osdcloudBoot.importPacks` were removed with
   BootPacks. Profiles containing either property are rejected; delete it.
-- `osdcloudWinPE.installModules` is an array of names updated at runtime,
-  not an image-injection list.
+- `osdcloudWinPE.installModule` lists modules to install from the PowerShell
+  Gallery at startup only when no version is installed (an installed or pinned
+  module is left as it is). `osdcloudWinPE.updateModule` lists modules to install
+  or update to the latest version at startup. A name in both is only updated.
+  The legacy `installModules` merges into `updateModule`.
+- OSDCloud is updated by listing `OSDCloud` in `updateModule`. The legacy
+  `updateOSDCloud` is still accepted: `true` adds OSDCloud, `false` leaves it out.
+  When it is omitted, a legacy profile (no `updateModule`) still updates OSDCloud,
+  and a current profile updates it only when listed. The converter emits
+  `UpdateModule` and `SkipUpdateOSDCloud`, so OSDCloud is updated at most once.
+  New profiles should use `updateModule` and omit `updateOSDCloud`.
 - Each `startup`/`main`/`shutdown` object accepts `enabled`, `commands` (string
   array), `noExit`, and `errorAction` (`Continue` or `Stop`). Commands for each
   phase execute in one child Windows PowerShell process. URLs are supported.
@@ -105,7 +118,7 @@ The standalone runtime is bundled at `OSDCloud\core\modules\OSDCloudWinPE`.
 Import its manifest explicitly on a technician host; Invoke/Test commands are
 not exported by OSDCloud. OSDCloudBoot stages the complete folder as a top-level
 Windows PowerShell module and explicitly imports it in standard startnet.cmd.
-Do not add OSDCloudWinPE to Gallery `installModule` entries.
+Do not add OSDCloudWinPE to `requiresModule` entries.
 Profile child sessions import OSDCloud WinPE automatically. OSDCloud commands should
 import OSDCloud explicitly.
 Keep bundled examples mirrored in the runtime's `core\winpe-profiles`,

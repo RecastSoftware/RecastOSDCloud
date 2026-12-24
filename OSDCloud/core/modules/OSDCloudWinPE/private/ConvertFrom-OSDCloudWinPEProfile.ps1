@@ -17,6 +17,13 @@ function ConvertFrom-OSDCloudWinPEProfile {
 
         Deployment commands are configured directly in osdcloudWinPE.main.commands.
 
+        osdcloudWinPE.installModule maps to InstallModule (install only when missing).
+        osdcloudWinPE.updateModule and the legacy installModules map to UpdateModule
+        (install or update). OSDCloud is updated through UpdateModule and
+        SkipUpdateOSDCloud is set: the legacy updateOSDCloud adds or leaves out
+        OSDCloud, and when it is not set OSDCloud is added only for a legacy profile
+        without updateModule. A name in both lists is only updated.
+
         Environment variables OSDCLOUDWINPE_PROFILE and OSDCLOUDBOOT_AUTHOR are set from
         info.name and info.author when present. Entries in the env object are added
         as environment variables and override those defaults. Optional encryptedEnv tokens
@@ -87,7 +94,6 @@ function ConvertFrom-OSDCloudWinPEProfile {
         $Inverted = [ordered]@{
             onScreenKeyboard = 'SkipOnScreenKeyboard'
             ipConfig         = 'SkipIPConfig'
-            updateOSDCloud   = 'SkipUpdateOSDCloud'
         }
         foreach ($Key in $Inverted.Keys) {
             if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$($Inverted[$Key])"] = -not $Startup.$Key }
@@ -95,7 +101,24 @@ function ConvertFrom-OSDCloudWinPEProfile {
         foreach ($Key in 'showPnpDevices', 'showPnpErrors') {
             if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$([char]::ToUpper($Key[0]) + $Key.Substring(1))"] = $Startup.$Key }
         }
-        if ($null -ne $Startup.installModules) { $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModules) }
+        # installModule installs a missing module; updateModule (and its legacy name installModules) installs or updates.
+        # OSDCloud is updated through UpdateModule. The legacy updateOSDCloud adds or omits it; when it is not set,
+        # a legacy profile (no updateModule) updates OSDCloud and a current profile updates it only when listed.
+        $UpdateModules = [System.Collections.Generic.List[string]]::new()
+        $SeenModules = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($Module in @($Startup.updateModule) + @($Startup.installModules)) {
+            if (-not [string]::IsNullOrWhiteSpace($Module) -and $SeenModules.Add($Module)) { $UpdateModules.Add($Module) }
+        }
+        $HasUpdateModule = $null -ne $Startup.PSObject.Properties['updateModule']
+        if ($HasUpdateModule -or $null -ne $Startup.installModules -or $null -ne $Startup.updateOSDCloud) {
+            $UpdateOSDCloud = if ($null -ne $Startup.updateOSDCloud) { [bool]$Startup.updateOSDCloud } else { -not $HasUpdateModule }
+            if ($UpdateOSDCloud -and $SeenModules.Add('OSDCloud')) { $UpdateModules.Add('OSDCloud') }
+            $Result['Invoke-OSDCloudWinPE:SkipUpdateOSDCloud'] = $true
+            $Result['Invoke-OSDCloudWinPE:UpdateModule'] = @($UpdateModules)
+        }
+        if ($null -ne $Startup.installModule) {
+            $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModule | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $SeenModules.Contains($_) })
+        }
 
         foreach ($Stage in 'startup', 'main', 'shutdown') {
             $Section = $Startup.$Stage
@@ -114,6 +137,7 @@ function ConvertFrom-OSDCloudWinPEProfile {
         }
         foreach ($Key in 'ShowPnpDevices', 'ShowPnpErrors') { $Result["Invoke-OSDCloudWinPE:$Key"] = $false }
         $Result['Invoke-OSDCloudWinPE:InstallModule'] = @()
+        $Result['Invoke-OSDCloudWinPE:UpdateModule'] = @()
         foreach ($Stage in 'Startup', 'Main', 'Shutdown') {
             $Result["Invoke-OSDCloudWinPE:Invoke${Stage}Command"] = @()
         }

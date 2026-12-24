@@ -9,12 +9,12 @@
 
 .PARAMETER Id
     Specifies the startup action to invoke.
-    Valid values are OSK, DeviceErrors, DeviceHardware, Info, IPConfig,
-    UpdateModule, and WiFi.
+    Valid values are OSK, DeviceErrors, DeviceHardware, Info, InstallModule,
+    IPConfig, UpdateModule, and WiFi.
 
 .PARAMETER Value
     Optional value used by specific actions.
-    For UpdateModule, set this value to the module name to update.
+    For InstallModule and UpdateModule, set this value to the module name.
 
 .EXAMPLE
     Invoke-OSDCloudWinPEStartupManager -Id OSK
@@ -59,7 +59,9 @@
 
 .NOTES
     This function is intended for WinpeStartup workflows.
-    The UpdateModule action requires Value to be set to a module name.
+    The InstallModule and UpdateModule actions require Value to be set to a module name.
+    InstallModule installs the module only when no version is installed; UpdateModule
+    installs or updates it to the latest PowerShell Gallery version.
 
 .LINK
     https://github.com/OSDeploy/OSDCloud
@@ -73,6 +75,7 @@ function Invoke-OSDCloudWinPEStartupManager {
             'DeviceErrors',
             'DeviceHardware',
             'Info',
+            'InstallModule',
             'IPConfig',
             'UpdateModule',
             'WiFi'
@@ -127,6 +130,20 @@ function Invoke-OSDCloudWinPEStartupManager {
         'IPConfig' {
             Write-Host "[$(Get-Date -format s)] Starting IPConfig (minimized)"
             Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupIpconfig -Run Asynchronous -WindowStyle Minimized -NoExit
+        }
+        'InstallModule' {
+            # Install only when no version is installed; an installed module is left as it is
+            if ($Value) {
+                if (Get-Module -Name $Value -ListAvailable -ErrorAction Ignore) {
+                    Write-Host "[$(Get-Date -format s)] InstallModule: $Value is installed. Not updated."
+                    return
+                }
+                if (-not (Test-OSDCloudWinPEStartupNetworkConnected)) {
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] InstallModule: No internet connection"
+                    return
+                }
+                Invoke-OSDCloudWinPEStartupModuleUpdate -Name $Value -Wait
+            }
         }
         'UpdateModule' {
             # Value must be specified for this function to work

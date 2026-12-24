@@ -236,7 +236,7 @@ function Assert-OSDCloudWinPEProfile {
 
     $BootImage = & $AssertSection $profileData 'osdcloudBoot'
     if ($BootImage) {
-        & $AssertKeys $BootImage 'osdcloudBoot.' @('requireWinPE', 'requireWinRE', 'installModule')
+        & $AssertKeys $BootImage 'osdcloudBoot.' @('requireWinPE', 'requireWinRE', 'requiresModule', 'installModule')
         foreach ($RemovedKey in 'buildPacks', 'importPacks') {
             if ($BootImage.PSObject.Properties[$RemovedKey]) {
                 & $Fail "'osdcloudBoot.$RemovedKey' is no longer supported because BootPacks were removed. Delete the property."
@@ -245,16 +245,18 @@ function Assert-OSDCloudWinPEProfile {
         & $AssertBoolean $BootImage 'osdcloudBoot.' 'requireWinRE'
         & $AssertBoolean $BootImage 'osdcloudBoot.' 'requireWinPE'
         if ($BootImage.requireWinPE -and $BootImage.requireWinRE) { & $Fail 'A profile cannot require both WinPE and WinRE.' }
-        $PSModules = $BootImage.PSObject.Properties['installModule']
-        if ($PSModules) {
-            if ($PSModules.Value -isnot [System.Array]) { & $Fail "'osdcloudBoot.installModule' must be a JSON array." }
+        # requiresModule replaces the legacy installModule; both are accepted and merged.
+        foreach ($ModuleKey in 'requiresModule', 'installModule') {
+            $PSModules = $BootImage.PSObject.Properties[$ModuleKey]
+            if (-not $PSModules) { continue }
+            if ($PSModules.Value -isnot [System.Array]) { & $Fail "'osdcloudBoot.$ModuleKey' must be a JSON array." }
             foreach ($Module in $PSModules.Value) {
                 if ($Module -is [string] -and -not [string]::IsNullOrWhiteSpace($Module)) { continue }
-                if (-not (& $IsObject $Module)) { & $Fail "'osdcloudBoot.installModule' must contain module names or JSON objects." }
-                & $AssertKeys $Module 'osdcloudBoot.installModule.' @('name', 'version', 'source', 'enabled')
-                if (-not $Module.PSObject.Properties['name']) { & $Fail "'osdcloudBoot.installModule' entries require 'name'." }
-                foreach ($Key in 'name', 'version', 'source') { & $AssertString $Module 'osdcloudBoot.installModule.' $Key }
-                & $AssertBoolean $Module 'osdcloudBoot.installModule.' 'enabled'
+                if (-not (& $IsObject $Module)) { & $Fail "'osdcloudBoot.$ModuleKey' must contain module names or JSON objects." }
+                & $AssertKeys $Module "osdcloudBoot.$ModuleKey." @('name', 'version', 'source', 'enabled')
+                if (-not $Module.PSObject.Properties['name']) { & $Fail "'osdcloudBoot.$ModuleKey' entries require 'name'." }
+                foreach ($Key in 'name', 'version', 'source') { & $AssertString $Module "osdcloudBoot.$ModuleKey." $Key }
+                & $AssertBoolean $Module "osdcloudBoot.$ModuleKey." 'enabled'
             }
         }
     }
@@ -263,11 +265,12 @@ function Assert-OSDCloudWinPEProfile {
     if ($WinpeStartup) {
         $Name = 'osdcloudWinPE.'
         # wifi is accepted for older profiles but ignored; Wi-Fi connects before the OSDCloud WinPE opens.
-        & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'installModules', 'startup', 'main', 'shutdown')
+        & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'installModule', 'updateModule', 'installModules', 'startup', 'main', 'shutdown')
         foreach ($Key in 'enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud') {
             & $AssertBoolean $WinpeStartup $Name $Key
         }
-        & $AssertStringArray $WinpeStartup $Name 'installModules'
+        # installModules is the legacy name of updateModule.
+        foreach ($Key in 'installModule', 'updateModule', 'installModules') { & $AssertStringArray $WinpeStartup $Name $Key }
         foreach ($Key in 'startup', 'main', 'shutdown') { & $AssertCommandSection $WinpeStartup $Key }
         if (-not $AllowIncompleteMain -and $WinpeStartup.enabled -ne $false) {
             $Main = $WinpeStartup.PSObject.Properties['main']
