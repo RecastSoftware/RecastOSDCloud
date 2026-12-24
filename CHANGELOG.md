@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Fix driver pack acquisition failing when USB storage devices without partitions, such as empty built-in SD card readers, are present.
+
 ## 26.12.20 - December 20, 2026
 
 ### Added
