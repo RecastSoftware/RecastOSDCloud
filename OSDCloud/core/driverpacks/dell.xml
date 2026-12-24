@@ -1,4 +1,4 @@
-<DriverPackManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" baseLocation="downloads.dell.com" dateTime="2026-12-08T07:25:07" releaseID="RHN6C" version="2026.12.02" application="OnDemandCabBuilder" schemaVersion="2.3" xsi:noNamespaceSchemaLocation="https://downloads.dell.com/catalog/clientschema/4.0/DriverPackManifest.xsd" baseLocationAccessProtocols="HTTP FTP" deltaBase="http://en.community.dell.com" xmlns="openmanage/cm/dm">
+<DriverPackManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" baseLocation="downloads.dell.com" dateTime="2026-12-23T04:14:30" releaseID="4MXND" version="2026.12.04" application="OnDemandCabBuilder" schemaVersion="2.3" xsi:noNamespaceSchemaLocation="https://downloads.dell.com/catalog/clientschema/4.0/DriverPackManifest.xsd" baseLocationAccessProtocols="HTTP FTP" deltaBase="http://en.community.dell.com" xmlns="openmanage/cm/dm">
   <DriverPackage format="cab" hashMD5="4B4B4330EBFF3E9F353D2C3D7B4450F6" size="72429980" dateTime="2014-07-11T00:00:00" vendorVersion="1.0" dellVersion="A01" path="FOLDER02291001M/1/160-vista-A01-JFH0G.CAB" releaseID="JFH0G" delta="/techcenter/enterprise-client/w/wiki/optiplex-160-vista-driver-cab" type="win">
     <Name>
       <Display lang="en"><![CDATA[160-vista-A01-JFH0G.CAB]]></Display>
@@ -50503,9 +50503,9 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="BE6EC94E8C1EE49E0A9934442F294C88" size="1003349112" dateTime="2026-08-11T01:07:36" vendorVersion="1.0" dellVersion="A02" path="FOLDER14873746M/1/DS1265-11RGM_Win11_1.0_A02.exe" releaseID="11RGM" delta="" type="win">
+  <DriverPackage format="exe" hashMD5="E8E52E9CA02789DAAA94F8D192E10B5F" size="958999752" dateTime="2026-12-21T06:32:52" vendorVersion="1.0" dellVersion="A04" path="FOLDER15356699M/1/DS1265-1FCC4_Win11_1.0_A04.exe" releaseID="1FCC4" delta="" type="win">
     <Name>
-      <Display lang="en"><![CDATA[DS1265-11RGM_Win11_1.0_A02.exe]]></Display>
+      <Display lang="en"><![CDATA[DS1265-1FCC4_Win11_1.0_A04.exe]]></Display>
     </Name>
     <Description>
       <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
@@ -50536,27 +50536,27 @@
         </Model>
       </Brand>
     </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=11RGM">
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=1FCC4">
       <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
     </ImportantInfo>
     <Cryptography>
-      <Hash algorithm="MD5">BE6EC94E8C1EE49E0A9934442F294C88</Hash>
-      <Hash algorithm="SHA1">B63685AEFD2BDE4F62878FC1C5EF1CCBDA7176F3</Hash>
-      <Hash algorithm="SHA256">3E31A8C011BF394A154D16D31D3937C8889A95047DD4DA079DD5AF657FE88751</Hash>
+      <Hash algorithm="MD5">E8E52E9CA02789DAAA94F8D192E10B5F</Hash>
+      <Hash algorithm="SHA1">C9C2A1EF10F5A6EEADC63A187123A9AAF1EDE335</Hash>
+      <Hash algorithm="SHA256">424820A4E96A4D7C79944959854941D817657EAF6D5A819A705D1DA2FC361D12</Hash>
     </Cryptography>
     <DriverPackMetadataInfo>
-      <Size>429532</Size>
-      <path>FOLDER14873725M/1/DS1265-11RGM_Win11_1.0_A02.xml</path>
+      <Size>407308</Size>
+      <path>FOLDER15356682M/1/DS1265-1FCC4_Win11_1.0_A04.xml</path>
       <Cryptography>
-        <Hash algorithm="MD5">B97AA2A1D9674CBCE4D939529BDAE7AB</Hash>
-        <Hash algorithm="SHA1">3FE09D491435793DA079D9C31D78ADFC40A2F552</Hash>
-        <Hash algorithm="SHA256">284EFBD0185CA2CFF92CC674538FA305BABA09F35F1455B553DF5B3D102E0AB3</Hash>
+        <Hash algorithm="MD5">E2275810800E265D26DC1003FBF04193</Hash>
+        <Hash algorithm="SHA1">1C65A2AE990120278AD36AD1D7C16B596F2A30A2</Hash>
+        <Hash algorithm="SHA256">55AB65D4623C65A99C493BF79BB26847711B2C4DF7C6E45842C51693015DA5D3</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="93533961C1B0672596A0FB2C8B7F079D" size="2060302752" dateTime="2026-08-11T01:07:36" vendorVersion="1.0" dellVersion="A07" path="FOLDER14665856M/1/DA14250-P1KTX_Win11_1.0_A07.exe" releaseID="P1KTX" delta="" type="win">
+  <DriverPackage format="exe" hashMD5="4D8B01378FE1CE17E0474D67C4B8683B" size="2237216712" dateTime="2026-12-21T06:32:52" vendorVersion="1.0" dellVersion="A08" path="FOLDER15299814M/1/DA14250-RDWCM_Win11_1.0_A08.exe" releaseID="RDWCM" delta="" type="win">
     <Name>
-      <Display lang="en"><![CDATA[DA14250-P1KTX_Win11_1.0_A07.exe]]></Display>
+      <Display lang="en"><![CDATA[DA14250-RDWCM_Win11_1.0_A08.exe]]></Display>
     </Name>
     <Description>
       <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
@@ -50581,21 +50581,21 @@
         </Model>
       </Brand>
     </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=P1KTX">
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=RDWCM">
       <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
     </ImportantInfo>
     <Cryptography>
-      <Hash algorithm="MD5">93533961C1B0672596A0FB2C8B7F079D</Hash>
-      <Hash algorithm="SHA1">B21051ECE782E98674C9B71BBC97813D2A6B4123</Hash>
-      <Hash algorithm="SHA256">1E683E4DA53104643128EC72BF6765B0E7BBB050B81DA48561794596A3D8249D</Hash>
+      <Hash algorithm="MD5">4D8B01378FE1CE17E0474D67C4B8683B</Hash>
+      <Hash algorithm="SHA1">E83AFC948DF04F7CB36AFADBB38B0B7D2C1B64A5</Hash>
+      <Hash algorithm="SHA256">9FD7867237015221969F2994644F9F1888E6A1E6332E74E6D350B28054D70CAA</Hash>
     </Cryptography>
     <DriverPackMetadataInfo>
-      <Size>739521</Size>
-      <path>FOLDER14665841M/1/DA14250-P1KTX_Win11_1.0_A07.xml</path>
+      <Size>743290</Size>
+      <path>FOLDER15289475M/1/DA14250-RDWCM_Win11_1.0_A08.xml</path>
       <Cryptography>
-        <Hash algorithm="MD5">49BB4D3DB54AA4F94AE7300D6F97B71E</Hash>
-        <Hash algorithm="SHA1">19703BAE5C0163DCB845412BFC9E2E1DB2169907</Hash>
-        <Hash algorithm="SHA256">DF5E5114C7827F63FFD4D863D62DE5DD7BF32AFAB7547B7A7F4CB6FB4AC8764F</Hash>
+        <Hash algorithm="MD5">9566EFF3CD63DD0B195ABAC68F7AA588</Hash>
+        <Hash algorithm="SHA1">C62EE12A718957F3CFED6BEF4BCFC939298F96A2</Hash>
+        <Hash algorithm="SHA256">FA0554C8BC06331436CCB23B0B251875D650F97912E322B74A4F2E9ED8DC9376</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -54645,9 +54645,9 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="62AEF919A7BA59C51DEFE81B518F10FF" size="888171376" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A03" path="FOLDER14909503M/1/PVM1265-8C3Y1_Win11_1.0_A03.exe" releaseID="8C3Y1" delta="" type="win">
+  <DriverPackage format="exe" hashMD5="3F70CC0BB7075C22AF17534B0440A861" size="926785664" dateTime="2026-12-21T06:32:52" vendorVersion="1.0" dellVersion="A04" path="FOLDER15356439M/1/PVM1265-PJGP5_Win11_1.0_A04.exe" releaseID="PJGP5" delta="" type="win">
     <Name>
-      <Display lang="en"><![CDATA[PVM1265-8C3Y1_Win11_1.0_A03.exe]]></Display>
+      <Display lang="en"><![CDATA[PVM1265-PJGP5_Win11_1.0_A04.exe]]></Display>
     </Name>
     <Description>
       <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
@@ -54678,21 +54678,21 @@
         </Model>
       </Brand>
     </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=8C3Y1">
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=PJGP5">
       <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
     </ImportantInfo>
     <Cryptography>
-      <Hash algorithm="MD5">62AEF919A7BA59C51DEFE81B518F10FF</Hash>
-      <Hash algorithm="SHA1">BA01227AE56C0F2770BE33F3CC24CBA1A9F8EE04</Hash>
-      <Hash algorithm="SHA256">2D0F4D09C0D99CCA4CC9F1BB79F5A669D21EC7299621D7DA97BA5AA12F609A05</Hash>
+      <Hash algorithm="MD5">3F70CC0BB7075C22AF17534B0440A861</Hash>
+      <Hash algorithm="SHA1">BEC999D6A0F491E5A4E7A21DDC03B359EB7406A5</Hash>
+      <Hash algorithm="SHA256">BD82A0E062C6042FFF5C1AF82089ED37F72F34BE867B9C2DBA41F13A88C5823C</Hash>
     </Cryptography>
     <DriverPackMetadataInfo>
-      <Size>379152</Size>
-      <path>FOLDER14909491M/1/PVM1265-8C3Y1_Win11_1.0_A03.xml</path>
+      <Size>379018</Size>
+      <path>FOLDER15356425M/1/PVM1265-PJGP5_Win11_1.0_A04.xml</path>
       <Cryptography>
-        <Hash algorithm="MD5">1FD849916E6D7ECFCC416C8FCE9DB139</Hash>
-        <Hash algorithm="SHA1">4E3943D9297C658624697A50D5B6DF6E4CB58EBE</Hash>
-        <Hash algorithm="SHA256">BF884882C22C465893694D357AF5BBC3DA37D1DB6AF3DE5D3A8FC20F3F9FDA0F</Hash>
+        <Hash algorithm="MD5">5A4282C82D9BA94AE29F9D733303B999</Hash>
+        <Hash algorithm="SHA1">30A5D107EC0DEAD9C0AE02606D0EC1A741F82836</Hash>
+        <Hash algorithm="SHA256">A016B8524724E051251C84E28F7DF8FDD885E84C948124CB651C2743AE0985A6</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -55290,9 +55290,9 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="CBDE9CE96B213B99D5EA9524341BB296" size="627277824" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15180980M/1/P316265-7D86W_Win11_1.0_A02.exe" releaseID="7D86W" delta="" type="win">
+  <DriverPackage format="exe" hashMD5="B5AB58DC80BD8FF7E307B15005AE15D6" size="658212384" dateTime="2026-12-21T06:38:45" vendorVersion="1.0" dellVersion="A03" path="FOLDER15094119M/1/P316265-J00GJ_Win11_1.0_A03.exe" releaseID="J00GJ" delta="" type="win">
     <Name>
-      <Display lang="en"><![CDATA[P316265-7D86W_Win11_1.0_A02.exe]]></Display>
+      <Display lang="en"><![CDATA[P316265-J00GJ_Win11_1.0_A03.exe]]></Display>
     </Name>
     <Description>
       <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
@@ -55329,21 +55329,21 @@
         </Model>
       </Brand>
     </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=7D86W">
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=J00GJ">
       <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
     </ImportantInfo>
     <Cryptography>
-      <Hash algorithm="MD5">CBDE9CE96B213B99D5EA9524341BB296</Hash>
-      <Hash algorithm="SHA1">E57470C2C12C6D680DB40F9EC64BB9E465F9A105</Hash>
-      <Hash algorithm="SHA256">ACAA37008895DB1196A8A224A95CC55D3FBA8C627F3813C7807873DC4B6227BA</Hash>
+      <Hash algorithm="MD5">B5AB58DC80BD8FF7E307B15005AE15D6</Hash>
+      <Hash algorithm="SHA1">C0546765BB227E5626B0E666D2A3BA89385F82B9</Hash>
+      <Hash algorithm="SHA256">F64E7E2E1F655B54FCB1C1C747C0016E57AC2A315E4F57392152E2A8975AC9D4</Hash>
     </Cryptography>
     <DriverPackMetadataInfo>
-      <Size>476992</Size>
-      <path>FOLDER15180975M/1/P316265-7D86W_Win11_1.0_A02.xml</path>
+      <Size>495337</Size>
+      <path>FOLDER15094098M/1/P316265-J00GJ_Win11_1.0_A03.xml</path>
       <Cryptography>
-        <Hash algorithm="MD5">20B79ECB422FD3B2024A5684BEFBB80F</Hash>
-        <Hash algorithm="SHA1">94B952E1BA9BDC4D0734C4B941AD8E341A8E1CBA</Hash>
-        <Hash algorithm="SHA256">81C975BD1FD8DC9FC009510817C48004041F2C650705E9D84A9662AD8CC3D9D3</Hash>
+        <Hash algorithm="MD5">F88F2073F583F0D6918C41E706D9FC8F</Hash>
+        <Hash algorithm="SHA1">3368B2A99A3406C9E339D69DC8AFC9DB90929D64</Hash>
+        <Hash algorithm="SHA256">156A8F26AC4E2FE4C23F457F4921B8E62C8CA2CA082B0A4D9AA1BDE7FA5BB081</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
@@ -55434,9 +55434,9 @@
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
-  <DriverPackage format="exe" hashMD5="D540E8BF6D5FE19866EC090A0D23D5B9" size="973734360" dateTime="2026-12-07T23:43:58" vendorVersion="1.0" dellVersion="A02" path="FOLDER15177203M/1/P516265-FDN5Y_Win11_1.0_A02.exe" releaseID="FDN5Y" delta="" type="win">
+  <DriverPackage format="exe" hashMD5="A8DBA07FB88838774DE5F20BB190022D" size="973326144" dateTime="2026-12-21T06:32:52" vendorVersion="1.0" dellVersion="A03" path="FOLDER15091768M/1/P516265-K47T0_Win11_1.0_A03.exe" releaseID="K47T0" delta="" type="win">
     <Name>
-      <Display lang="en"><![CDATA[P516265-FDN5Y_Win11_1.0_A02.exe]]></Display>
+      <Display lang="en"><![CDATA[P516265-K47T0_Win11_1.0_A03.exe]]></Display>
     </Name>
     <Description>
       <Display lang="en"><![CDATA[With the Dell Command Deploy Driver Packs, an I/T Administrator can perform the following tasks:
@@ -55497,21 +55497,21 @@
         </Model>
       </Brand>
     </SupportedSystems>
-    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=FDN5Y">
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=K47T0">
       <Display lang="en"><![CDATA[Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.]]></Display>
     </ImportantInfo>
     <Cryptography>
-      <Hash algorithm="MD5">D540E8BF6D5FE19866EC090A0D23D5B9</Hash>
-      <Hash algorithm="SHA1">CFD178343763528DBB3E415F548CF32A268AB280</Hash>
-      <Hash algorithm="SHA256">C5A5EA558AB2F40FD797681DD6CFD5C83675CA022028E3FA8A5B6C12AB19E99C</Hash>
+      <Hash algorithm="MD5">A8DBA07FB88838774DE5F20BB190022D</Hash>
+      <Hash algorithm="SHA1">177019AD4A660E278F99D8A9D5FA6BC5A06EF97F</Hash>
+      <Hash algorithm="SHA256">6BF11D72A7EB113A0D5EBABD658AD755AB69F3C464C4B6CEC711A1FB7429D676</Hash>
     </Cryptography>
     <DriverPackMetadataInfo>
-      <Size>7449894</Size>
-      <path>FOLDER15177191M/1/P516265-FDN5Y_Win11_1.0_A02.xml</path>
+      <Size>7436314</Size>
+      <path>FOLDER15091763M/1/P516265-K47T0_Win11_1.0_A03.xml</path>
       <Cryptography>
-        <Hash algorithm="MD5">AFA8E2A6E68FC44AE3155F95D30C901B</Hash>
-        <Hash algorithm="SHA1">8162B9BBE3B0DE1244058268520D5CF81C426024</Hash>
-        <Hash algorithm="SHA256">6CBA45BBFE276FC1401E5D628CC763855E0FA0EA2D4AE72C696E7771C113FC9B</Hash>
+        <Hash algorithm="MD5">88CD56F93BCAAE2F483B0B8B453088D7</Hash>
+        <Hash algorithm="SHA1">85777884D63C9BF252C61642C49A1F9B299CCFEB</Hash>
+        <Hash algorithm="SHA256">30DAD79F49CF6BA926B658CBF9ECDC3781955270F3DDE22EF697F127D9C0893C</Hash>
       </Cryptography>
     </DriverPackMetadataInfo>
   </DriverPackage>
