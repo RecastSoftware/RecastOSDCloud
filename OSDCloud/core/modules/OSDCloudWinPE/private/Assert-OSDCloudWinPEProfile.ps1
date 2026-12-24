@@ -265,8 +265,8 @@ function Assert-OSDCloudWinPEProfile {
     if ($WinpeStartup) {
         $Name = 'osdcloudWinPE.'
         # wifi is accepted for older profiles but ignored; Wi-Fi connects before the OSDCloud WinPE opens.
-        & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'installModule', 'updateModule', 'installModules', 'startup', 'main', 'shutdown')
-        foreach ($Key in 'enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud') {
+        & $AssertKeys $WinpeStartup $Name @('enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'updateRequiresModule', 'installModule', 'updateModule', 'installModules', 'startup', 'main', 'shutdown')
+        foreach ($Key in 'enabled', 'onScreenKeyboard', 'showPnpDevices', 'showPnpErrors', 'wifi', 'ipConfig', 'updateOSDCloud', 'updateRequiresModule') {
             & $AssertBoolean $WinpeStartup $Name $Key
         }
         # installModules is the legacy name of updateModule.

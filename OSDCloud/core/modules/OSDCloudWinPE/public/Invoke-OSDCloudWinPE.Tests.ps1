@@ -196,6 +196,21 @@ Describe 'OSDCloud WinPE schema conversion' {
         if ($null -eq $Install) { $settings.Contains('Invoke-OSDCloudWinPE:InstallModule') | Should -BeFalse }
         else { @($settings['Invoke-OSDCloudWinPE:InstallModule']) | Should -Be $Install }
     }
+
+    It 'updates the unpinned required PowerShell Gallery modules with updateRequiresModule' {
+        $file = Join-Path $TestDrive 'required-update.json'
+        $boot = '"osdcloudBoot":{"requiresModule":["OSD","OSDCloud",{"name":"Pinned","version":"1.2.3"},{"name":"Private","source":"Local"},{"name":"Repo","source":"Contoso"},{"name":"Off","enabled":false},{"name":"Latest","version":"latest"},{"name":"Legacy","source":"Local"}],"installModule":["Legacy","Old"]}'
+        ('{"schemaVersion":1,' + $boot + ',"osdcloudWinPE":{"updateModule":["Other","OSD"],"updateRequiresModule":true,"main":{"commands":["x"]}}}') | Set-Content -LiteralPath $file
+        $settings = ConvertFrom-OSDCloudWinPEProfile -Path $file
+        @($settings['Invoke-OSDCloudWinPE:UpdateModule']) | Should -Be @('Other', 'OSD', 'Latest', 'Old')
+        $settings['Invoke-OSDCloudWinPE:SkipUpdateOSDCloud'] | Should -BeTrue
+        ('{"schemaVersion":1,' + $boot + ',"osdcloudWinPE":{"updateRequiresModule":true,"main":{"commands":["x"]}}}') | Set-Content -LiteralPath $file
+        @((ConvertFrom-OSDCloudWinPEProfile -Path $file)['Invoke-OSDCloudWinPE:UpdateModule']) | Should -Be @('OSD', 'Latest', 'Old', 'OSDCloud')
+        ('{"schemaVersion":1,' + $boot + ',"osdcloudWinPE":{"updateModule":[],"updateRequiresModule":false,"main":{"commands":["x"]}}}') | Set-Content -LiteralPath $file
+        @((ConvertFrom-OSDCloudWinPEProfile -Path $file)['Invoke-OSDCloudWinPE:UpdateModule']).Count | Should -Be 0
+        '{"schemaVersion":1,"osdcloudWinPE":{"updateRequiresModule":"yes","main":{"commands":["x"]}}}' | Set-Content -LiteralPath $file
+        { Assert-OSDCloudWinPEProfile -Path $file } | Should -Throw
+    }
 }
 
 Describe 'OSDCloud WinPE runtime' {

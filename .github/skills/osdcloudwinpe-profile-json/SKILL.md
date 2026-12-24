@@ -40,7 +40,7 @@ examples. Do not execute stored commands during authoring or validation.
 | `encryptedEnv` | Map of environment names to password-encrypted `OSDWS1:` string tokens |
 | `password` | Optional `OSDWS1:` profile access token, not a plaintext password |
 | `osdcloudBoot` | `requireWinPE`, `requireWinRE`, `requiresModule` (legacy `installModule`) |
-| `osdcloudWinPE` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the OSDCloud WinPE opens), `ipConfig`, `installModule`, `updateModule`, legacy `updateOSDCloud` and `installModules`, `startup`, `main`, `shutdown` |
+| `osdcloudWinPE` | `enabled`, `onScreenKeyboard`, `showPnpDevices`, `showPnpErrors`, `wifi` (accepted but ignored; Wi-Fi connects before the OSDCloud WinPE opens), `ipConfig`, `installModule`, `updateModule`, `updateRequiresModule`, legacy `updateOSDCloud` and `installModules`, `startup`, `main`, `shutdown` |
 | `osdcloudBootMenu` | `enabled`, `command` (`Invoke-OSDCloudWinPE`), `parameters` object |
 
 - Keep native JSON types: `schemaVersion: 1`, booleans, string arrays, and objects.
@@ -69,6 +69,11 @@ examples. Do not execute stored commands during authoring or validation.
   and a current profile updates it only when listed. The converter emits
   `UpdateModule` and `SkipUpdateOSDCloud`, so OSDCloud is updated at most once.
   New profiles should use `updateModule` and omit `updateOSDCloud`.
+- `osdcloudWinPE.updateRequiresModule: true` adds the profile's required modules
+  (`osdcloudBoot.requiresModule` and the legacy `installModule`) to
+  `UpdateModule`: enabled PowerShell Gallery entries without a pinned version.
+  OSDCloud (its own setting), Local and repository modules are not updated,
+  because the update comes from the PowerShell Gallery.
 - Each `startup`/`main`/`shutdown` object accepts `enabled`, `commands` (string
   array), `noExit`, and `errorAction` (`Continue` or `Stop`). Commands for each
   phase execute in one child Windows PowerShell process. URLs are supported.
