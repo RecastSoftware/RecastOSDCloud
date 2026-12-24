@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## 26.12.24 - December 24, 2026
+
+### Added
+
+- WinPE profiles accept `osdcloudWinPE.requiresModule`, `installModule`, `updateModule` and `updateRequiresModule`. At startup OSDCloudWinPE installs or updates the listed modules, and unpinned PowerShell Gallery required modules are updated when `updateRequiresModule` is set.
+- Add partitioning and disk-clearing diagnostics, including drive-letter conflict handling when a cached Windows image is reassigned during partitioning.
+
+### Changed
+
+- Update the default WinPE profiles to the new module settings.
+- Improve disk clearing and partitioning logging, and expand the disk troubleshooting guide.
+- Module version bumped from `26.12.22.1` to `26.12.24.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
+
 ## 26.12.20 - December 20, 2026
 
 ### Added

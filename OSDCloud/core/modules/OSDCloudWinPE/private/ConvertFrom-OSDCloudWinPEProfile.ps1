@@ -17,6 +17,19 @@ function ConvertFrom-OSDCloudWinPEProfile {
 
         Deployment commands are configured directly in osdcloudWinPE.main.commands.
 
+        osdcloudWinPE.installModule maps to InstallModule (install only when missing).
+        osdcloudWinPE.updateModule and the legacy installModules map to UpdateModule
+        (install or update). OSDCloud is updated through UpdateModule and
+        SkipUpdateOSDCloud is set: the legacy updateOSDCloud adds or leaves out
+        OSDCloud, and when it is not set OSDCloud is added only for a legacy profile
+        without updateModule. A name in both lists is only updated.
+
+        osdcloudWinPE.updateRequiresModule true adds the profile's required modules
+        (osdcloudBoot.requiresModule and the legacy installModule) to UpdateModule:
+        enabled PowerShell Gallery entries without a pinned version, except OSDCloud,
+        which has its own setting. Local and repository modules are not updated,
+        because the update comes from the PowerShell Gallery.
+
         Environment variables OSDCLOUDWINPE_PROFILE and OSDCLOUDBOOT_AUTHOR are set from
         info.name and info.author when present. Entries in the env object are added
         as environment variables and override those defaults. Optional encryptedEnv tokens
@@ -87,7 +100,6 @@ function ConvertFrom-OSDCloudWinPEProfile {
         $Inverted = [ordered]@{
             onScreenKeyboard = 'SkipOnScreenKeyboard'
             ipConfig         = 'SkipIPConfig'
-            updateOSDCloud   = 'SkipUpdateOSDCloud'
         }
         foreach ($Key in $Inverted.Keys) {
             if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$($Inverted[$Key])"] = -not $Startup.$Key }
@@ -95,7 +107,45 @@ function ConvertFrom-OSDCloudWinPEProfile {
         foreach ($Key in 'showPnpDevices', 'showPnpErrors') {
             if ($null -ne $Startup.$Key) { $Result["Invoke-OSDCloudWinPE:$([char]::ToUpper($Key[0]) + $Key.Substring(1))"] = $Startup.$Key }
         }
-        if ($null -ne $Startup.installModules) { $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModules) }
+        # installModule installs a missing module; updateModule (and its legacy name installModules) installs or updates.
+        # OSDCloud is updated through UpdateModule. The legacy updateOSDCloud adds or omits it; when it is not set,
+        # a legacy profile (no updateModule) updates OSDCloud and a current profile updates it only when listed.
+        $UpdateModules = [System.Collections.Generic.List[string]]::new()
+        $SeenModules = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($Module in @($Startup.updateModule) + @($Startup.installModules)) {
+            if (-not [string]::IsNullOrWhiteSpace($Module) -and $SeenModules.Add($Module)) { $UpdateModules.Add($Module) }
+        }
+        # updateRequiresModule updates the required PowerShell Gallery modules that are not pinned to a tested version.
+        $UpdateRequired = $Startup.updateRequiresModule -eq $true
+        if ($UpdateRequired) {
+            $RequiredSeen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+            foreach ($Key in 'requiresModule', 'installModule') {
+                foreach ($Entry in @($profileData.osdcloudBoot.$Key)) {
+                    if ($null -eq $Entry) { continue }
+                    $Name = [string]$Entry; $Source = 'PSGallery'; $Version = ''
+                    if ($Entry -isnot [string]) {
+                        $Name = [string]$Entry.name
+                        if ($Entry.source) { $Source = [string]$Entry.source }
+                        if ($Entry.version) { $Version = [string]$Entry.version }
+                    }
+                    # requiresModule wins over the legacy installModule for the same name.
+                    if ([string]::IsNullOrWhiteSpace($Name) -or -not $RequiredSeen.Add($Name)) { continue }
+                    if (($Entry -isnot [string] -and $Entry.enabled -eq $false) -or $Name -eq 'OSDCloud' -or
+                        $Source -ne 'PSGallery' -or ($Version -and $Version -ne 'latest')) { continue }
+                    if ($SeenModules.Add($Name)) { $UpdateModules.Add($Name) }
+                }
+            }
+        }
+        $HasUpdateModule = $null -ne $Startup.PSObject.Properties['updateModule']
+        if ($HasUpdateModule -or $UpdateRequired -or $null -ne $Startup.installModules -or $null -ne $Startup.updateOSDCloud) {
+            $UpdateOSDCloud = if ($null -ne $Startup.updateOSDCloud) { [bool]$Startup.updateOSDCloud } else { -not $HasUpdateModule }
+            if ($UpdateOSDCloud -and $SeenModules.Add('OSDCloud')) { $UpdateModules.Add('OSDCloud') }
+            $Result['Invoke-OSDCloudWinPE:SkipUpdateOSDCloud'] = $true
+            $Result['Invoke-OSDCloudWinPE:UpdateModule'] = @($UpdateModules)
+        }
+        if ($null -ne $Startup.installModule) {
+            $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModule | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $SeenModules.Contains($_) })
+        }
 
         foreach ($Stage in 'startup', 'main', 'shutdown') {
             $Section = $Startup.$Stage
@@ -114,6 +164,7 @@ function ConvertFrom-OSDCloudWinPEProfile {
         }
         foreach ($Key in 'ShowPnpDevices', 'ShowPnpErrors') { $Result["Invoke-OSDCloudWinPE:$Key"] = $false }
         $Result['Invoke-OSDCloudWinPE:InstallModule'] = @()
+        $Result['Invoke-OSDCloudWinPE:UpdateModule'] = @()
         foreach ($Stage in 'Startup', 'Main', 'Shutdown') {
             $Result["Invoke-OSDCloudWinPE:Invoke${Stage}Command"] = @()
         }

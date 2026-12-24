@@ -12,7 +12,7 @@
   },
   "osdcloudBoot": {
     "requireWinRE": false,
-    "installModule": []
+    "requiresModule": []
   },
   "osdcloudWinPE": {
     "enabled": true,
@@ -21,8 +21,8 @@
     "showPnpErrors": false,
     "wifi": true,
     "ipConfig": true,
-    "updateOSDCloud": true,
-    "installModules": [],
+    "installModule": [],
+    "updateModule": ["OSDCloud"],
     "startup": {
       "commands": [],
       "noExit": false,

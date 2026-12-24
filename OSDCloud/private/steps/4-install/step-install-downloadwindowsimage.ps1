@@ -34,6 +34,12 @@ function step-install-downloadwindowsimage {
     # Use the selected cache object when initialization found an offline image.
     if ($global:OSDCloudWorkflowInvoke.OperatingSystemCacheObject) {
         $OperatingSystemCachePath = if ($global:OSDCloudWorkflowInvoke.OperatingSystemCacheObject.FullName) { $global:OSDCloudWorkflowInvoke.OperatingSystemCacheObject.FullName } else { [string]$global:OSDCloudWorkflowInvoke.OperatingSystemCacheObject }
+        foreach ($move in @($global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments | Where-Object { $_.Released -eq $true })) {
+            if ($OperatingSystemCachePath.StartsWith("$($move.OriginalDriveLetter)\", [System.StringComparison]::OrdinalIgnoreCase)) {
+                $OperatingSystemCachePath = $move.DriveLetter + $OperatingSystemCachePath.Substring(2)
+                break
+            }
+        }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing selected OperatingSystem cache path: $OperatingSystemCachePath"
         if (Test-Path -LiteralPath $OperatingSystemCachePath) {
             $global:OSDCloudWorkflowInvoke.FileInfoWindowsImage = Invoke-OSDCloudTimedOperation -Name stepOSCopy -Action {

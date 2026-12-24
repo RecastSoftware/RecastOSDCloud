@@ -213,10 +213,52 @@ Describe 'WinPE boot source disk identification' {
         }
     }
 
+    It 'reports a local boot-source mapping without overriding its protection' {
+        Mock Write-Host {}
+        Mock Get-ItemProperty {
+            [pscustomobject]@{ PEBootType = 'Ramdisk:SourceIdentified'; PEBootRamdiskSourceDrive = 'C:' }
+        }
+        Mock Get-CimInstance {
+            [pscustomobject]@{ DeviceID = 'C:'; DriveType = 3; VolumeName = 'OS'; FileSystem = 'NTFS' }
+        }
+        Mock Get-CimAssociatedInstance {
+            [pscustomobject]@{ DiskIndex = 0; DeviceID = 'Disk #0, Partition #2' }
+        }
+        Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks | Should -Be 0
+        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter {
+            $Object -like '*PEBootType=Ramdisk:SourceIdentified; PEBootRamdiskSourceDrive=C:*'
+        }
+        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter {
+            $Object -like '*WinPE source C: maps to disk 0, partition Disk #0, Partition #2*protected from clearing*'
+        }
+    }
+
     It 'accepts an explicitly identified optical boot without a source drive letter' {
         Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive' } }
         @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
         Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly
+    }
+
+    It 'resolves a reassigned boot-source volume rather than its reused original letter' {
+        $script:sourceVolumeId = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
+        $global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments = @([pscustomobject]@{
+            OriginalDriveLetter = 'E:'; DriveLetter = 'H:'; VolumeId = $script:sourceVolumeId; Released = $true
+        })
+        Mock Invoke-OSDCloudPreinstallMountVol { $script:sourceVolumeId }
+        Mock Get-CimInstance { [pscustomobject]@{ DeviceID = 'H:' } } -ParameterFilter { $Filter -eq "DeviceID = 'H:'" }
+        Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks | Should -Be 1
+        Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $Filter -eq "DeviceID = 'H:'" }
+        Should -Invoke Get-CimInstance -Times 0 -Exactly -ParameterFilter { $Filter -eq "DeviceID = 'E:'" }
+    }
+
+    It 'fails closed when a reassigned boot-source volume has changed' {
+        $global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments = @([pscustomobject]@{
+            OriginalDriveLetter = 'E:'; DriveLetter = 'H:'
+            VolumeId = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'; Released = $true
+        })
+        Mock Invoke-OSDCloudPreinstallMountVol { '\\?\Volume{fedcba98-7654-3210-fedc-ba9876543210}\' }
+        { Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks } | Should -Throw '*reassigned volume identity*'
+        Should -Invoke Get-CimInstance -Times 0 -Exactly
     }
 
     It 'accepts optical boot when the source drive property is empty' {
@@ -333,6 +375,36 @@ Describe 'Preinstall DiskPart script runner' {
             $_.Exception.Message | Should -Match ([regex]::Escape($script:capturedPath))
         }
         Test-Path -LiteralPath $script:capturedPath | Should -BeTrue
+        Get-Content -LiteralPath ([System.IO.Path]::ChangeExtension($script:capturedPath, '.log')) -Raw |
+            Should -Match 'Synthetic DiskPart failure'
+    }
+
+    It 'retains and displays native output even when DiskPart exits zero' {
+        $script:capturedPath = $null
+        Mock Write-Host {}
+        Mock diskpart.exe {
+            $script:capturedPath = $Path
+            $global:LASTEXITCODE = 0
+            'Synthetic native output'
+        }
+        @(Invoke-OSDCloudPreinstallDiskPart -Commands @('list disk', 'exit')).Count | Should -Be 0
+        $logPath = [System.IO.Path]::ChangeExtension($script:capturedPath, '.log')
+        $log = Get-Content -LiteralPath $logPath -Raw
+        $log | Should -Match 'list disk'
+        $log | Should -Match 'Synthetic native output'
+        $log | Should -Match 'Exit code: 0'
+        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter { $Object -eq 'Synthetic native output' }
+    }
+
+    It 'surfaces a log write failure without masking the native failure' {
+        Mock Write-Warning {}
+        Mock diskpart.exe {
+            [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::ChangeExtension($Path, '.log'))
+            $global:LASTEXITCODE = 5
+            'Synthetic native failure'
+        }
+        { Invoke-OSDCloudPreinstallDiskPart -Commands @('list disk') } | Should -Throw '*exit code 5*'
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like 'Could not save DiskPart output*' }
     }
 
     It 'retains separate scripts for successive DiskPart invocations' {

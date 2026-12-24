@@ -60,6 +60,7 @@ function Invoke-OSDCloudWorkflowTask {
         TimeSpan                   = $null
         TimeStart                  = [datetime](Get-Date)
         ParamsExpandWindowsImage   = $null
+        PreinstallDriveLetterReassignments = @()
         USBPartitions              = $null
         WindowsEdition             = $null
         WindowsImage               = $null
