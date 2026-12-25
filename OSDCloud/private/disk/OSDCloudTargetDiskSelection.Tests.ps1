@@ -230,6 +230,22 @@ Describe 'Startup disk report' {
         $script:lines[2] | Should -BeLike '*Not selected: Disk is a USB disk.'
     }
 
+    It 'reports an eligible inventory disk missing from local disks without a stale exclusion' {
+        $env:SystemDrive = 'X:'
+        $global:OSDCoreDevice.LocalDisk = @($global:OSDCoreDevice.LocalDisk[0])
+        Mock Get-OSDCloudPreinstallDiskInventory {
+            [pscustomobject]@{ Number = 1; Eligible = $true }
+        }
+
+        Write-OSDCloudStartupDiskReport -SelectedNumber 0
+        $script:lines[1] | Should -BeLike '*Not selected: Disk 0 is the first local disk.'
+
+        $script:lines = @()
+        $global:OSDCoreDevice.DiskExclusion += [pscustomobject]@{ Number = 1; Reason = 'Stale exclusion.' }
+        Write-OSDCloudStartupDiskReport -SelectedNumber 0 -RequestedNumber 0
+        $script:lines[1] | Should -BeLike '*Not selected: Disk 0 was requested with -DiskNumber.'
+    }
+
     It 'still lists disks when WinPE eligibility cannot be verified' {
         $env:SystemDrive = 'X:'
         Mock Get-OSDCloudPreinstallDiskInventory { throw 'source unavailable' }
