@@ -3,20 +3,11 @@ function step-powershell-updatemodule {
     param ()
     #=================================================
     $Error.Clear()
-    $ProgressPhase = 'Checking PowerShell Gallery availability'
+    $ProgressPhase = 'Preparing PowerShell module updates'
 
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
-        $GalleryUrl = 'https://www.powershellgallery.com'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing PowerShell Gallery: $GalleryUrl"
-        $WebRequest = Invoke-WebRequest -Uri $GalleryUrl -UseBasicParsing -Method Head -ErrorAction Stop
-        if ($WebRequest.StatusCode -ne 200) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping module updates. PowerShell Gallery returned HTTP $($WebRequest.StatusCode)."
-            return
-        }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] PowerShell Gallery is available"
-
         $PowerShellSavePath = 'C:\Program Files\WindowsPowerShell'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PowerShellSavePath: $PowerShellSavePath"
         foreach ($DirectoryName in @('Configuration', 'Modules', 'Scripts')) {
