@@ -104,8 +104,8 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     .DESCRIPTION
         Resolves the WinPE RAM disk source drive to its physical disk. A USB
         source whose drive letter was removed is resolved from the saved disk
-        identity. A source identified by WinPE as optical has no source disk
-        number. Displays the WinPE boot-source registry values and resolved
+        identity. A source identified by WinPE as optical or network (PXE) has
+        no source disk number. Displays the WinPE boot-source registry values and resolved
         source disk mapping. Follows verified workflow drive-letter
         reassignments by volume identity. Throws if the source cannot be
         identified uniquely.
@@ -121,7 +121,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     .INPUTS
         None. This function does not accept pipeline input.
     .OUTPUTS
-        System.Int32. Returns the source disk number, or no output for optical boot.
+        System.Int32. Returns the source disk number, or no output for optical or network boot.
     .NOTES
         Author:  David Segura
         Company: Recast Software
@@ -150,7 +150,12 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports optical boot; no physical source disk is protected."
             return
         }
-        throw 'Cannot identify the WinPE boot source drive: the source drive is not recorded.'
+        # wpeutil UpdateBootInfo records these types only when a PXE server reply is present.
+        if ($bootInfo.PEBootType -in @('Remote', 'RemoteV6')) {
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports network boot; no physical source disk is protected."
+            return
+        }
+        throw "Cannot identify the WinPE boot source drive: the source drive is not recorded (PEBootType=$($bootInfo.PEBootType))."
     }
     $source = $bootInfo.PEBootRamdiskSourceDrive
     if ([string]$source -notmatch '^([A-Za-z]:)\\?$' -or $Matches[1] -eq $env:SystemDrive) {
@@ -234,7 +239,9 @@ function Get-OSDCloudPreinstallDiskInventory {
     .DESCRIPTION
         Uses Win32 disk, partition, and Plug and Play inventory. Disk ancestry
         must be available to distinguish USB and virtual devices. Hyper-V
-        guest disks require verified VMBUS ancestry. The WinPE boot source
+        guest disks require verified VMBUS ancestry. QEMU, VMware, and
+        VirtualBox guest disks require a VM and an emulated hardware
+        controller. The WinPE boot source
         must resolve to a disk or be identified as optical. An unknown state
         is not eligible for destructive operations.
     .PARAMETER IgnoreSavedUsb
@@ -267,6 +274,7 @@ function Get-OSDCloudPreinstallDiskInventory {
     $isHyperVGuest = $global:OSDCoreDevice.IsVM -and
         $global:OSDCoreDevice.ComputerManufacturer -eq 'Microsoft Corporation' -and
         $global:OSDCoreDevice.ComputerModel -eq 'Virtual Machine'
+    $isOtherGuest = $global:OSDCoreDevice.IsVM -and -not $isHyperVGuest
     $deviceMap = @{}
     foreach ($device in $devices) {
         if (-not [string]::IsNullOrWhiteSpace($device.DeviceID)) {
@@ -295,6 +303,7 @@ function Get-OSDCloudPreinstallDiskInventory {
             $hasPhysicalBus = $false
             $hasVmbus = $false
             $hasOtherVirtualBus = $false
+            $hasHostVirtualDisk = $false
             while ($deviceId) {
                 if ($seen.ContainsKey($deviceId) -or $seen.Count -ge 64 -or -not $deviceMap.ContainsKey($deviceId)) {
                     $bus = 'Unknown'
@@ -310,6 +319,9 @@ function Get-OSDCloudPreinstallDiskInventory {
                 }
                 if ($deviceId -match '^(ROOT\\(VHD|VIRTUAL)|SCSI\\DISK&VEN_(VMWARE|VBOX|QEMU))') {
                     $hasOtherVirtualBus = $true
+                }
+                if ($deviceId -match '^ROOT\\(VHD|VIRTUAL)') {
+                    $hasHostVirtualDisk = $true
                 }
                 if ($deviceId -match '^(USB|USBSTOR|UASPSTOR)\\') {
                     $bus = 'USB'
@@ -346,6 +358,12 @@ function Get-OSDCloudPreinstallDiskInventory {
                 -not $hasOtherVirtualBus -and $disk.Model -notmatch '^(VMware|VBOX|QEMU)') {
                 $bus = 'Hyper-V'
             }
+            # A QEMU, VMware, or VirtualBox disk on an emulated controller is the guest's own disk.
+            elseif (-not $reason -and $bus -eq 'Virtual' -and $isOtherGuest -and $hasPhysicalBus -and
+                -not $hasVmbus -and -not $hasHostVirtualDisk -and
+                ($disk.Model -match '^(VMware|VBOX|QEMU)' -or $disk.PNPDeviceID -match '^SCSI\\DISK&VEN_(VMWARE|VBOX|QEMU)')) {
+                $bus = 'VM Guest'
+            }
         }
 
         $diskPartitions = @($partitions | Where-Object { $_.DiskIndex -eq $number })
@@ -353,7 +371,7 @@ function Get-OSDCloudPreinstallDiskInventory {
             $bus = 'Unknown'
             $reason = 'Disk partition inventory is incomplete.'
         }
-        if ($bus -in @('Other', 'Hyper-V') -and -not $reason) {
+        if ($bus -in @('Other', 'Hyper-V', 'VM Guest') -and -not $reason) {
             try {
                 $nativeDisk = Get-OSDCloudPreinstallDiskAttributes -DeviceID $disk.DeviceID -ErrorAction Stop
                 if ($nativeDisk.BusType -eq 7) {
@@ -377,7 +395,7 @@ function Get-OSDCloudPreinstallDiskInventory {
                 Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $number : $reason"
             }
         }
-        if (-not $reason -and $bus -notin @('Other', 'Hyper-V')) {
+        if (-not $reason -and $bus -notin @('Other', 'Hyper-V', 'VM Guest')) {
             $reason = "Disk bus is $bus."
         }
         if (-not $reason -and ($disk.ConfigManagerErrorCode -ne 0 -or $disk.Status -ne 'OK' -or $disk.MediaLoaded -ne $true)) {

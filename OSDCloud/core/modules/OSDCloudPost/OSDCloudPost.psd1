@@ -1,6 +1,6 @@
 @{
     RootModule           = 'OSDCloudPost.psm1'
-    ModuleVersion        = '26.12.24.1'
+    ModuleVersion        = '26.12.25.1'
     GUID                 = '16d3b337-81d9-44a9-9e7f-f5aedffb7cc9'
     Author               = 'David Segura'
     CompanyName          = 'Recast Software'
