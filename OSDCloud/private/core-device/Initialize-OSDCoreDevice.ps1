@@ -637,6 +637,7 @@ function Initialize-OSDCoreDevice {
     }
 
     $win32Disks = @()
+    $DiskExclusion = @()
     $diskNumberCounts = @{}
     foreach ($disk in @($classWin32DiskDrive | Where-Object { $null -ne $_ })) {
         $diskNumber = [uint32]0
@@ -645,6 +646,7 @@ function Initialize-OSDCoreDevice {
             [string]$disk.DeviceID -notmatch '^\\\\\.\\PHYSICALDRIVE(\d+)$' -or
             $Matches[1] -ne [string]$diskNumber) {
             Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping Win32_DiskDrive with invalid or inconsistent disk identity: '$($disk.DeviceID)', index '$($disk.Index)'."
+            $DiskExclusion += [pscustomobject]@{ Number = $disk.Index; Reason = 'Disk identity is invalid or inconsistent.' }
             continue
         }
         $diskNumber = [int]$diskNumber
@@ -661,17 +663,20 @@ function Initialize-OSDCoreDevice {
         $diskNumber = [int]$disk.Index
         if ($diskNumberCounts[$diskNumber] -ne 1) {
             Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping duplicate Win32_DiskDrive identity for disk $diskNumber."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk number is reported more than once.' }
             continue
         }
         $storageMatches = @($GetDisk | Where-Object { $_.Number -eq $diskNumber -or $_.DiskNumber -eq $diskNumber })
         if ($storageMatches.Count -gt 1) {
             Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned multiple matching disk identities."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Get-Disk returned multiple matching disks.' }
             continue
         }
         $storageDisk = if ($storageMatches.Count -eq 1) { $storageMatches[0] } else { $null }
         if ($storageDisk -and $null -ne $storageDisk.Number -and $null -ne $storageDisk.DiskNumber -and
             $storageDisk.Number -ne $storageDisk.DiskNumber) {
             Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned inconsistent disk numbers."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Get-Disk returned inconsistent disk numbers.' }
             continue
         }
         if ($storageDiskQuerySucceeded -and -not $storageDisk) {
@@ -688,9 +693,11 @@ function Initialize-OSDCoreDevice {
             $disk.PNPDeviceID -match '^SCSI\\DISK&VEN_MSFT&PROD_VIRTUAL_DISK' -and
             (-not $storageDisk -or $storageDisk.BusType -notin @('File Backed Virtual', 'MAX', 'Microsoft Reserved'))
         if ($storageDisk -and -not ($storageDisk.IsOffline -eq $false -and $storageDisk.OperationalStatus -eq 'Online')) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is offline or not healthy.' }
             continue
         }
         if ($isVirtual -and -not $isHyperVGuestDisk) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is a virtual disk.' }
             continue
         }
 
@@ -710,6 +717,7 @@ function Initialize-OSDCoreDevice {
         }
         if ($isUsb) {
             $USBDisk += $candidate
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is a USB disk.' }
         }
         else {
             if (-not $storageDisk) {
@@ -890,6 +898,7 @@ function Initialize-OSDCoreDevice {
         ComputerSystemProduct    = [System.String]$ComputerSystemProduct
         ComputerSystemSKU        = [System.String]$ComputerSystemSKU
         ComputerSystemType       = [System.String]$ComputerSystemType
+        DiskExclusion            = $DiskExclusion
         DiskDrives               = @($classWin32DiskDrive | Where-Object { $null -ne $_ } | Select-Object -Property * -ExcludeProperty CimClass, CimInstanceProperties, CimSystemProperties)
         HardwareHash             = [System.String]$HardwareHash
         IsAutopilotSpec          = [System.Boolean]$IsAutopilotSpec

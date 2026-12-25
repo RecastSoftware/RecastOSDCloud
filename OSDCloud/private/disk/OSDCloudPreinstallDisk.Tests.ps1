@@ -118,6 +118,66 @@ Describe 'Preinstall CIM disk inventory' {
         $disk[0].Eligible | Should -BeTrue
     }
 
+    Context 'QEMU guest disk' {
+        BeforeEach {
+            $global:OSDCoreDevice = [pscustomobject]@{
+                IsVM = $true; ComputerManufacturer = 'QEMU'; ComputerModel = 'Standard PC (Q35 + ICH9, 2009)'
+            }
+            $qemuId = 'SCSI\DISK&VEN_QEMU&PROD_QEMU_HARDDISK\0'
+            $script:disks[0].PNPDeviceID = $qemuId
+            $script:disks[0].Model = 'QEMU QEMU HARDDISK'
+            $script:devices += [pscustomobject]@{ DeviceID = $qemuId }
+            $script:parents[$qemuId] = 'PCI\CONTROLLER\0'
+            Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = [uint64]0; BusType = 11 } }
+        }
+
+        It 'admits a healthy guest disk and checks its native attributes' {
+            $disk = @(Get-OSDCloudPreinstallDiskInventory)[0]
+            $disk.Reason | Should -BeNullOrEmpty
+            $disk.BusType | Should -Be 'VM Guest'
+            $disk.Eligible | Should -BeTrue
+            Should -Invoke Get-OSDCloudPreinstallDiskAttributes -Times 1 -Exactly
+        }
+
+        It 'fails closed for guest disk <Scenario>' -TestCases @(
+            @{ Scenario = 'non-VM host' }
+            @{ Scenario = 'USB ancestor' }
+            @{ Scenario = 'VHD ancestor' }
+            @{ Scenario = 'mounted VHD model' }
+            @{ Scenario = 'source disk' }
+            @{ Scenario = 'file-backed bus' }
+            @{ Scenario = 'USB bus' }
+            @{ Scenario = 'offline' }
+        ) {
+            param ($Scenario)
+            $qemuId = $script:disks[0].PNPDeviceID
+            switch ($Scenario) {
+                'non-VM host' { $global:OSDCoreDevice.IsVM = $false }
+                'USB ancestor' {
+                    $script:devices += [pscustomobject]@{ DeviceID = 'USB\STORAGE\0' }
+                    $script:parents[$qemuId] = 'USB\STORAGE\0'
+                    $script:parents['USB\STORAGE\0'] = 'PCI\CONTROLLER\0'
+                }
+                'VHD ancestor' {
+                    $script:devices += [pscustomobject]@{ DeviceID = 'ROOT\VHD\0' }
+                    $script:parents[$qemuId] = 'ROOT\VHD\0'
+                    $script:parents['ROOT\VHD\0'] = 'PCI\CONTROLLER\0'
+                }
+                'mounted VHD model' {
+                    $script:disks[0].PNPDeviceID = 'SCSI\DISK\0'
+                    $script:disks[0].Model = 'Microsoft Virtual Disk'
+                }
+                'source disk' { Mock Get-OSDCloudPreinstallBootSourceDiskNumber { 0 } }
+                'file-backed bus' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 15 } } }
+                'USB bus' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 0; BusType = 7 } } }
+                'offline' { Mock Get-OSDCloudPreinstallDiskAttributes { [pscustomobject]@{ Attributes = 1; BusType = 11 } } }
+            }
+            $disk = @(Get-OSDCloudPreinstallDiskInventory)[0]
+            $disk.Eligible | Should -BeFalse
+            $disk.Reason | Should -Not -BeNullOrEmpty
+        }
+    }
+
     Context 'Hyper-V guest disk' {
         BeforeEach {
             $global:OSDCoreDevice = [pscustomobject]@{
@@ -237,6 +297,23 @@ Describe 'WinPE boot source disk identification' {
         Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:OpticalDrive' } }
         @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
         Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly
+    }
+
+    It 'accepts a <BootType> network boot without a source drive letter' -TestCases @(
+        @{ BootType = 'Remote' }
+        @{ BootType = 'RemoteV6' }
+    ) {
+        param ($BootType)
+        $script:bootType = $BootType
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = $script:bootType } }
+        @(Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks).Count | Should -Be 0
+        Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly
+    }
+
+    It 'reports the boot type when the source is not recorded' {
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:SourceUnidentified' } }
+        { Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks } |
+            Should -Throw '*not recorded (PEBootType=Ramdisk:SourceUnidentified)*'
     }
 
     It 'resolves a reassigned boot-source volume rather than its reused original letter' {

@@ -183,3 +183,58 @@ Describe 'Target disk picker workflow resolution' {
         Test-OSDCloudTargetDiskPickerWorkflow -WorkflowName 'custom' -WorkflowsRootPath $root | Should -BeFalse
     }
 }
+
+Describe 'Startup disk report' {
+    BeforeEach {
+        $env:SystemDrive = 'C:'
+        $script:lines = @()
+        Mock Write-Host { $script:lines += [string]$Object }
+        Mock Get-OSDCloudPreinstallDiskInventory { throw 'Unexpected WinPE inventory' }
+        $global:OSDCoreDevice = [pscustomobject]@{
+            LocalDisk = @(
+                [pscustomobject]@{ Number = 0; FriendlyName = 'First SSD'; Size = 100GB }
+                [pscustomobject]@{ Number = 1; FriendlyName = 'Second SSD'; Size = 200GB }
+            )
+            DiskDrives = @(
+                [pscustomobject]@{ Index = 2; Model = 'USB stick'; Size = 64GB }
+                [pscustomobject]@{ Index = 0; Model = 'First SSD'; Size = 100GB }
+                [pscustomobject]@{ Index = 1; Model = 'Second SSD'; Size = 200GB }
+            )
+            DiskExclusion = @([pscustomobject]@{ Number = 2; Reason = 'Disk is a USB disk.' })
+        }
+    }
+
+    It 'lists all disks in order with a reason for each disk that is not selected' {
+        Write-OSDCloudStartupDiskReport -SelectedNumber 0
+        $script:lines.Count | Should -Be 3
+        $script:lines[0] | Should -BeLike '*Disk 0 `[First SSD`] 100 GB'
+        $script:lines[1] | Should -BeLike '*Disk 1 `[Second SSD`] 200 GB - Not selected: Disk 0 is the first local disk.'
+        $script:lines[2] | Should -BeLike '*Disk 2 `[USB stick`] 64 GB - Not selected: Disk is a USB disk.'
+    }
+
+    It 'explains an explicit disk number' {
+        Write-OSDCloudStartupDiskReport -SelectedNumber 1 -RequestedNumber 1
+        $script:lines[0] | Should -BeLike '*Not selected: Disk 1 was requested with -DiskNumber.'
+        $script:lines[1] | Should -Not -BeLike '*Not selected*'
+    }
+
+    It 'uses picker reasons in WinPE and warns about an ineligible initial target' {
+        $env:SystemDrive = 'X:'
+        Mock Get-OSDCloudPreinstallDiskInventory {
+            [pscustomobject]@{ Number = 0; Eligible = $false; Reason = 'Disk contains the WinPE boot source.' }
+            [pscustomobject]@{ Number = 1; Eligible = $false; Reason = 'Disk is offline or read-only.' }
+        }
+        Write-OSDCloudStartupDiskReport -SelectedNumber 0 -WarningVariable warnings -WarningAction SilentlyContinue
+        "$warnings" | Should -BeLike '*Disk 0*not eligible: Disk contains the WinPE boot source.'
+        $script:lines[1] | Should -BeLike '*Not selected: Disk is offline or read-only.'
+        $script:lines[2] | Should -BeLike '*Not selected: Disk is a USB disk.'
+    }
+
+    It 'still lists disks when WinPE eligibility cannot be verified' {
+        $env:SystemDrive = 'X:'
+        Mock Get-OSDCloudPreinstallDiskInventory { throw 'source unavailable' }
+        Write-OSDCloudStartupDiskReport -SelectedNumber 0 -WarningVariable warnings -WarningAction SilentlyContinue
+        "$warnings" | Should -BeLike '*source unavailable*'
+        $script:lines.Count | Should -Be 3
+    }
+}

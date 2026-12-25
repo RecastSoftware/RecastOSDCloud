@@ -150,3 +150,86 @@ function Confirm-OSDCloudTargetDiskSelection {
     }
     return $current[0]
 }
+
+function Write-OSDCloudStartupDiskReport {
+    <#
+    .SYNOPSIS
+        Lists every detected disk and why it is not the initial target disk
+    .DESCRIPTION
+        Writes one console line for each disk found at startup. Disks other than
+        the selected disk include a reason. In WinPE, the reasons come from the
+        same eligibility check as the Target Disk picker, and a warning is
+        written if the selected disk is not eligible. Does not change any disk
+        or the selection.
+    .PARAMETER SelectedNumber
+        Number of the initially selected disk, or null if none was selected.
+    .PARAMETER RequestedNumber
+        Disk number supplied with -DiskNumber, or null for automatic selection.
+    .EXAMPLE
+        PS> Write-OSDCloudStartupDiskReport -SelectedNumber 0
+
+        Lists all disks and the reason each disk other than disk 0 is not selected.
+    .INPUTS
+        None. This function does not accept pipeline input.
+    .OUTPUTS
+        None. This function writes to the console.
+    .NOTES
+        Author:  David Segura
+        Company: Recast Software
+        Version: 1.0.0
+        Date:    2026-12-24
+    #>
+    [CmdletBinding()]
+    param (
+        $SelectedNumber,
+        $RequestedNumber
+    )
+
+    $inventory = @()
+    if ($env:SystemDrive -eq 'X:') {
+        try {
+            $inventory = @(Get-OSDCloudPreinstallDiskInventory -IgnoreSavedUsb)
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Target disk eligibility could not be verified: $($_.Exception.Message)"
+        }
+    }
+
+    $localDisks = @($global:OSDCoreDevice.LocalDisk | Where-Object { $null -ne $_ } | ForEach-Object {
+        [pscustomobject]@{
+            Number = if ($null -ne $_.Number) { $_.Number } else { $_.DiskNumber }
+            Name   = $_.FriendlyName
+            Size   = $_.Size
+        }
+    })
+    $disks = @($global:OSDCoreDevice.DiskDrives | Where-Object { $null -ne $_ } | ForEach-Object {
+        [pscustomobject]@{ Number = $_.Index; Name = $_.Model; Size = $_.Size }
+    })
+    $disks += @($localDisks | Where-Object { $_.Number -notin @($disks.Number) })
+
+    foreach ($disk in @($disks | Sort-Object Number)) {
+        $name = if ([string]::IsNullOrWhiteSpace($disk.Name)) { 'Unknown' } else { $disk.Name }
+        $size = if ($null -ne $disk.Size) { "$([math]::Round($disk.Size / 1GB, 2)) GB" } else { 'Unknown size' }
+        $line = "Disk $($disk.Number) [$name] $size"
+        $reason = $inventory | Where-Object { $_.Number -eq $disk.Number -and -not $_.Eligible } |
+            Select-Object -First 1 -ExpandProperty Reason
+
+        if ($null -ne $SelectedNumber -and $disk.Number -eq $SelectedNumber) {
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $line"
+            if ($reason) {
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $($disk.Number) is the initial target disk but is not eligible: $reason"
+            }
+            continue
+        }
+        if (-not $reason) {
+            $reason = $global:OSDCoreDevice.DiskExclusion | Where-Object { $_.Number -eq $disk.Number } |
+                Select-Object -First 1 -ExpandProperty Reason
+        }
+        if (-not $reason) {
+            $reason = if ($disk.Number -notin @($localDisks.Number)) { 'Disk is not an eligible local disk.' }
+            elseif ($null -ne $RequestedNumber) { "Disk $RequestedNumber was requested with -DiskNumber." }
+            else { "Disk $SelectedNumber is the first local disk." }
+        }
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $line - Not selected: $reason"
+    }
+}

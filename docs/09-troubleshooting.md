@@ -125,6 +125,14 @@ WinPE image on the local disk; this can cause the target disk to be identified
 as the boot source. Collect the transcript and `smsts.log` to verify that mapping.
 The boot-source safety check is not bypassed automatically.
 
+If "the source drive is not recorded" appears, WinPE did not report where it
+started from. Optical boot (`Ramdisk:OpticalDrive`) and PXE boot (`Remote` or
+`RemoteV6`) are accepted without a source drive. Any other `PEBootType`, such as
+`Ramdisk:SourceUnidentified`, stops disk selection because the boot image could
+be on the target disk. Network boot loaders that do not pass a PXE server reply
+to Windows may also be reported this way. Include the `PEBootType` value from the
+message when reporting the problem.
+
 Collect these files and the transcript before restarting WinPE. Copy them to a
 known writable USB or network destination; RAM-backed `X:` logs disappear on
 restart. For failures that require manual intervention, identify the volume

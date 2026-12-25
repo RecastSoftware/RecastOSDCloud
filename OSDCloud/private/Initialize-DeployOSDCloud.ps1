@@ -296,6 +296,8 @@ function Initialize-DeployOSDCloud {
         } |
         Select-Object -First 1
 
+        $selectedNumber = if ($selectedDeploymentDisk) { & $getDiskNumber $selectedDeploymentDisk } else { $null }
+        Write-OSDCloudStartupDiskReport -SelectedNumber $selectedNumber -RequestedNumber $DiskNumber
         if (-not $selectedDeploymentDisk) {
             $availableLocalDiskDetails = @(
                 $localDisks | ForEach-Object {
@@ -315,6 +317,8 @@ function Initialize-DeployOSDCloud {
     }
     else {
         $selectedDeploymentDisk = $localDisks | Select-Object -First 1
+        $selectedNumber = if ($selectedDeploymentDisk) { & $getDiskNumber $selectedDeploymentDisk } else { $null }
+        Write-OSDCloudStartupDiskReport -SelectedNumber $selectedNumber
         if ($selectedDeploymentDisk) {
             $tempDeploymentDisk = $selectedDeploymentDisk
         }
@@ -327,17 +331,6 @@ function Initialize-DeployOSDCloud {
         $deploymentDiskName = & $getDiskName $tempDeploymentDisk
         $deploymentDiskSize = & $getDiskSize $tempDeploymentDisk
         Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Target disk: $tempDeploymentDiskNumber [$deploymentDiskName] $deploymentDiskSize"
-
-        $otherLocalDisks = @($global:OSDCoreDevice.LocalDisk | Where-Object {
-                $localDiskNumber = & $getDiskNumber $_
-                $localDiskNumber -ne $tempDeploymentDiskNumber
-            })
-        foreach ($localDisk in $otherLocalDisks) {
-            $localDiskNumber = & $getDiskNumber $localDisk
-            $localDiskName = & $getDiskName $localDisk
-            $localDiskSize = & $getDiskSize $localDisk
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Disk $localDiskNumber [$localDiskName] $localDiskSize was not selected"
-        }
     }
     else {
         if (-not $DeferDiskSelection) {
