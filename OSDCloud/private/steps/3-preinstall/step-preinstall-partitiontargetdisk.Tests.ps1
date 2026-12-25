@@ -5,6 +5,7 @@ BeforeAll {
     . "$PSScriptRoot\..\..\disk\Test-OSDCloudDiskLayout.ps1"
     function Get-CimAssociatedInstance { [CmdletBinding()] param ($InputObject, $Association, $ResultClassName) }
     $originalInvoke = $global:OSDCloudWorkflowInvoke
+    $originalSourceReassignment = $global:OSDCloudPreinstallBootSourceReassignment
     $originalDevice = $global:OSDCoreDevice
     $originalIsVM = Get-Variable IsVM -Scope Global -ErrorAction SilentlyContinue
     $originalSystemDrive = $env:SystemDrive
@@ -13,6 +14,7 @@ BeforeAll {
 
 AfterAll {
     $global:OSDCloudWorkflowInvoke = $originalInvoke
+    $global:OSDCloudPreinstallBootSourceReassignment = $originalSourceReassignment
     $global:OSDCoreDevice = $originalDevice
     $env:SystemDrive = $originalSystemDrive
     $env:TEMP = $originalTemp
@@ -24,6 +26,7 @@ Describe 'Storage-free partition step' {
     BeforeEach {
         $env:SystemDrive = 'X:'
         $env:TEMP = $TestDrive
+        $global:OSDCloudPreinstallBootSourceReassignment = $null
         $global:OSDCoreDevice = [pscustomobject]@{ IsVM = $false }
         $global:IsVM = $false
         $global:OSDCloudWorkflowInvoke = [ordered]@{
@@ -56,6 +59,7 @@ Describe 'Storage-free partition step' {
             }
         }
         Mock Get-CimAssociatedInstance {}
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootRamdiskSourceDrive = 'E:' } }
         Mock Get-PSDrive { [pscustomobject]@{ Name = 'C' } }
         Mock Start-Sleep {}
         Mock Write-Host {}
@@ -162,6 +166,39 @@ Describe 'Storage-free partition step' {
         $snapshot.Reassignments[0].Released | Should -BeTrue
         $script:volumeIds['H:'] | Should -Be '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
         $script:volumeIds.ContainsKey('S:') | Should -BeFalse
+    }
+
+    It 'retains a verified boot-source reassignment independently of the workflow' {
+        $script:logicalDisks = @([pscustomobject]@{ DeviceID = 'C:' })
+        $script:volumeIds['C:'] = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootRamdiskSourceDrive = 'C:' } }
+        step-preinstall-partitiontargetdisk
+        $global:OSDCloudWorkflowInvoke = [ordered]@{}
+        $global:OSDCloudPreinstallBootSourceReassignment.OriginalDriveLetter | Should -Be 'C:'
+        $global:OSDCloudPreinstallBootSourceReassignment.DriveLetter | Should -Be 'H:'
+        $global:OSDCloudPreinstallBootSourceReassignment.VolumeId | Should -Be $script:volumeIds['H:']
+    }
+
+    It 'does not replace the source identity when its original letter is reused' {
+        $originalMove = [pscustomobject]@{
+            OriginalDriveLetter = 'C:'; DriveLetter = 'I:'
+            VolumeId = '\\?\Volume{fedcba98-7654-3210-fedc-ba9876543210}\'; Released = $true
+        }
+        $global:OSDCloudPreinstallBootSourceReassignment = $originalMove
+        $script:logicalDisks = @([pscustomobject]@{ DeviceID = 'C:' })
+        $script:volumeIds['C:'] = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootRamdiskSourceDrive = 'C:' } }
+        step-preinstall-partitiontargetdisk
+        $global:OSDCloudPreinstallBootSourceReassignment | Should -Be $originalMove
+    }
+
+    It 'does not move any letters when the boot source becomes unidentified' {
+        $script:logicalDisks = @([pscustomobject]@{ DeviceID = 'C:' })
+        $script:volumeIds['C:'] = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Ramdisk:SourceUnidentified' } }
+        { step-preinstall-partitiontargetdisk } | Should -Throw '*Cannot identify the WinPE boot source drive*'
+        Should -Invoke Invoke-OSDCloudPreinstallMountVol -Times 0 -Exactly -ParameterFilter { $Arguments[1] -eq '/D' }
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
     }
 
     It 'preserves the conflict error when its owner cannot be queried' {
