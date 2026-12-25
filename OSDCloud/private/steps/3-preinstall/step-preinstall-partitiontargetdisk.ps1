@@ -132,6 +132,19 @@ function step-preinstall-partitiontargetdisk {
         ) + $moves
         $snapshot['Reassignments'] = $moves
         try {
+            $bootInfo = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction Stop
+            $bootSource = [string]$bootInfo.PEBootRamdiskSourceDrive
+            if ([string]::IsNullOrWhiteSpace($bootSource)) {
+                if ($bootInfo.PEBootType -notin @('Ramdisk:OpticalDrive', 'Remote', 'RemoteV6')) {
+                    throw 'Cannot identify the WinPE boot source drive before drive-letter reassignment.'
+                }
+            }
+            elseif ($bootSource -notmatch '^([A-Za-z]:)\\?$' -or $Matches[1] -eq $env:SystemDrive) {
+                throw "Cannot identify the WinPE boot source drive from '$bootSource' before drive-letter reassignment."
+            }
+            else {
+                $bootSource = $Matches[1]
+            }
             foreach ($move in $moves) {
                 $currentLetters = @(Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction Stop | Select-Object -ExpandProperty DeviceID)
                 $currentLetters += @(Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name):" })
@@ -151,6 +164,14 @@ function step-preinstall-partitiontargetdisk {
                     Where-Object { $_ -match '^\\\\\?\\Volume\{[0-9a-fA-F-]{36}\}\\$' })
                 if ($mountedIds.Count -ne 1 -or $mountedIds[0] -ne $move.VolumeId) {
                     throw "Could not verify the replacement mount at $($move.DriveLetter); the original letter was not released."
+                }
+                if ($move.OriginalDriveLetter -eq $bootSource -and -not $global:OSDCloudPreinstallBootSourceReassignment) {
+                    $global:OSDCloudPreinstallBootSourceReassignment = [pscustomobject]@{
+                        OriginalDriveLetter = $move.OriginalDriveLetter
+                        DriveLetter = $move.DriveLetter
+                        VolumeId = $move.VolumeId
+                        Released = $true
+                    }
                 }
                 $null = Invoke-OSDCloudPreinstallMountVol -Arguments @("$($move.OriginalDriveLetter)\", '/D')
                 $move.Released = $true

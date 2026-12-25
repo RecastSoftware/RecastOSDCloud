@@ -248,10 +248,12 @@ Describe 'Preinstall CIM disk inventory' {
 Describe 'WinPE boot source disk identification' {
     BeforeAll {
         $originalInvoke = $global:OSDCloudWorkflowInvoke
+        $originalSourceReassignment = $global:OSDCloudPreinstallBootSourceReassignment
         $originalSystemDrive = $env:SystemDrive
     }
     BeforeEach {
         $env:SystemDrive = 'X:'
+        $global:OSDCloudPreinstallBootSourceReassignment = $null
         $global:OSDCloudWorkflowInvoke = [ordered]@{ USBPartitions = @() }
         $script:sourceDisks = @(
             [pscustomobject]@{ Index = 0; PNPDeviceID = 'PCI\TARGET'; SerialNumber = 'target'; Size = 128GB }
@@ -263,6 +265,7 @@ Describe 'WinPE boot source disk identification' {
     }
     AfterAll {
         $global:OSDCloudWorkflowInvoke = $originalInvoke
+        $global:OSDCloudPreinstallBootSourceReassignment = $originalSourceReassignment
         $env:SystemDrive = $originalSystemDrive
     }
 
@@ -336,6 +339,38 @@ Describe 'WinPE boot source disk identification' {
         Mock Invoke-OSDCloudPreinstallMountVol { '\\?\Volume{fedcba98-7654-3210-fedc-ba9876543210}\' }
         { Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks } | Should -Throw '*reassigned volume identity*'
         Should -Invoke Get-CimInstance -Times 0 -Exactly
+    }
+
+    It 'protects the session source after a workflow reset even when saved USB state is ignored' {
+        $script:sourceVolumeId = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'
+        $global:OSDCloudPreinstallBootSourceReassignment = [pscustomobject]@{
+            OriginalDriveLetter = 'E:'; DriveLetter = 'H:'; VolumeId = $script:sourceVolumeId; Released = $true
+        }
+        $global:OSDCloudWorkflowInvoke = [ordered]@{ USBPartitions = @(); PreinstallDriveLetterReassignments = @() }
+        Mock Invoke-OSDCloudPreinstallMountVol { $script:sourceVolumeId }
+        Mock Get-CimInstance { [pscustomobject]@{ DeviceID = 'H:' } } -ParameterFilter { $Filter -eq "DeviceID = 'H:'" }
+        Mock Get-CimAssociatedInstance { [pscustomobject]@{ DiskIndex = 0 } } -ParameterFilter { $InputObject.DeviceID -eq 'E:' }
+        Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks -IgnoreSavedUsb | Should -Be 1
+        Should -Invoke Get-CimInstance -Times 0 -Exactly -ParameterFilter { $Filter -eq "DeviceID = 'E:'" }
+    }
+
+    It 'fails closed when the session source volume is no longer mounted at its verified letter' {
+        $global:OSDCloudPreinstallBootSourceReassignment = [pscustomobject]@{
+            OriginalDriveLetter = 'E:'; DriveLetter = 'H:'
+            VolumeId = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'; Released = $true
+        }
+        Mock Invoke-OSDCloudPreinstallMountVol { '\\?\Volume{fedcba98-7654-3210-fedc-ba9876543210}\' }
+        { Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks -IgnoreSavedUsb } | Should -Throw '*reassigned volume identity*'
+        Should -Invoke Get-CimInstance -Times 0 -Exactly
+    }
+
+    It 'fails closed if the recorded source disappears after a session reassignment' {
+        $global:OSDCloudPreinstallBootSourceReassignment = [pscustomobject]@{
+            OriginalDriveLetter = 'E:'; DriveLetter = 'H:'
+            VolumeId = '\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\'; Released = $true
+        }
+        Mock Get-ItemProperty { [pscustomobject]@{ PEBootType = 'Remote' } }
+        { Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks -IgnoreSavedUsb } | Should -Throw '*saved session reassignment*'
     }
 
     It 'accepts optical boot when the source drive property is empty' {
