@@ -2,24 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## 26.12.25 - December 25, 2026
+
+### Added
+
+- List every detected disk at startup before the target disk, with the reason each other disk was not selected. In WinPE, warn when the initial target disk is not eligible.
+
+### Changed
+
+- Module version bumped from `26.12.24.1` to `26.12.25.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
+
+### Fixed
+
+- Allow Target Disk selection and disk preparation when WinPE is started by PXE (`PEBootType` is `Remote` or `RemoteV6`), which has no boot-source drive.
+- Allow QEMU, VMware and VirtualBox guest disks on an emulated controller as target disks. Mounted VHDs and USB disks remain excluded.
+
 ## 26.12.24 - December 24, 2026
 
 ### Added
 
 - WinPE profiles accept `osdcloudWinPE.requiresModule`, `installModule`, `updateModule` and `updateRequiresModule`. At startup OSDCloudWinPE installs or updates the listed modules, and unpinned PowerShell Gallery required modules are updated when `updateRequiresModule` is set.
 - Add partitioning and disk-clearing diagnostics, including drive-letter conflict handling when a cached Windows image is reassigned during partitioning.
-- List every detected disk at startup before the target disk, with the reason each other disk was not selected. In WinPE, warn when the initial target disk is not eligible.
 
 ### Changed
 
 - Update the default WinPE profiles to the new module settings.
 - Improve disk clearing and partitioning logging, and expand the disk troubleshooting guide.
 - Module version bumped from `26.12.22.1` to `26.12.24.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
-
-### Fixed
-
-- Allow Target Disk selection and disk preparation when WinPE is started by PXE (`PEBootType` is `Remote` or `RemoteV6`), which has no boot-source drive.
-- Allow QEMU, VMware and VirtualBox guest disks on an emulated controller as target disks. Mounted VHDs and USB disks remain excluded.
 
 ## 26.12.20 - December 20, 2026
 
