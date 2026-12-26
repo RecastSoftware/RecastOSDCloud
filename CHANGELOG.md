@@ -7,9 +7,11 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - List every detected disk at startup before the target disk, with the reason each other disk was not selected. In WinPE, warn when the initial target disk is not eligible.
+- Write OSDCloud WinPE startup detail (times, paths, driver and robocopy results) to `X:\Windows\Temp\osdcloudwinpe-startup.log`.
 
 ### Changed
 
+- Show OSDCloud WinPE startup as headings and short check lines instead of timestamped lines. A closed command window is now explained instead of showing only its exit code.
 - Module version bumped from `26.12.24.1` to `26.12.25.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
 
 ### Fixed

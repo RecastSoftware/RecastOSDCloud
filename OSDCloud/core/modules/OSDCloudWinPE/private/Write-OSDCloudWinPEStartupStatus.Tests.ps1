@@ -3,40 +3,53 @@ BeforeAll {
 }
 
 Describe 'Write-OSDCloudWinPEStartupStatus' {
-    It 'matches the USB timestamp and dims routine status lines' {
-        $script:statusLines = [System.Collections.Generic.List[object]]::new()
+    BeforeEach {
+        $script:output = [System.Collections.Generic.List[object]]::new()
         Mock Write-Host {
-            $script:statusLines.Add([pscustomobject]@{
-                Line = [string]$Object
-                Color = [string]$ForegroundColor
-            })
+            $script:output.Add([pscustomobject]@{ Text = [string]$Object; Color = [string]$ForegroundColor })
         }
+    }
 
-        @(
-            @{ Status = 'START'; Stage = 'Environment'; Message = 'Setting up WinPE'; Color = 'DarkGray' }
-            @{ Status = 'INFO'; Stage = 'USB'; Message = 'Assigning drive letters'; Color = 'DarkGray' }
-            @{ Status = 'SKIP'; Stage = 'Wi-Fi'; Message = 'No saved profiles'; Color = 'DarkGray' }
-            @{ Status = 'WAIT'; Stage = 'DHCP'; Message = 'Renewing leases (up to 15s)'; Color = 'Cyan' }
-            @{ Status = 'WAIT'; Stage = 'Wi-Fi'; Message = 'Connecting; internet wait up to 30s (Esc cancels)'; Color = 'Cyan' }
-            @{ Status = 'PASS'; Stage = 'Network'; Message = 'Internet reachable (0.1s)'; Color = 'Green' }
-            @{ Status = 'WARN'; Stage = 'DHCP'; Message = 'Renew timed out; continuing'; Color = 'Yellow' }
-            @{ Status = 'WARN'; Stage = 'Wi-Fi'; Message = 'No internet via saved profiles; check Wi-Fi or CLI'; Color = 'Yellow' }
-            @{ Status = 'FAIL'; Stage = 'Profiles'; Message = 'Discovery failed'; Color = 'Red' }
-        ) | ForEach-Object {
-            $expectedColor = $_.Color
-            $statusParameters = @{
-                Status = $_.Status
-                Stage = $_.Stage
-                Message = $_.Message
-            }
-            Write-OSDCloudWinPEStartupStatus @statusParameters
-            $script:statusLines[-1].Color | Should -Be $expectedColor
+    It 'shows <Status> as a short line with a <Color> mark' -ForEach @(
+        @{ Status = 'PASS'; Code = 0x221A; Color = 'Green' }
+        @{ Status = 'WARN'; Code = 0x21; Color = 'Yellow' }
+        @{ Status = 'FAIL'; Code = 0xD7; Color = 'Red' }
+        @{ Status = 'START'; Code = 0x2026; Color = 'DarkGray' }
+        @{ Status = 'WAIT'; Code = 0x2026; Color = 'DarkGray' }
+        @{ Status = 'INFO'; Code = 0x2026; Color = 'DarkGray' }
+        @{ Status = 'SKIP'; Code = 0x2026; Color = 'DarkGray' }
+    ) {
+        Write-OSDCloudWinPEStartupStatus -Status $Status -Stage 'Network' -Message 'Internet is reachable' -Detail 'hidden detail'
+        $script:output[0].Text | Should -BeExactly "  $([char]$Code) "
+        $script:output[0].Color | Should -Be $Color
+        ($script:output.Text -join '') | Should -BeExactly "  $([char]$Code) Internet is reachable"
+    }
+
+    It 'shows a heading without a mark' {
+        Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'WinPE' -Message 'Preparing WinPE'
+        $script:output.Count | Should -Be 1
+        $script:output[0].Text | Should -BeExactly 'Preparing WinPE'
+        $script:output[0].Color | Should -Be 'DarkCyan'
+    }
+
+    It 'shows nothing with LogOnly' {
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Files' -Message 'Copying' -LogOnly
+        $script:output.Count | Should -Be 0
+    }
+
+    It 'continues when the log cannot be written' {
+        $savedSystemDrive = $env:SystemDrive
+        try {
+            $env:SystemDrive = 'X:'
+            { Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Files' -Message 'Copied' -Detail $null } | Should -Not -Throw
         }
+        finally { $env:SystemDrive = $savedSystemDrive }
+        $script:output.Count | Should -Be 2
+    }
 
-        @($script:statusLines | ForEach-Object { $_.Line.Length } |
-            Where-Object { $_ -gt 80 }).Count | Should -Be 0
-        $script:statusLines[0].Line | Should -Match '^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\] Environment:'
-        $script:statusLines[1].Line | Should -Match 'USB: Assigning drive letters'
-        $script:statusLines[3].Line | Should -Match 'DHCP: Renewing leases'
+    It 'is the only source of console lines in the private startup functions' {
+        $sources = Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' |
+            Where-Object { $_.Name -notlike '*.Tests.ps1' -and $_.Name -ne 'Write-OSDCloudWinPEStartupStatus.ps1' }
+        @($sources | Select-String -Pattern '\bWrite-Host\b').Count | Should -Be 0
     }
 }

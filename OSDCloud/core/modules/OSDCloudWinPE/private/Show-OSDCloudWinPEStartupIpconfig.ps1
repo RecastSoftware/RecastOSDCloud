@@ -28,7 +28,7 @@ function Show-OSDCloudWinPEStartupIpconfig {
     $Error.Clear()
     $host.ui.RawUI.WindowTitle = "[$(Get-Date -format s)] OSDCloud - IPConfig - Network Configuration"
     #=================================================
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] ipconfig /all"
+    Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'IPConfig' -Message 'IP configuration (ipconfig /all)'
     ipconfig /all
     #=================================================
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"

@@ -110,15 +110,15 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
     try {
         $service = Get-Service -Name 'WlanSvc' -ErrorAction Stop
         if ($service.Status -ne [System.ServiceProcess.ServiceControllerStatus]::Running) {
-            Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Starting service (up to 30s)'
+            Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Starting the wireless service (up to 30s)'
             Start-Service -Name 'WlanSvc' -ErrorAction Stop
             $service.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, [TimeSpan]::FromSeconds(30))
-            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wireless service ready'
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Wireless service started'
         }
     }
     catch {
         Write-Warning "Import-OSDCloudWinPEStartupWifiProfiles: The WLAN AutoConfig service (WlanSvc) did not start. Wi-Fi profiles were not added: $($_.Exception.Message)"
-        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wireless service unavailable; continuing'
+        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wireless service did not start; continuing'
         return $result
     }
 
@@ -162,13 +162,13 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
     $result.Imported = @($imported | ForEach-Object { $_.Name })
     $status = if ($allSucceeded) { 'PASS' } else { 'WARN' }
     Write-OSDCloudWinPEStartupStatus -Status $status -Stage 'Wi-Fi Profiles' `
-        -Message ("Added {0}/{1} saved profiles" -f $imported.Count, $profileFiles.Count)
+        -Message ("Saved Wi-Fi profiles added: {0} of {1}" -f $imported.Count, $profileFiles.Count) -Detail $result.Imported
 
     if (-not $Connect) {
         return $result
     }
     foreach ($wifiProfile in @($imported | Where-Object { $_.ConnectionMode -ne 'manual' })) {
-        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message "Connecting; internet wait up to ${TimeoutSeconds}s (Esc cancels)"
+        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message "Connecting to $($wifiProfile.Name) (up to ${TimeoutSeconds}s; Esc cancels)"
         $profileTimer = [System.Diagnostics.Stopwatch]::StartNew()
         $null = netsh wlan connect name="$($wifiProfile.Name)" 2>&1
         if ($LASTEXITCODE -ne 0) {
@@ -178,7 +178,7 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
         do {
             if (Test-OSDCloudWinPEStartupEscapeKey) {
                 $result.Cancelled = $true
-                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wi-Fi connection cancelled'
                 return $result
             }
             $remainingTime = $TimeoutSeconds - $profileTimer.Elapsed.TotalSeconds
@@ -187,7 +187,7 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
             $probeTimeout = [Math]::Min(3, $remainingSeconds)
             if (Test-OSDCloudWinPEInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt' -TimeoutSec $probeTimeout) {
                 $result.Connected = $wifiProfile.Name
-                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Saved profile reached the internet'
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message "Internet is reachable with $($wifiProfile.Name)"
                 return $result
             }
             for ($tick = 0; $tick -lt 8 -and $profileTimer.Elapsed.TotalSeconds -lt $TimeoutSeconds; $tick++) {
@@ -195,7 +195,7 @@ function Import-OSDCloudWinPEStartupWifiProfiles {
                 Start-Sleep -Milliseconds ([Math]::Min(250, $remainingMilliseconds))
                 if (Test-OSDCloudWinPEStartupEscapeKey) {
                     $result.Cancelled = $true
-                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connection wait cancelled'
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wi-Fi connection cancelled'
                     return $result
                 }
             }

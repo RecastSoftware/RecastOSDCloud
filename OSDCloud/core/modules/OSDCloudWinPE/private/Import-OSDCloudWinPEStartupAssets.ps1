@@ -139,7 +139,8 @@ function Import-OSDCloudWinPEStartupAssets {
 
         if ($environmentFiles.Count -gt 0 -or -not $allEnvironmentImportsSucceeded) {
             $environmentStatus = if ($allEnvironmentImportsSucceeded) { 'PASS' } else { 'FAIL' }
-            Write-Host "[$(Get-Date -format s)] [$environmentStatus] Initialize env"
+            $environmentMessage = if ($allEnvironmentImportsSucceeded) { "Environment files loaded: $($environmentFiles.Count)" } else { 'Environment files were not fully loaded' }
+            Write-OSDCloudWinPEStartupStatus -Status $environmentStatus -Stage 'Environment' -Message $environmentMessage -Detail @($environmentFiles | ForEach-Object { $_.FullName })
         }
     }
 
@@ -150,7 +151,7 @@ function Import-OSDCloudWinPEStartupAssets {
             Filter     = '*.reg'
             Executable = 'reg.exe'
             Arguments  = @('import')
-            Status     = 'Initialize registry'
+            Label      = 'Registry files'
         }
         @{
             Type       = 'Certificate'
@@ -158,7 +159,7 @@ function Import-OSDCloudWinPEStartupAssets {
             Filter     = '*.cer'
             Executable = 'certutil.exe'
             Arguments  = @('-addstore', 'root')
-            Status     = 'Initialize certificates'
+            Label      = 'Root certificates'
         }
     )
 
@@ -224,7 +225,8 @@ function Import-OSDCloudWinPEStartupAssets {
 
         if ($importFiles.Count -gt 0 -or -not $allImportsSucceeded) {
             $importStatus = if ($allImportsSucceeded) { 'PASS' } else { 'FAIL' }
-            Write-Host "[$(Get-Date -format s)] [$importStatus] $($nativeImport.Status)"
+            $importMessage = if ($allImportsSucceeded) { "$($nativeImport.Label) imported: $($importFiles.Count)" } else { "$($nativeImport.Label) were not fully imported" }
+            Write-OSDCloudWinPEStartupStatus -Status $importStatus -Stage $nativeImport.Type -Message $importMessage -Detail @($importFiles | ForEach-Object { $_.FullName })
         }
     }
 }

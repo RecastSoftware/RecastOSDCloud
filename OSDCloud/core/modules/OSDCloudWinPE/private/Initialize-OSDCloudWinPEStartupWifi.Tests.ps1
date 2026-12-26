@@ -47,7 +47,7 @@ Describe 'Initialize-OSDCloudWinPEStartupWifi' {
         Mock Import-OSDCloudWinPEStartupWifiProfiles { [pscustomobject]@{ Found = 1; Imported = @('Office'); Connected = ''; Cancelled = $true } }
         Initialize-OSDCloudWinPEStartupWifi
         Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi' -and $Message -like '*No internet via saved profiles*'
+            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi' -and $Message -like 'No internet with the saved Wi-Fi profiles*'
         }
     }
 

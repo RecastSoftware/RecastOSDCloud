@@ -1,8 +1,8 @@
 BeforeAll {
     . "$PSScriptRoot\Write-OSDCloudWinPEStartupStatus.ps1"
     . "$PSScriptRoot\Initialize-OSDCloudWinPEStartupMain.ps1"
-    function Invoke-OSDCloudWinPEWpeInit { }
-    function Invoke-OSDCloudWinPEWpeUtil { param ([string]$Command) }
+    function Invoke-OSDCloudWinPEWpeInit { [CmdletBinding()] param () }
+    function Invoke-OSDCloudWinPEWpeUtil { [CmdletBinding()] param ([string]$Command) }
     function Set-OSDCloudWinPEStartupUSBDriveLetter { }
     function Initialize-OSDCloudWinPEStartupWifi { }
     $script:savedSystemDrive = $env:SystemDrive
@@ -45,6 +45,13 @@ Describe 'Initialize-OSDCloudWinPEStartupMain' {
             $ArgumentList -contains 'Minimized'
         }
     }
+
+    It 'does not report success for a step that wrote a warning' {
+        Mock Invoke-OSDCloudWinPEWpeInit { Write-Warning 'wpeinit.exe returned exit code 5.' }
+        Initialize-OSDCloudWinPEStartupMain 3>$null
+        @($script:statusLines | Where-Object { $_.Message -eq 'Devices initialized' }).Count | Should -Be 0
+        @($script:statusLines | Where-Object { $_.Status -eq 'PASS' -and $_.Message -eq 'Firewall disabled' }).Count | Should -Be 1
+    }
 }
 
 Describe 'Invoke-OSDCloudWinPEStartupDhcpRenew' {
@@ -70,7 +77,7 @@ Describe 'Invoke-OSDCloudWinPEStartupDhcpRenew' {
         Invoke-OSDCloudWinPEStartupDhcpRenew -TimeoutSeconds 4 | Should -BeTrue
 
         Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'WAIT' -and $Stage -eq 'DHCP' -and $Message -like 'Renewing leases*'
+            $Status -eq 'WAIT' -and $Stage -eq 'DHCP' -and $Message -like 'Renewing DHCP leases*'
         }
         Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter {
             $ArgumentList -eq '/renew' -and $FilePath -like '*ipconfig.exe'
@@ -99,7 +106,7 @@ Describe 'Invoke-OSDCloudWinPEStartupDhcpRenew' {
 
         Should -Invoke Stop-Process -Times 0 -Exactly
         Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'WARN' -and $Message -like '*Renew failed*'
+            $Status -eq 'WARN' -and $Message -like '*renewal failed*'
         }
     }
 }

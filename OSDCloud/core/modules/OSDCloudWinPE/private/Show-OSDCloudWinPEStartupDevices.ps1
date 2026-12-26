@@ -28,10 +28,10 @@ function Show-OSDCloudWinPEStartupDevices {
     $Results = Get-CimInstance -ClassName Win32_PnPEntity | Select-Object PNPClass, Status, DeviceID, Name, Manufacturer | Sort-Object PNPClass, DeviceID
 
     if ($Results) {
-        Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] WinPE Device Hardware"
+        Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Devices' -Message 'WinPE device hardware'
         $Command = "Get-CimInstance -ClassName Win32_PnPEntity | Select-Object PNPClass, Status, DeviceID, Name, Manufacturer | Sort-Object PNPClass, DeviceID"
-        Write-Host -ForegroundColor DarkGray $Command
         Set-Clipboard -Value $Command
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Devices' -Message 'Command copied to the clipboard' -Detail $Command
         Write-Output $Results | Format-Table
         <#
         $USBDrive = Get-DeviceUSBVolume | Where-Object { ($_.FileSystemLabel -match "OSDCloud|USB-DATA") } | Where-Object { $_.SizeGB -ge 16 } | Where-Object { $_.SizeRemainingGB -ge 10 } | Select-Object -First 1

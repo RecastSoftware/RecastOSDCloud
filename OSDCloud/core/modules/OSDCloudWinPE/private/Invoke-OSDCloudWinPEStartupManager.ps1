@@ -94,16 +94,16 @@ function Invoke-OSDCloudWinPEStartupManager {
         'OSK' {
             # OSK should not be launched if a physical keyboard is detected
             if (Get-CimInstance -ClassName Win32_Keyboard -ErrorAction SilentlyContinue) {
-                Write-Host "[$(Get-Date -format s)] OSK: Keyboard detected. On-Screen Keyboard not started."
+                Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'OSK' -Message 'On-Screen Keyboard not needed: keyboard detected'
             }
             else {
                 # osk.exe is not present in all versions of WinPE, so check for it before trying to launch it
                 if (Get-Command -Name 'osk.exe' -ErrorAction Ignore) {
-                    Write-Host "[$(Get-Date -format s)] OSK: No keyboard detected. Starting On-Screen Keyboard."
                     Start-Process -FilePath 'osk.exe' -WindowStyle Minimized
+                    Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'OSK' -Message 'On-Screen Keyboard started: no keyboard detected'
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] OSK: osk.exe not found. Use OSDWorkspace to create WinPE."
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'OSK' -Message 'On-Screen Keyboard is not in this boot image' -Detail 'osk.exe not found. Use OSDWorkspace to create WinPE.'
                 }
             }
         }
@@ -120,26 +120,26 @@ function Invoke-OSDCloudWinPEStartupManager {
             }
             # Wi-Fi profiles in the boot image were already tried by Initialize-OSDCloudWinPEStartupWifi
             if (Test-OSDCloudWinPEStartupNetworkConnected) {
-                Write-Host "[$(Get-Date -format s)] Wi-Fi: Network connected. Wi-Fi not started."
+                Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wi-Fi not needed: network connected'
             }
             else {
-                Write-Host "[$(Get-Date -format s)] Wi-Fi: No network connection. Starting Wi-Fi."
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Opening Wi-Fi: no network connection'
                 Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupWifi -Wait
             }
         }
         'IPConfig' {
-            Write-Host "[$(Get-Date -format s)] Starting IPConfig (minimized)"
             Invoke-OSDCloudWinPEStartupCommand Show-OSDCloudWinPEStartupIpconfig -Run Asynchronous -WindowStyle Minimized -NoExit
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'IPConfig' -Message 'IP configuration opened (minimized)'
         }
         'InstallModule' {
             # Install only when no version is installed; an installed module is left as it is
             if ($Value) {
                 if (Get-Module -Name $Value -ListAvailable -ErrorAction Ignore) {
-                    Write-Host "[$(Get-Date -format s)] InstallModule: $Value is installed. Not updated."
+                    Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'InstallModule' -Message "PowerShell module is installed: $Value"
                     return
                 }
                 if (-not (Test-OSDCloudWinPEStartupNetworkConnected)) {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] InstallModule: No internet connection"
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'InstallModule' -Message "PowerShell module not installed: $Value (no internet)"
                     return
                 }
                 Invoke-OSDCloudWinPEStartupModuleUpdate -Name $Value -Wait
@@ -151,7 +151,7 @@ function Invoke-OSDCloudWinPEStartupManager {
                 # Make sure we are online before attempting to update
                 $isConnected = Test-OSDCloudWinPEStartupNetworkConnected
                 if (-not $isConnected) {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UpdateModule: No internet connection"
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'UpdateModule' -Message "PowerShell module not updated: $Value (no internet)"
                     return
                 }
                 Invoke-OSDCloudWinPEStartupModuleUpdate -Name $Value -Wait

@@ -74,12 +74,26 @@ function Initialize-OSDCloudWinPEStartupDrivers {
                     Write-Verbose "[$($MyInvocation.MyCommand.Name)] No .inf files found in $driverFolder"
                     continue
                 }
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Drivers:"
-                Write-Host -ForegroundColor DarkGray "  $driverFolder"
+                $infFiles = @($infFiles)
+                $failedFiles = [System.Collections.Generic.List[string]]::new()
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Drivers' -Message "Loading startup drivers from ${letter}: ($($infFiles.Count))" -Detail $driverFolder
 
                 foreach ($inf in $infFiles) {
                     # Write-Verbose "[$($MyInvocation.MyCommand.Name)] Loading driver: $($inf.FullName)"
-                    Invoke-OSDCloudWinPEDriverLoad -InfPath $inf.FullName
+                    $global:LASTEXITCODE = 0
+                    $driverOutput = @(Invoke-OSDCloudWinPEDriverLoad -InfPath $inf.FullName | ForEach-Object { [string]$_ })
+                    $driverExitCode = $global:LASTEXITCODE
+                    if ($driverExitCode -ne 0) { $failedFiles.Add($inf.Name) }
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Drivers' -Message "$($inf.FullName) (exit $driverExitCode)" -Detail $driverOutput -LogOnly
+                }
+
+                $loadedCount = $infFiles.Count - $failedFiles.Count
+                if ($failedFiles.Count) {
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Drivers' -Message "Startup drivers loaded from ${letter}: $loadedCount of $($infFiles.Count)" `
+                        -Detail "Not loaded: $($failedFiles -join ', ')"
+                }
+                else {
+                    Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Drivers' -Message "Startup drivers loaded from ${letter}: $loadedCount"
                 }
             }
         }

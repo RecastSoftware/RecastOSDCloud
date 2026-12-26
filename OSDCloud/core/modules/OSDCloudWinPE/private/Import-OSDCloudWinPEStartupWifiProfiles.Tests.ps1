@@ -94,7 +94,7 @@ Describe 'Import-OSDCloudWinPEStartupWifiProfiles' {
         $result.Imported | Should -Be @('Guest', 'Office')
         $warnings.Message | Should -BeLike "*could not add Wi-Fi profile 'Lab'*"
         Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi Profiles' -and $Message -like 'Added 2/3*'
+            $Status -eq 'WARN' -and $Stage -eq 'Wi-Fi Profiles' -and $Message -eq 'Saved Wi-Fi profiles added: 2 of 3'
         }
     }
 

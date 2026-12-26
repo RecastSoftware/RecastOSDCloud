@@ -600,43 +600,45 @@ function Invoke-OSDCloudWinPE {
         }
 
         $stageTimer = [System.Diagnostics.Stopwatch]::StartNew()
-        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Environment' -Message 'Setting up WinPE'
+        Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'WinPE' -Message 'Preparing WinPE'
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Environment' -Message 'Setting up WinPE' -LogOnly
         Initialize-OSDCloudWinPEStartupEnvironment
         $stageTimer.Stop()
-        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Environment' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Environment' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds) -LogOnly
 
         $stageTimer.Restart()
-        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Drivers' -Message 'Loading startup drivers'
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Drivers' -Message 'Loading startup drivers' -LogOnly
         Initialize-OSDCloudWinPEStartupDrivers
         $stageTimer.Stop()
-        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Drivers' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Drivers' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds) -LogOnly
 
         $stageTimer.Restart()
-        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Files' -Message 'Copying startup files'
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Files' -Message 'Copying startup files' -LogOnly
         Initialize-OSDCloudWinPEStartupFiles
         $stageTimer.Stop()
-        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Files' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Files' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds) -LogOnly
 
         $stageTimer.Restart()
-        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'WinPE' -Message 'Initializing devices and network'
+        Write-OSDCloudWinPEStartupStatus -Status START -Stage 'WinPE' -Message 'Initializing devices and network' -LogOnly
         Initialize-OSDCloudWinPEStartupMain
         $stageTimer.Stop()
-        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message ('Setup finished ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds) -LogOnly
         Start-Sleep -Seconds 3
 
         $stageTimer.Restart()
         try {
-            Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Profiles' -Message 'Discovering profiles'
+            Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Profiles' -Message 'Selecting a startup profile'
             $candidateProfiles = @(Get-OSDCloudWinPEProfileCandidates -ErrorAction Stop)
             $stageTimer.Stop()
-            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
-                -Message ("Found {0} profile(s) ({1:N1}s)" -f $candidateProfiles.Count, $stageTimer.Elapsed.TotalSeconds)
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Profiles' -Message "Startup profiles found: $($candidateProfiles.Count)" `
+                -Detail @(@($candidateProfiles | ForEach-Object { $_.Path }) + ('Discovery took {0:N1}s' -f $stageTimer.Elapsed.TotalSeconds)) `
+                -LogOnly:($candidateProfiles.Count -lt 2)
         }
         catch {
             $stageTimer.Stop()
             Write-Warning "Invoke-OSDCloudWinPE: Profile discovery failed: $($_.Exception.Message)"
             Write-OSDCloudWinPEStartupStatus -Status FAIL -Stage 'Profiles' `
-                -Message ('Discovery failed ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
+                -Message ('Startup profile discovery failed ({0:N1}s)' -f $stageTimer.Elapsed.TotalSeconds)
             $skipExecution = $true
             return
         }
@@ -656,8 +658,6 @@ function Invoke-OSDCloudWinPE {
             if ($candidateProfiles.Count -eq 1) {
                 $selectedProfile = $orderedProfiles[0]
                 Write-Verbose "[Invoke-OSDCloudWinPE] Auto-selected only available profile '$($selectedProfile.Path)'"
-                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Profiles' `
-                    -Message ('Single profile selected ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
             }
             $useConsolePrompt = [bool]$CLI
             $windowWifi = $null
@@ -672,7 +672,7 @@ function Invoke-OSDCloudWinPE {
                                 NetworkConnected = (-not $windowWifiAvailable) -or [bool](Test-OSDCloudWinPEStartupNetworkConnected)
                             }
                         }
-                        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'OSDCloud WinPE' -Message 'Opening profile selector'
+                        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'OSDCloud WinPE' -Message 'Opening the profile selector'
                         $selectedProfile = Show-OSDCloudWinPEProfileWindow -Profiles $orderedProfiles @windowWifi `
                             -StartupStopwatch $startupStopwatch -ErrorAction Stop
                         $wifiOffered = $true
@@ -688,13 +688,13 @@ function Invoke-OSDCloudWinPE {
                 }
                 if (-not $selectedProfile -and $useConsolePrompt) {
                     Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
-                        -Message ('Console selector ready ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
+                        -Message ('Console selector ready ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds) -LogOnly
                     if (-not $wifiOffered) {
                         Invoke-OSDCloudWinPEStartupManager WiFi
                         $wifiOffered = $true
                     }
                     Write-Host ''
-                    Write-Host -ForegroundColor Cyan 'OSDCloud WinPE Profiles:'
+                    Write-Host -ForegroundColor DarkCyan 'OSDCloud WinPE profiles'
                     $orderedProfiles |
                         Select-Object Index, Profile |
                         Format-Table -AutoSize | Out-String | Write-Host
@@ -743,7 +743,7 @@ function Invoke-OSDCloudWinPE {
                 if ($environmentProperty) { $profileEnvironment = $profileDefaults['env'] }
 
                 Add-WinpeStartupDefaults -InputObject $profileDefaults -SourceName $selectedProfile.Path -KeyFormat Any
-                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profile' -Message 'Selected profile; applying settings'
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Profiles' -Message "Startup profile selected: $($selectedProfile.Profile)" -Detail $selectedProfile.Path
                 Write-Verbose "[Invoke-OSDCloudWinPE] Selected profile path '$($selectedProfile.Path)'"
             }
             catch {
@@ -754,7 +754,8 @@ function Invoke-OSDCloudWinPE {
         }
         else {
             Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Profiles' `
-                -Message ('No profiles; deployment starts ({0:N1}s)' -f $startupStopwatch.Elapsed.TotalSeconds)
+                -Message 'No startup profiles found; OSDCloud deployment will start' `
+                -Detail ('Startup has taken {0:N1}s' -f $startupStopwatch.Elapsed.TotalSeconds)
             $resolvedDefaults['InvokeMainCommand'] = @('Import-Module -Name OSDCloud -DisableNameChecking -ErrorAction Stop', 'Deploy-OSDCloud')
         }
 
@@ -872,6 +873,7 @@ function Invoke-OSDCloudWinPE {
         }
 
         Write-Verbose '[Invoke-OSDCloudWinPE] Starting full WinpeStartup sequence'
+        Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Startup' -Message 'Checking input, network and modules'
         # On Screen Keyboard if one is not detected
         if (-not $SkipOnScreenKeyboard) {
             Invoke-OSDCloudWinPEStartupManager OSK
@@ -1003,6 +1005,8 @@ foreach (`$phaseCommand in `$phaseCommands) {
             return $commandFailed
         }
 
+        $phaseLabels = @{ InvokeStartupCommand = 'Startup'; InvokeMainCommand = 'Main'; InvokeShutdownCommand = 'Shutdown' }
+        $commandHeadingShown = $false
         foreach ($phase in @(
             @{ Name = 'InvokeStartupCommand'; Number = 11; Commands = $InvokeStartupCommand; NoExit = [bool]$InvokeStartupCommandNoExit; ErrorAction = $InvokeStartupCommandEA },
             @{ Name = 'InvokeMainCommand'; Number = 15; Commands = $InvokeMainCommand; NoExit = [bool]$InvokeMainCommandNoExit; ErrorAction = $InvokeMainCommandEA },
@@ -1010,6 +1014,12 @@ foreach (`$phaseCommand in `$phaseCommands) {
         )) {
             $commandList = @($phase.Commands | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
             if (-not $commandList.Count) { continue }
+            if (-not $commandHeadingShown) {
+                Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Commands' -Message 'Running commands'
+                $commandHeadingShown = $true
+            }
+            $phaseLabel = $phaseLabels[$phase.Name]
+            Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Commands' -Message "$phaseLabel commands started: $($commandList.Count)"
             $commandFailed = & $runCommandPhase -StepName $phase.Name -StepNumber $phase.Number `
                 -Commands $commandList -NoExit $phase.NoExit -ErrorAction $phase.ErrorAction `
                 -ChildCommandFactory $newChildCommand
@@ -1023,7 +1033,17 @@ foreach (`$phaseCommand in `$phaseCommands) {
                     )
                     $PSCmdlet.ThrowTerminatingError($errorRecord)
                 }
-                Write-Warning "$commandFailed Continuing."
+                # -1073741510 (0xC000013A) is the exit code of a console that was closed or stopped with Ctrl+C.
+                $failureMessage = if ($commandFailed -match 'exited with code -1073741510\.') {
+                    "$phaseLabel commands stopped: the window was closed or Ctrl+C was pressed"
+                }
+                else {
+                    "$phaseLabel commands did not finish successfully; continuing"
+                }
+                Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Commands' -Message $failureMessage -Detail $commandFailed
+            }
+            else {
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Commands' -Message "$phaseLabel commands finished"
             }
         }
         if (-not $skipExecution) {

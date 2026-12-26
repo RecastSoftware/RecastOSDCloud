@@ -38,12 +38,13 @@ function Update-OSDCloudWinPEStartupModule {
     $Error.Clear()
     $host.ui.RawUI.WindowTitle = "[$(Get-Date -format s)] OSDCloud - Update PowerShell Module: $Name (close this window to cancel)"
     #=================================================
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Update PowerShell Module: $Name"
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting in 10 seconds. Close this window to cancel."
+    Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Modules' -Message "Updating PowerShell module: $Name"
+    Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Modules' -Message 'Starting in 10 seconds; close this window to cancel'
     Start-Sleep -Seconds 10
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $Name $($GalleryPSModule.Version) [AllUsers]"
+    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Modules' -Message 'Installing for all users'
     Install-Module $Name -Scope AllUsers -Force -SkipPublisherCheck -ErrorAction Stop
     Import-Module $Name -Force -ErrorAction Stop
+    Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Modules' -Message "Installed: $Name"
     #=================================================
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] End"
     #=================================================

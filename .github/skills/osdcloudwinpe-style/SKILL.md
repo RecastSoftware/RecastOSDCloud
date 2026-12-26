@@ -123,6 +123,19 @@ authority if the theme is deliberately changed.
   `E765`, Wi-Fi `E701`, Explorer `EC50`, pane toggle `E700`, minimize `E921`, maximize `E922`,
   restore `E923`, and close `E8BB`.
 
+## Console Output
+
+The startup console uses the same check-line design as OSDCloud Boot.
+
+- Write every line with `Write-OSDCloudWinPEStartupStatus`, not `Write-Host`. `HEADING`
+  starts a phase; `PASS` is only for work that succeeded, so check exit codes first.
+- Show short results without times, paths, or function names. `-Stage` is not shown, so
+  the message must be clear without it.
+- Put paths, exit codes, and tool output in `-Detail`, or use `-LogOnly`. They go to
+  `X:\Windows\Temp\osdcloudwinpe-startup.log`. Never pass passwords or keys.
+- The marks are U+221A, U+00D7, and U+2026. Do not use U+2713 or U+2717: the WinPE
+  console fonts do not contain them.
+
 ## Accessibility and Behavior
 
 - Maintain accurate `AutomationProperties.Name` and `HelpText` on the window,

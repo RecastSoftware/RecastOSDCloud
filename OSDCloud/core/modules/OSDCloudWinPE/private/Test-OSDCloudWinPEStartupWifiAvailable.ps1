@@ -41,7 +41,7 @@ function Test-OSDCloudWinPEStartupWifiAvailable {
         Where-Object { -not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$_")) }
     if ($missingWifiDlls) {
         if ($ShowReason) {
-            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wireless components are unavailable'
+            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wi-Fi is not available: WinPE has no wireless components' -Detail "Missing: $($missingWifiDlls -join ', ')"
             Write-Verbose "[Test-OSDCloudWinPEStartupWifiAvailable] Missing components: $($missingWifiDlls -join ', ')"
         }
         return $false
@@ -56,7 +56,7 @@ function Test-OSDCloudWinPEStartupWifiAvailable {
     }
     if ($wifiAdapters.Count -eq 0) {
         if ($ShowReason) {
-            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No wireless adapter found'
+            Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'Wi-Fi is not available: no wireless adapter found'
         }
         return $false
     }

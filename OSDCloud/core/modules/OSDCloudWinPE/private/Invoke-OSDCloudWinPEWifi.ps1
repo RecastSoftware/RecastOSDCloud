@@ -80,11 +80,9 @@ function Invoke-OSDCloudWinPEWifi {
     #=================================================
     # Test-OSDCloudWinPEInternetConnection
     if (Test-OSDCloudWinPEInternetConnection -Uri 'google.com') {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
     else {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com failed. Will attempt to connect to a Wireless Network"
         $StartOSDCloudWifi = $true
     }
     #=================================================
@@ -110,10 +108,7 @@ function Invoke-OSDCloudWinPEWifi {
         }
 
         if (!$StartOSDCloudWifi) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Wi-Fi cannot be enabled due to missing components"
-            if ($MissingDlls.Count -gt 0) {
-                Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [WARN] Missing DLL files: $($MissingDlls -join ', ')"
-            }
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wi-Fi is not available: WinPE has no wireless components' -Detail "Missing: $($MissingDlls -join ', ')"
         }
     }
     #=================================================
@@ -126,10 +121,9 @@ function Invoke-OSDCloudWinPEWifi {
                 Write-Verbose "[$($MyInvocation.MyCommand.Name)] WlanSvc service is already running"
             }
             else {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting WlanSvc service (state: $($WlanService.Status))"
+                Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Starting the wireless service (up to 30s)' -Detail "WlanSvc state: $($WlanService.Status)"
                 Start-Service -Name 'WlanSvc' -ErrorAction Stop
 
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Waiting for WlanSvc service"
                 $WlanService.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, [TimeSpan]::FromSeconds(30))
                 $WlanService.Refresh()
 
@@ -137,15 +131,15 @@ function Invoke-OSDCloudWinPEWifi {
                     throw "WlanSvc did not reach the Running state within the timeout period."
                 }
 
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WlanSvc service started"
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Wireless service started'
             }
         }
         catch [System.TimeoutException] {
-            Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Timed out waiting for WlanSvc service to start"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wireless service did not start within 30s'
             $StartOSDCloudWifi = $false
         }
         catch {
-            Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Unable to start WlanSvc service: $($_.Exception.Message)"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message "Wireless service did not start: $($_.Exception.Message)"
             $StartOSDCloudWifi = $false
         }
     }
@@ -183,21 +177,22 @@ function Invoke-OSDCloudWinPEWifi {
 
         if ($WirelessNetworkAdapter) {
             $StartOSDCloudWifi = $true
-            $WirelessNetworkAdapter | Select-Object * -ExcludeProperty Availability, Status, StatusInfo, Caption, Description, InstallDate, *Error*, *Power*, CIM*, System*, PS*, AutoSense, MaxSpeed, Index, TimeOfLastReset, MaxNumberControlled, Installed, NetworkAddresses,ConfigManager* | Format-List
+            $adapterDetail = $WirelessNetworkAdapter | Select-Object * -ExcludeProperty Availability, Status, StatusInfo, Caption, Description, InstallDate, *Error*, *Power*, CIM*, System*, PS*, AutoSense, MaxSpeed, Index, TimeOfLastReset, MaxNumberControlled, Installed, NetworkAddresses,ConfigManager* | Format-List | Out-String -Stream
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message "Wireless adapter: $($WirelessNetworkAdapter.Name)" -Detail $adapterDetail
         }
         else {
             # Get Network Devices with Error Status
             $PnPEntity = Get-WmiObject -ClassName Win32_PnPEntity | Where-Object { $_.Status -eq 'Error' } |  Where-Object { $_.Name -match 'Net' }
-            Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Wireless Network Adapters were detected"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No wireless adapter found'
             if ($PnPEntity) {
-                Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Drivers may need to be added to WinPE for the following hardware"
+                Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'These devices may need a driver in the boot image:'
                 foreach ($Item in $PnPEntity) {
-                    Write-Warning "$($Item.Name): $($Item.DeviceID)"
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message "$($Item.Name)" -Detail $Item.DeviceID
                 }
                 Start-Sleep -Seconds 10
             }
             else {
-                Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Drivers may need to be added to WinPE before Wireless Networking is available"
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'The boot image may need a wireless driver'
             }
             $StartOSDCloudWifi = $false
         }
@@ -209,7 +204,7 @@ function Invoke-OSDCloudWinPEWifi {
         if ($Module) {
             $UEFIWifiProfile = Get-UEFIVariable -Namespace "{43B9C282-A6F5-4C36-B8DE-C8738F979C65}" -VariableName PrebootWifiProfile
             if ($UEFIWifiProfile) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Found Wi-Fi profile in HP UEFI"
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Wi-Fi profile found in HP UEFI'
                 $UEFIWifiProfile = $UEFIWifiProfile -Replace "`0",""
 
                 $SSIDString = $UEFIWifiProfile.Split(",") | Where-Object {$_ -match "SSID"}
@@ -218,11 +213,10 @@ function Invoke-OSDCloudWinPEWifi {
                 $KeyString = $UEFIWifiProfile.Split(",") | Where-Object {$_ -match "Password"}
                 $Key = ($KeyString.Split(":") | Where-Object {$_ -notmatch "Password"}).Replace("`"","")
                 if ($SSID) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating Wi-Fi profile for $SSID from UEFI"
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message "Creating Wi-Fi profile from UEFI: $SSID"
                     Set-OSDCloudWinPEWifi -WLanName $SSID -Passwd $Key -outfile "$env:TEMP\UEFIWifiProfile.XML"
                     if (!($WifiProfile)) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Using UEFI Wi-Fi profile:"
-                        Write-Host -ForegroundColor DarkGray "  $env:TEMP\UEFIWifiProfile.XML"
+                        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Using the UEFI Wi-Fi profile' -Detail "$env:TEMP\UEFIWifiProfile.XML"
                         $WifiProfile = "$env:TEMP\UEFIWifiProfile.XML"
                     }
                 }
@@ -234,7 +228,7 @@ function Invoke-OSDCloudWinPEWifi {
     #TODO Test on ARM64
     if ($StartOSDCloudWifi) {
         if ($WirelessNetworkAdapter.NetEnabled -eq $true) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Disconnecting existing Wi-Fi connection"
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Disconnecting the current Wi-Fi connection'
             (Get-WmiObject -ClassName Win32_NetworkAdapter | Where-Object { $_.InterfaceIndex -eq $WirelessNetworkAdapter.InterfaceIndex }).disable() | Out-Null
             Start-Sleep -Seconds 5
             (Get-WmiObject -ClassName Win32_NetworkAdapter | Where-Object { $_.InterfaceIndex -eq $WirelessNetworkAdapter.InterfaceIndex }).enable() | Out-Null
@@ -246,7 +240,7 @@ function Invoke-OSDCloudWinPEWifi {
     # Connect
     if ($StartOSDCloudWifi) {
             if ($WifiProfile -and (Test-Path $WifiProfile)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting unattended Wi-Fi connection"
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connecting with a saved Wi-Fi profile'
             }
             else {
                 Write-Verbose "[$($MyInvocation.MyCommand.Name)] Starting Wi-Fi Network Menu "
@@ -263,16 +257,14 @@ function Invoke-OSDCloudWinPEWifi {
             if ($StartOSDCloudWifi) {
                 # use saved wi-fi profile to make the unattended connection
                 try {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Connecting with Wi-Fi profile:"
-                    Write-Host -ForegroundColor DarkGray "  $WifiProfile"
+                    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Connecting with the Wi-Fi profile' -Detail $WifiProfile -LogOnly
                     Connect-OSDCloudWinPEWifiByXMLProfile $WifiProfile -ErrorAction Stop
                     Start-Sleep -Seconds 10
                 }
                 catch {
                     Write-Warning $_
                     # to avoid infinite loop of tries
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing invalid Wi-Fi profile:"
-                    Write-Host -ForegroundColor DarkGray "  $WifiProfile"
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Removing the Wi-Fi profile that did not connect' -Detail $WifiProfile
                     if (Test-Path -LiteralPath $WifiProfile) {
                         Remove-Item -LiteralPath $WifiProfile -Force
                     }
@@ -299,7 +291,7 @@ function Invoke-OSDCloudWinPEWifi {
                         $SSID = $SSIDList | Where-Object { $_.index -eq $SSIDIndex } | Select-Object -exp SSID
 
                         # connect to selected Wi-Fi
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Connecting to SSID $SSID"
+                        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message "Connecting to $SSID"
                         try {
                             Connect-OSDCloudWinPEWifi $SSID -ErrorAction Stop
                         } catch {
@@ -307,31 +299,27 @@ function Invoke-OSDCloudWinPEWifi {
                             continue
                         }
                     } else {
-                        Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Wi-Fi network found. Move closer to AP or use ethernet cable instead."
+                        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No Wi-Fi network found; move closer or use a network cable'
                     }
                 }
             }
 
-            if ($StartOSDCloudWifi) {
-                $text = "to Wi-Fi using $WifiProfile"
-            } else {
-                $text = "to SSID $SSID"
-            }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Waiting for a connection $text"
+            Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Waiting for the Wi-Fi connection (up to 45s)'
             Start-Sleep -Seconds 15
 
             $i = 30
             #TODO Resolve issue with WirelessNetworkAdapter
             while (((Get-CimInstance -ClassName Win32_NetworkAdapterConfiguration | Where-Object { $_.Index -eq $($WirelessNetworkAdapter.DeviceID) }).IPEnabled -eq $false) -and $i -gt 0) {
                 --$i
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Waiting for Wi-Fi connection ($i)"
+                Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message "Waiting for the Wi-Fi connection ($i)" -LogOnly
                 Start-Sleep -Seconds 1
             }
         }
         try {
-            Get-SmbClientNetworkInterface -ErrorAction Stop |
+            $interfaceDetail = Get-SmbClientNetworkInterface -ErrorAction Stop |
                 Where-Object { $_.FriendlyName -match 'WiFi|Wi-Fi|Wireless|WLAN' } |
-                Format-List
+                Format-List | Out-String -Stream
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Wireless network interfaces' -Detail $interfaceDetail -LogOnly
         }
         catch {
             Write-Verbose "[$($MyInvocation.MyCommand.Name)] Unable to display SMB client network interfaces: $($_.Exception.Message)"
