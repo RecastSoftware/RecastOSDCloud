@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-preinstall-partitiontargetdisk.ps1"
     . "$PSScriptRoot\..\..\disk\OSDCloudPreinstallDisk.ps1"
     . "$PSScriptRoot\..\..\disk\Get-OSDCloudDiskParameters.ps1"
@@ -147,10 +148,11 @@ Describe 'Storage-free partition step' {
         Mock Get-CimAssociatedInstance {
             [pscustomobject]@{ DeviceID = 'Disk #1, Partition #0'; DiskIndex = 1; Index = 0; Size = 500MB; Type = 'EFI' }
         }
+        Mock Write-OSDCloudStatus {}
         step-preinstall-partitiontargetdisk
         Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 1 -Exactly
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*Drive-letter conflict S:*Owner=Disk 1, partition 0*'
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter {
+            "$Detail" -like '*Drive-letter conflict S:*Owner=Disk 1, partition 0*'
         }
         $path = Get-ChildItem -LiteralPath (Join-Path $TestDrive 'osdcloud-logs') -Filter 'disk-conflict-*.json' |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -167,10 +169,10 @@ Describe 'Storage-free partition step' {
     It 'preserves the conflict error when its owner cannot be queried' {
         Mock Get-CimInstance { [pscustomobject]@{ DeviceID = 'C:'; DriveType = 5 } }
         Mock Get-CimAssociatedInstance { throw 'Synthetic association failure' }
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         { step-preinstall-partitiontargetdisk } | Should -Throw '*stable volume identity for C:*'
-        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Synthetic association failure*' }
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter { $Object -like '*Drive-letter conflict C:*Owner=Unknown*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*Synthetic association failure*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter { "$Detail" -like '*Drive-letter conflict C:*Owner=Unknown*' }
         Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
     }
 

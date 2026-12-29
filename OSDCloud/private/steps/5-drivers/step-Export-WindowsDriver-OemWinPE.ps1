@@ -108,10 +108,9 @@ function step-Export-WindowsDriver-OemWinPE {
             # Export WinPE Drivers
             if ($ExportClass -notcontains $OemDriver.ClassName) {
                 Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Skipping class $($OemDriver.ClassName) because it is not in ExportClass."
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($OemDriver.ClassName)] $ManufacturerName $($OemDriver.DeviceDescription)"
+                Write-OSDCloudStatus -Status INFO -LogOnly -Message "Not exported: [$($OemDriver.ClassName)] $ManufacturerName $($OemDriver.DeviceDescription)"
                 continue
             }
-            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [$($OemDriver.ClassName)] $ManufacturerName $($OemDriver.DeviceDescription)"
             $ExportPath = "$OutputPath\$($OemDriver.ClassName)\$($ManufacturerName) $($FolderName)"
             if (-not (Test-Path -Path $ExportPath)) {
                 Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating export path: $ExportPath"
@@ -119,11 +118,18 @@ function step-Export-WindowsDriver-OemWinPE {
             }
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Exporting driver $($OemDriver.DriverName) to $ExportPath"
             $null = & pnputil.exe /export-driver $OemDriver.DriverName $ExportPath
+            if ($LASTEXITCODE -eq 0) {
+                Write-OSDCloudStatus -Status PASS -Message "Exported: [$($OemDriver.ClassName)] $ManufacturerName $($OemDriver.DeviceDescription)" -Detail $ExportPath
+            }
+            else {
+                Write-OSDCloudStatus -Status WARN -Message "Not exported (pnputil exit code $LASTEXITCODE): [$($OemDriver.ClassName)] $ManufacturerName $($OemDriver.DeviceDescription)" -Detail $ExportPath
+            }
             #=================================================
         }
         $PnputilDevices | Out-File -FilePath "$OutputPath\pnputil.txt" -Encoding utf8
     }
     else {
+        Write-OSDCloudStatus -Status INFO -Message 'No additional WinPE drivers to export'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No OEM pnputil devices were found to export."
     }
     #=================================================

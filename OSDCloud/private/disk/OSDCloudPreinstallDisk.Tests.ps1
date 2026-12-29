@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\OSDCloudPreinstallDisk.ps1"
     function diskpart.exe { param ($Mode, $Path) }
     function Invoke-CimMethod { [CmdletBinding()] param ($InputObject, $MethodName, $Arguments) }
@@ -274,7 +275,7 @@ Describe 'WinPE boot source disk identification' {
     }
 
     It 'reports a local boot-source mapping without overriding its protection' {
-        Mock Write-Host {}
+        Mock Write-OSDCloudStatus {}
         Mock Get-ItemProperty {
             [pscustomobject]@{ PEBootType = 'Ramdisk:SourceIdentified'; PEBootRamdiskSourceDrive = 'C:' }
         }
@@ -285,11 +286,11 @@ Describe 'WinPE boot source disk identification' {
             [pscustomobject]@{ DiskIndex = 0; DeviceID = 'Disk #0, Partition #2' }
         }
         Get-OSDCloudPreinstallBootSourceDiskNumber -Disks $script:sourceDisks | Should -Be 0
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*PEBootType=Ramdisk:SourceIdentified; PEBootRamdiskSourceDrive=C:*'
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter {
+            $LogOnly -and $Message -like '*PEBootType=Ramdisk:SourceIdentified; PEBootRamdiskSourceDrive=C:*'
         }
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*WinPE source C: maps to disk 0, partition Disk #0, Partition #2*protected from clearing*'
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter {
+            $LogOnly -and $Message -like '*WinPE source C: maps to disk 0, partition Disk #0, Partition #2*protected from clearing*'
         }
     }
 
@@ -456,9 +457,9 @@ Describe 'Preinstall DiskPart script runner' {
             Should -Match 'Synthetic DiskPart failure'
     }
 
-    It 'retains and displays native output even when DiskPart exits zero' {
+    It 'retains and logs native output even when DiskPart exits zero' {
         $script:capturedPath = $null
-        Mock Write-Host {}
+        Mock Write-OSDCloudStatus {}
         Mock diskpart.exe {
             $script:capturedPath = $Path
             $global:LASTEXITCODE = 0
@@ -470,7 +471,7 @@ Describe 'Preinstall DiskPart script runner' {
         $log | Should -Match 'list disk'
         $log | Should -Match 'Synthetic native output'
         $log | Should -Match 'Exit code: 0'
-        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter { $Object -eq 'Synthetic native output' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter { $LogOnly -and $Detail -contains 'Synthetic native output' }
     }
 
     It 'surfaces a log write failure without masking the native failure' {

@@ -86,7 +86,7 @@ OSDCloud gathers device information locally through WMI/CIM and related Windows 
 - Operating system, time zone, keyboard, and system environment details
 - Deployment selections, workflow settings, downloaded file paths, and step results
 
-Diagnostic files are written under `$env:TEMP\osdcloud-logs`. When an `OSDCloudLogs` folder is available on a writable drive, logs may also be copied to `OSDCloudLogs\<device serial number>`. These local logs can contain device identifiers and environment details. They are not sent to PostHog by OSDCloud, but they may be visible to anyone with access to the deployment media, local disk, network share, or copied log package.
+Diagnostic files are written under `$env:TEMP\osdcloud-logs`. When an `OSDCloudLogs` folder is available on a writable drive, logs may also be copied to `OSDCloudLogs\<device serial number>`. These local logs can contain device identifiers and environment details. `osdcloud-deploy.log` records deployment detail such as disk serial numbers, file paths, download URLs and the output of deployment tools. They are not sent to PostHog by OSDCloud, but they may be visible to anyone with access to the deployment media, local disk, network share, or copied log package.
 
 Device inventory snapshots (`OSDCoreDevice.xml` and `OSDCoreDevice.json`) are saved with the diagnostic logs and can contain the raw UUID, local network details, and the license GUID copied from the WinPE environment. Autopilot inventory artifacts may also be copied to the log folder when hardware-hash collection is available.
 

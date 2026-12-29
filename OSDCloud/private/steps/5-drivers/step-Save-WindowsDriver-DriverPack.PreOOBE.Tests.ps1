@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-Save-WindowsDriver-DriverPack.ps1"
     . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
     . "$PSScriptRoot\..\..\Set-OSDCloudAcquisitionResult.ps1"

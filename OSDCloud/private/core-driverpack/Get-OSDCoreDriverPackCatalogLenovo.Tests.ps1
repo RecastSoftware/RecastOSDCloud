@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Get-OSDCoreDriverPackCatalogLenovo.ps1"
 }
 

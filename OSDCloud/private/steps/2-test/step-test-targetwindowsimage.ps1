@@ -55,34 +55,32 @@ function step-test-targetwindowsimage {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing selected cache path: $OperatingSystemCachePath"
         if (Test-Path -LiteralPath $OperatingSystemCachePath) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Cached Windows image was found."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache:"
-            Write-Host -ForegroundColor DarkGray "  $OperatingSystemCachePath"
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image is in the local cache' -Detail $OperatingSystemCachePath
             return
         }
     }
     #=================================================
     # Is there an Operating System ImageFile URL?
     if ([string]::IsNullOrWhiteSpace($OperatingSystemFilePath)) {
-        Write-Warning "[$(Get-Date -format s)] OperatingSystemCloudObject does not have a FilePath or Url to validate."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'The selected operating system has no download URL'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
     #=================================================
     # Is it reachable online?
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image URL:"
-    Write-Host -ForegroundColor DarkGray "  $OperatingSystemFilePath"
+    Write-OSDCloudStatus -Status INFO -Message 'Testing the Windows image URL' -LogOnly -Detail $OperatingSystemFilePath
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing OperatingSystem URL with HEAD request."
         $WebRequest = Invoke-WebRequest -Uri $OperatingSystemFilePath -UseBasicParsing -Method Head
         if ($WebRequest.StatusCode -eq 200) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] OperatingSystem URL is reachable online."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is available online"
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image is available online'
             return
         }
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not available online"
+        Write-OSDCloudStatus -Status INFO -Message 'Windows image is not available online'
     }
     #=================================================
     # Does the file exist on a Drive?
@@ -94,17 +92,16 @@ function step-test-targetwindowsimage {
     }
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline OperatingSystem matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache:"
-        Write-Host -ForegroundColor DarkGray "  $($MatchingFiles[0].FullName)"
+        Write-OSDCloudStatus -Status PASS -Message 'Windows image is in the local cache' -Detail "$($MatchingFiles[0].FullName)"
         return
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not in local cache"
+        Write-OSDCloudStatus -Status INFO -Message 'Windows image is not in the local cache'
     }
     #=================================================
     # Can't access the file so need to bail
-    Write-Warning "[$(Get-Date -format s)] Unable to validate if the OperatingSystem is reachable online or offline."
-    Write-Warning 'Press Ctrl+C to exit OSDCloud'
+    Write-OSDCloudStatus -Status FAIL -Message 'Windows image is not available online or in the local cache'
+    Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
     Start-Sleep -Seconds 86400
     Exit
     #=================================================

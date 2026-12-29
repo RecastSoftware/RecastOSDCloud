@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Initialize-DeployOSDCloud.ps1"
     . "$PSScriptRoot\Initialize-OSDCloudResults.ps1"
     . "$PSScriptRoot\Update-OSDCloudResults.ps1"

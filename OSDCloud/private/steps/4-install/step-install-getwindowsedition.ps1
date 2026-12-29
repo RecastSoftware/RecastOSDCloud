@@ -7,13 +7,12 @@ function step-install-getwindowsedition {
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Get-WindowsEdition against offline path C:\."
         $WindowsEdition = (Get-WindowsEdition -Path 'C:\' -ErrorAction Stop | Out-String).Trim()
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $WindowsEdition"
+        Write-OSDCloudStatus -Status PASS -Message "Windows edition: $((($WindowsEdition -split '\r?\n')[0] -replace '^\s*Edition\s*:\s*', '').Trim())" -Detail $WindowsEdition
         $global:OSDCloudWorkflowInvoke.WindowsEdition = $WindowsEdition
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WindowsEdition stored in workflow state."
     }
     catch {
-        Write-Warning "[$(Get-Date -format s)] Unable to get Windows Edition. OK."
-        Write-Warning "[$(Get-Date -format s)] $_"
+        Write-OSDCloudStatus -Status WARN -Message "Windows edition could not be read; deployment continues: $_"
     }
     finally {
         $Error.Clear()

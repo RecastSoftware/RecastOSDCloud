@@ -115,38 +115,38 @@ function Sync-OSDCoreDateTime {
         }
 
         if ($result.LocalDateTime -and $result.InternetDateTime) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device DateTime: $($result.LocalDateTime)"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Network DateTime: $($result.InternetDateTime)"
+            Write-OSDCloudStatus -Status INFO -Message "Device DateTime: $($result.LocalDateTime)" -LogOnly
+            Write-OSDCloudStatus -Status INFO -Message "Network DateTime: $($result.InternetDateTime)" -LogOnly
             $result.DifferenceMinutes = [math]::Round([math]::Abs(($result.InternetDateTime - $result.LocalDateTime).TotalMinutes))
 
             if ($result.DifferenceMinutes -gt $ThresholdMinutes) {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device time differs by $($result.DifferenceMinutes) minutes (threshold: $ThresholdMinutes)"
+                Write-OSDCloudStatus -Status WARN -Message "Device time differs from network time by $($result.DifferenceMinutes) minutes" -Detail "Threshold: $ThresholdMinutes minutes"
 
                 if ($result.IsWinPE) {
                     if ($Force) {
                         if ($PSCmdlet.ShouldProcess("Device DateTime", "Set to $($result.InternetDateTime)")) {
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Synchronizing device time with internet time"
+                            Write-OSDCloudStatus -Status INFO -Message 'Setting the device time from the network'
                             try {
                                 $null = Set-Date -Date $result.InternetDateTime -ErrorAction Stop
                                 $result.ClockUpdated = $true
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device time updated"
+                                Write-OSDCloudStatus -Status PASS -Message 'Device time updated'
                             }
                             catch {
                                 $result.ErrorMessage = "Failed to set Device DateTime: $($_.Exception.Message)"
-                                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] $($result.ErrorMessage)"
+                                Write-OSDCloudStatus -Status WARN -Message "$($result.ErrorMessage)"
                             }
                         }
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Use -Force to update the device time"
+                        Write-OSDCloudStatus -Status INFO -Message 'Use -Force to update the device time'
                     }
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Synchronize the device time manually (automatic update requires WinPE)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Set the device time manually (automatic update requires WinPE)'
                 }
             }
             else {
-                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device DateTime: Synchronized within threshold ($($result.DifferenceMinutes) minutes difference)."
+                Write-OSDCloudStatus -Status PASS -Message "Device time matches network time: $($result.LocalDateTime)"
             }
         }
 

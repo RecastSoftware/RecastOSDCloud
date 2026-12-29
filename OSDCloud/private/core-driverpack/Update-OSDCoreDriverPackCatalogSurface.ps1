@@ -66,8 +66,7 @@ function Update-OSDCoreDriverPackCatalogSurface {
     $fallbackCalls = 0
 
     try {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Indexing:"
-        Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
+        Write-OSDCloudStatus -Status INFO -Message 'Reading the Surface driver pack catalog' -LogOnly -Detail $LocalDriverPackCatalog
         $jsonCatalogContent = Get-Content -Path $LocalDriverPackCatalog -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
         if (-not $jsonCatalogContent) {
             $errorRecord = [System.Management.Automation.ErrorRecord]::new(
@@ -112,7 +111,7 @@ function Update-OSDCoreDriverPackCatalogSurface {
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Updating all Surface driver pack entries."
         }
         else {
-            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the Surface DriverPack catalog for $OSDProduct"
+            Write-OSDCloudStatus -Status INFO -Message "Recast: updating the Surface driver pack catalog for $OSDProduct"
             Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Updating Surface driver pack entries matching OSDProduct '$OSDProduct'. Matched $($targetCatalogContent.Count) entries."
             if ($targetCatalogContent.Count -eq 0) {
                 # Write-Warning "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Surface driver pack catalog entries match OSDProduct '$OSDProduct'. Skipping live update checks."
@@ -125,8 +124,7 @@ function Update-OSDCoreDriverPackCatalogSurface {
         }
 
         foreach ($updatePage in $uniqueUpdatePages) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Refreshing DriverPacks:"
-            Write-Host -ForegroundColor DarkGray "  $updatePage"
+            Write-OSDCloudStatus -Status INFO -Message 'Refreshing driver packs' -LogOnly -Detail $updatePage
             $networkCalls++
             try {
                 $response = Invoke-WebRequest -Uri $updatePage -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -ErrorAction Stop
@@ -140,8 +138,7 @@ function Update-OSDCoreDriverPackCatalogSurface {
 
                 if ($allMsi.Count -eq 0 -and $updatePage -match '[?&]id=(\d+)') {
                     $confirmUri = "https://www.microsoft.com/en-us/download/confirmation.aspx?id=$($Matches[1])"
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading:"
-                    Write-Host -ForegroundColor DarkGray "  $confirmUri"
+                    Write-OSDCloudStatus -Status INFO -Message 'Downloading the Surface driver pack catalog' -LogOnly -Detail $confirmUri
                     $fallbackCalls++
                     $networkCalls++
                     $response = Invoke-WebRequest -Uri $confirmUri -UseBasicParsing -UserAgent $userAgent -MaximumRedirection 5 -ErrorAction Stop
@@ -257,9 +254,8 @@ function Update-OSDCoreDriverPackCatalogSurface {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Surface driver pack catalog')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updating:"
-            Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
             Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Write-OSDCloudStatus -Status PASS -Message 'Surface driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 
         Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Performance: UpdatePages=$($uniqueUpdatePages.Count), NetworkCalls=$networkCalls, FallbackCalls=$fallbackCalls"

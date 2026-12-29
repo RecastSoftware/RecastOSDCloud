@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-update-connectedcachepolicy.ps1"
     . "$PSScriptRoot\..\..\core\Save-OSDCloudConnectedCacheFile.ps1"
     $script:cleanupSource = (Resolve-Path "$PSScriptRoot\..\..\..\core\connectedcache\Remove-OSDCloudConnectedCache.ps1").Path
@@ -12,7 +13,7 @@ AfterAll {
 Describe 'step-update-connectedcachepolicy gating' {
     BeforeEach {
         Mock Write-Host {}
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         Mock Set-OSDCloudConnectedCachePolicy {}
         Mock Test-OSDCloudConnectedCachePort { $true }
     }
@@ -21,7 +22,7 @@ Describe 'step-update-connectedcachepolicy gating' {
         $env:OSDCLOUD_DOCACHEHOST = $null
         step-update-connectedcachepolicy
         Should -Invoke Set-OSDCloudConnectedCachePolicy -Times 0 -Exactly
-        Should -Invoke Write-Host -Times 0 -Exactly
+        Should -Invoke Write-OSDCloudStatus -Times 0 -Exactly
     }
 
     It 'does not change a full operating system' {
@@ -40,7 +41,7 @@ Describe 'Set-OSDCloudConnectedCachePolicy' {
         $script:addExitCode = 0
         $script:regCalls = [System.Collections.Generic.List[string]]::new()
         Mock Write-Host {}
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         Mock reg.exe {
             $script:regCalls.Add("$($args[0]) $($args -join ' ')")
             $global:LASTEXITCODE = switch ($args[0]) {
@@ -84,7 +85,7 @@ Describe 'Connected Cache removal staging' {
     BeforeEach {
         $script:windows = Join-Path $TestDrive "$([guid]::NewGuid())\Windows"
         $null = New-Item -Path "$script:windows\Panther\Unattend" -ItemType Directory -Force
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
     }
 
     It 'keeps existing SetupComplete commands and adds one block' {

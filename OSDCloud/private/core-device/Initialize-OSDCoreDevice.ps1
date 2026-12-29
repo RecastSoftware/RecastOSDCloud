@@ -336,19 +336,16 @@ function Initialize-OSDCoreDevice {
         $DeviceTpmManufacturerVersion = $null
         $DeviceTpmSpecVersion = $null
 
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM: Not supported"
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
+        Write-OSDCloudStatus -Status WARN -Message 'TPM is not supported, so Intune Autopilot is not supported'
     }
 
     if ($DeviceTpmSpecVersion) {
         $majorVersion = $DeviceTpmSpecVersion.Split(',')[0] -as [int]
         if ($majorVersion -lt 2) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM 2.0: Not supported"
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
+            Write-OSDCloudStatus -Status WARN -Message 'TPM 2.0 is not supported, so Intune Autopilot is not supported'
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] TPM 2.0: Supported"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Intune Autopilot: Supported"
+            Write-OSDCloudStatus -Status PASS -Message 'TPM 2.0 and Intune Autopilot are supported'
             $IsAutopilotSpec = $true
             $IsTpmSpec = $true
         }
@@ -360,10 +357,10 @@ function Initialize-OSDCoreDevice {
         $SecureBootStatus = Confirm-SecureBootUEFI
     }
     catch {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Unable to read status. UEFI or Secure Boot may not be supported."
+        Write-OSDCloudStatus -Status WARN -Message 'Secure Boot status could not be read; this device may not support UEFI or Secure Boot'
     }
     if ($SecureBootStatus -eq $true) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Secure Boot: Enabled"
+        Write-OSDCloudStatus -Status PASS -Message 'Secure Boot is enabled'
 
         if (Get-Command -Name Get-SecureBootUEFI -ErrorAction Ignore) {
             try {
@@ -374,7 +371,7 @@ function Initialize-OSDCoreDevice {
                 $kekBytes = $kekVariable.Bytes
 
                 if (-not $dbBytes -or -not $kekBytes) {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot certificates could not be read (missing DB or KEK). Skipping certificate checks."
+                    Write-OSDCloudStatus -Status WARN -Message 'Secure Boot certificates were not checked: DB or KEK is missing'
                 }
                 else {
                     $utf8Encoding = [System.Text.Encoding]::GetEncoding(
@@ -389,17 +386,17 @@ function Initialize-OSDCoreDevice {
                     }
                     $WinUEFIca2023 = $dbText -match 'Windows UEFI CA 2023'
                     if ($WinUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows UEFI CA 2023: Present"
+                        Write-OSDCloudStatus -Status PASS -Message 'Certificate is present: Windows UEFI CA 2023'
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Windows UEFI CA 2023: Not present"
+                        Write-OSDCloudStatus -Status WARN -Message 'Certificate is not present: Windows UEFI CA 2023'
                     }
                     $MsUEFIca2023 = $dbText -match 'Microsoft UEFI CA 2023'
                     if ($MsUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft UEFI CA 2023: Present"
+                        Write-OSDCloudStatus -Status PASS -Message 'Certificate is present: Microsoft UEFI CA 2023'
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft UEFI CA 2023: Not present"
+                        Write-OSDCloudStatus -Status WARN -Message 'Certificate is not present: Microsoft UEFI CA 2023'
                     }
 
                     $kekText = $utf8Encoding.GetString($kekBytes)
@@ -408,20 +405,20 @@ function Initialize-OSDCoreDevice {
                     }
                     $MsKEKca2023 = $kekText -match 'Microsoft Corporation KEK 2K CA 2023'
                     if ($MsKEKca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft Corporation KEK 2K CA 2023: Present"
+                        Write-OSDCloudStatus -Status PASS -Message 'Certificate is present: Microsoft Corporation KEK 2K CA 2023'
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft Corporation KEK 2K CA 2023: Not present"
+                        Write-OSDCloudStatus -Status WARN -Message 'Certificate is not present: Microsoft Corporation KEK 2K CA 2023'
                     }
                 }
             }
             catch {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping Secure Boot certificate checks: $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status WARN -Message "Secure Boot certificates were not checked: $($_.Exception.Message)"
             }
         }
     }
     elseif ($SecureBootStatus -eq $false) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Not enabled"
+        Write-OSDCloudStatus -Status WARN -Message 'Secure Boot is not enabled'
     }
     #=================================================
     # Identify Serial Number with multiple fallback methods due to variability in how different manufacturers populate WMI classes
@@ -869,7 +866,7 @@ function Initialize-OSDCoreDevice {
     #   OSLanguage
     #=================================================
     if ($global:OSDCoreLicense.IsRegistered) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud is registered"
+        Write-OSDCloudStatus -Status PASS -Message 'OSDCloud is registered'
         if (Get-Command -Name 'Convert-KeyboardLayoutToLanguageCode' -ErrorAction Ignore) {
             $AutoOSLanguageCode = Convert-KeyboardLayoutToLanguageCode -KeyboardLayout $KeyboardLayout -FallbackLanguageCode 'en-US' -LowerCase
         }

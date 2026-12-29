@@ -12,23 +12,22 @@ function step-postaction-restartcomputer {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WinpeRestart: $RestartRequested"
 
         if (-not $RestartRequested) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No restart requested"
+            Write-OSDCloudStatus -Status INFO -Message 'No restart requested'
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
             return
         }
 
         $DelaySeconds = 30
-        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] OSDCloud complete. Restarting in $DelaySeconds seconds."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Press Ctrl+C to cancel"
+        Write-OSDCloudStatus -Status INFO -Message "Restarting in $DelaySeconds seconds. Press Ctrl+C to cancel."
         $ProgressPhase = "Waiting $DelaySeconds seconds before restart"
         Start-Sleep -Seconds $DelaySeconds -ErrorAction Stop
 
         $ProgressPhase = 'Restarting the computer'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Restarting"
+        Write-OSDCloudStatus -Status INFO -Message 'Restarting'
         Restart-Computer -ErrorAction Stop
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Restart failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Restart failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

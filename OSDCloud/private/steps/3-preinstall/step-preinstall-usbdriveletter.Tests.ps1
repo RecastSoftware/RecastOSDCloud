@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\..\..\disk\OSDCloudPreinstallDisk.ps1"
     . "$PSScriptRoot\step-preinstall-removeusbdriveletter.ps1"
     . "$PSScriptRoot\step-preinstall-restoreusbdriveletter.ps1"

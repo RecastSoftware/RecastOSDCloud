@@ -9,13 +9,13 @@ function step-powershell-updatemodule {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
         $GalleryUrl = 'https://www.powershellgallery.com'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing PowerShell Gallery: $GalleryUrl"
+        Write-OSDCloudStatus -Status INFO -Message "Testing PowerShell Gallery: $GalleryUrl" -LogOnly
         $WebRequest = Invoke-WebRequest -Uri $GalleryUrl -UseBasicParsing -Method Head -ErrorAction Stop
         if ($WebRequest.StatusCode -ne 200) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping module updates. PowerShell Gallery returned HTTP $($WebRequest.StatusCode)."
+            Write-OSDCloudStatus -Status INFO -Message "Module updates skipped: PowerShell Gallery returned HTTP $($WebRequest.StatusCode)"
             return
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] PowerShell Gallery is available"
+        Write-OSDCloudStatus -Status PASS -Message 'PowerShell Gallery is available'
 
         $PowerShellSavePath = 'C:\Program Files\WindowsPowerShell'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PowerShellSavePath: $PowerShellSavePath"
@@ -23,20 +23,20 @@ function step-powershell-updatemodule {
             $DirectoryPath = Join-Path $PowerShellSavePath $DirectoryName
             $ProgressPhase = "Preparing PowerShell $DirectoryName directory"
             if (-not (Test-Path -LiteralPath $DirectoryPath -PathType Container -ErrorAction Stop)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $DirectoryPath"
+                Write-OSDCloudStatus -Status INFO -Message "Creating directory: $DirectoryPath" -LogOnly
                 New-Item -Path $DirectoryPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
         }
 
         $ModulesPath = Join-Path $PowerShellSavePath 'Modules'
         $ProgressPhase = 'Finding locally installed PowerShell modules'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Finding installed modules: $ModulesPath"
+        Write-OSDCloudStatus -Status INFO -Message "Finding installed modules: $ModulesPath" -LogOnly
         $ExistingModules = @(Get-ChildItem -LiteralPath $ModulesPath -Directory -ErrorAction Stop | Select-Object -ExpandProperty Name)
         if ($ExistingModules.Count -eq 0) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No modules to update"
+            Write-OSDCloudStatus -Status INFO -Message 'No modules to update'
             return
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Modules to check: $($ExistingModules.Count)"
+        Write-OSDCloudStatus -Status INFO -Message "PowerShell modules to check: $($ExistingModules.Count)"
 
         $ProgressPhase = 'Finding registered PowerShell repositories'
         $Repositories = @(Get-PSRepository -ErrorAction Stop)
@@ -60,7 +60,7 @@ function step-powershell-updatemodule {
                     }
                 }
                 if (-not $Candidates) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping '$Name'. Not found in registered repositories."
+                    Write-OSDCloudStatus -Status INFO -Message "Skipped: $Name was not found in a registered repository"
                     continue
                 }
 
@@ -70,24 +70,24 @@ function step-powershell-updatemodule {
                     @{ Expression = { $_.Repository }; Descending = $false } |
                     Select-Object -First 1
                 $ProgressPhase = "Saving PowerShell module '$Name'"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' version $($SelectedModule.Version) from '$($SelectedModule.Repository)' to: $ModulesPath"
+                Write-OSDCloudStatus -Status INFO -Message "Saving PowerShell module: $Name $($SelectedModule.Version)" -Detail "From '$($SelectedModule.Repository)' to $ModulesPath"
                 Save-Module -Name $Name -RequiredVersion $SelectedModule.Version.ToString() -Repository $SelectedModule.Repository -Path $ModulesPath -Force -ErrorAction Stop
             }
             catch {
                 $FailedModules++
-                Write-Warning "[$($MyInvocation.MyCommand.Name)] Could not update module '$Name' during '$ProgressPhase': $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status WARN -Message "Could not update module '$Name' during '$ProgressPhase': $($_.Exception.Message)"
             }
         }
         if ($FailedModules -gt 0) {
-            Write-Warning "[$($MyInvocation.MyCommand.Name)] Module updates completed with $FailedModules failure(s)."
+            Write-OSDCloudStatus -Status WARN -Message "PowerShell module updates finished with $FailedModules failure(s)"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module updates complete"
+            Write-OSDCloudStatus -Status PASS -Message 'PowerShell modules updated'
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Module update failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Module update failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

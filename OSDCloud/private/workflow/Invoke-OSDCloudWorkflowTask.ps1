@@ -218,8 +218,6 @@ function Invoke-OSDCloudWorkflowTask {
     #=================================================
     # Start Workflow Task Execution
     if ($null -ne $global:OSDCloudDeploy.WorkflowTaskObject) {
-        Write-Host ''
-
         $stepFailure = $null
         try {
         foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
@@ -228,19 +226,19 @@ function Invoke-OSDCloudWorkflowTask {
             #=================================================
             # Should we skip this step? (support both 'skip' and legacy 'disable')
             if (($step.skip -eq $true) -or ($step.disable -eq $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip] $($step.name)"
+                Write-OSDCloudStatus -Status INFO -Message "Skipped by the workflow: $($step.name)"
                 continue
             }
             #=================================================
             # Can we test this step in full Windows OS (not WinPE)?
             if (($env:SystemDrive -ne 'X:') -and ($step.testinfullos -ne $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip:FullOS] $($step.name)"
+                Write-OSDCloudStatus -Status INFO -Message "Skipped outside WinPE: $($step.name)"
                 continue
             }
             #=================================================
             # Can we pause before this step?
             if ($step.pause -eq $true) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Pause] $($step.name)"
+                Write-OSDCloudStatus -Status INFO -Message "Paused before: $($step.name)"
                 Pause
             }
             #=================================================
@@ -254,7 +252,7 @@ function Invoke-OSDCloudWorkflowTask {
                     $commandline = $command
                 }
                 elseif (-not (Get-Command $command -ErrorAction Ignore)) {
-                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step command does not exist: $($step.command)"
+                    Write-OSDCloudStatus -Status FAIL -Message "Skipped: $($step.name). The step command does not exist: $($step.command)"
                     continue
                 }
             }
@@ -262,7 +260,7 @@ function Invoke-OSDCloudWorkflowTask {
                 $command = [scriptblock]::Create($step.scriptblock)
             }
             else {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step does not contain a command: $($step.name)"
+                Write-OSDCloudStatus -Status FAIL -Message "Skipped: $($step.name). The step has no command."
                 continue
             }
             #=================================================
@@ -296,12 +294,12 @@ function Invoke-OSDCloudWorkflowTask {
 
             # Execute
             if ($step.scriptblock) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name) [ScriptBlock:$($step.scriptblock)]"
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)" -Detail "ScriptBlock: $($step.scriptblock)"
                 if ($Test) { continue }
                 & $command
             }
             elseif ($commandline) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name)"
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)"
                 if ($Test) { continue }
                 # Parse the command line into a command and arguments to avoid Invoke-Expression
                 $parseErrors = $null
@@ -336,29 +334,27 @@ function Invoke-OSDCloudWorkflowTask {
                 & $exe @cmdArgs
             }
             elseif ($command -and ($arguments.Count -ge 1) -and ($parameters.Count -ge 1)) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name) [Arguments:$arguments]"
-                ($parameters | Out-String).Trim()
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)" -Detail "Arguments: $arguments", ($parameters | Out-String)
                 if ($Test) { continue }
                 & $command @parameters @arguments
             }
             elseif ($command -and ($arguments.Count -ge 1)) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name) [Arguments:$arguments]"
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)" -Detail "Arguments: $arguments"
                 if ($Test) { continue }
                 & $command @arguments
             }
             elseif ($command -and ($parameters.Count -ge 1)) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name)"
-                ($parameters | Out-String).Trim()
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)" -Detail ($parameters | Out-String)
                 if ($Test) { continue }
                 & $command @parameters
             }
             elseif ($command) {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] $($step.name)"
+                Write-OSDCloudStatus -Status HEADING -Message "$($step.name)"
                 if ($Test) { continue }
                 & $command
             }
             else {
-                Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] No command to execute."
+                Write-OSDCloudStatus -Status FAIL -Message "Skipped: $($step.name). There is no command to run."
                 continue
             }
         }
@@ -374,7 +370,7 @@ function Invoke-OSDCloudWorkflowTask {
                 }
                 catch {
                     if ($stepFailure) {
-                        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to restore USB drive letters after the workflow failed: $($_.Exception.Message)"
+                        Write-OSDCloudStatus -Status WARN -Message "Unable to restore USB drive letters after the workflow failed: $($_.Exception.Message)"
                     }
                     else {
                         throw
@@ -383,7 +379,8 @@ function Invoke-OSDCloudWorkflowTask {
             }
         }
         # End of workflow steps
-        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Workflow tasks complete"
+        Write-OSDCloudStatus -Status HEADING -Message 'Finishing the OSDCloud workflow'
+        Write-OSDCloudStatus -Status PASS -Message 'All workflow steps have run'
         #=================================================
         # End the function
         $Message = "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

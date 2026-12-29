@@ -33,8 +33,7 @@ function Get-OSDCoreDriverPackCatalogPanasonic {
 
     $Error.Clear()
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Indexing:"
-    Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
+    Write-OSDCloudStatus -Status INFO -Message 'Reading the Panasonic driver pack catalog' -LogOnly -Detail $LocalDriverPackCatalog
 
     $jsonCatalogContent = Get-Content -Path $LocalDriverPackCatalog -Raw -ErrorAction Stop | ConvertFrom-Json
     if (-not $jsonCatalogContent.Models) {

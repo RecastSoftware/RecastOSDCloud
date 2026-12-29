@@ -2,6 +2,7 @@ BeforeAll {
     $moduleRoot = Join-Path $PSScriptRoot '..\..'
     $testModule = New-Module -Name DiskParameterDeploymentTests -ArgumentList $moduleRoot -ScriptBlock {
         param ($ModuleRoot)
+        . "$ModuleRoot\private\core\Write-OSDCloudStatus.ps1"
         . "$ModuleRoot\public\WinOS\Deploy-OSDCloud.ps1"
         . "$ModuleRoot\private\Initialize-OSDCloudResults.ps1"
         . "$ModuleRoot\private\Update-OSDCloudResults.ps1"
@@ -344,7 +345,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Should -Invoke Get-Volume -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Get-ChildItem -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*updating the OS catalog*' -or $Object -like '*OS catalog saved to*'
+            $Object -like '*operating system catalog*'
         }
     }
 
@@ -373,7 +374,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         }
         Should -Invoke Initialize-DeployOSDCloud -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter { $OSLanguageCode -eq 'fr-FR' }
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*has set the OSLanguageCode to fr-FR*'
+            $Object -like 'Recast: Windows language set to fr-FR*'
         }
     }
 
@@ -404,7 +405,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Should -Invoke Convert-KeyboardLayoutToLanguageCode -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Initialize-DeployOSDCloud -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter { $OSLanguageCode -eq 'en-US' }
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*has set the OSLanguageCode*'
+            $Object -like '*Windows language set to*'
         }
     }
 

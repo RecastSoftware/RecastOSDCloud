@@ -60,9 +60,15 @@ function step-preinstall-removeusbdriveletter {
             step-preinstall-restoreusbdriveletter
         }
         catch {
-            Write-Warning "[$($MyInvocation.MyCommand.Name)] USB drive-letter rollback failed: $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status WARN -Message "USB drive-letter rollback failed: $($_.Exception.Message)"
         }
         throw $removeError
+    }
+    if ($volumes.Count -gt 0) {
+        Write-OSDCloudStatus -Status PASS -Message "USB drive letters removed temporarily: $($volumes.DriveLetter -join ', ')"
+    }
+    else {
+        Write-OSDCloudStatus -Status INFO -Message 'No USB drive letters to remove'
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

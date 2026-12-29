@@ -1,5 +1,6 @@
 BeforeAll {
     function Invoke-CimMethod { [CmdletBinding()] param ($InputObject, $MethodName, $Arguments) }
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\OSDCloudTargetDiskSelection.ps1"
     . "$PSScriptRoot\OSDCloudPreinstallDisk.ps1"
     . "$PSScriptRoot\Get-OSDCloudDiskParameters.ps1"
@@ -188,7 +189,7 @@ Describe 'Startup disk report' {
     BeforeEach {
         $env:SystemDrive = 'C:'
         $script:lines = @()
-        Mock Write-Host { $script:lines += [string]$Object }
+        Mock Write-OSDCloudStatus { $script:lines += $Message }
         Mock Get-OSDCloudPreinstallDiskInventory { throw 'Unexpected WinPE inventory' }
         $global:OSDCoreDevice = [pscustomobject]@{
             LocalDisk = @(
@@ -208,14 +209,14 @@ Describe 'Startup disk report' {
         Write-OSDCloudStartupDiskReport -SelectedNumber 0
         $script:lines.Count | Should -Be 3
         $script:lines[0] | Should -BeLike '*Disk 0 `[First SSD`] 100 GB'
-        $script:lines[1] | Should -BeLike '*Disk 1 `[Second SSD`] 200 GB - Not selected: Disk 0 is the first local disk.'
-        $script:lines[2] | Should -BeLike '*Disk 2 `[USB stick`] 64 GB - Not selected: Disk is a USB disk.'
+        $script:lines[1] | Should -BeLike '*Disk 1 `[Second SSD`] 200 GB is not selected: Disk 0 is the first local disk.'
+        $script:lines[2] | Should -BeLike '*Disk 2 `[USB stick`] 64 GB is not selected: Disk is a USB disk.'
     }
 
     It 'explains an explicit disk number' {
         Write-OSDCloudStartupDiskReport -SelectedNumber 1 -RequestedNumber 1
-        $script:lines[0] | Should -BeLike '*Not selected: Disk 1 was requested with -DiskNumber.'
-        $script:lines[1] | Should -Not -BeLike '*Not selected*'
+        $script:lines[0] | Should -BeLike '*is not selected: Disk 1 was requested with -DiskNumber.'
+        $script:lines[1] | Should -Not -BeLike '*not selected*'
     }
 
     It 'uses picker reasons in WinPE and warns about an ineligible initial target' {
@@ -226,8 +227,8 @@ Describe 'Startup disk report' {
         }
         Write-OSDCloudStartupDiskReport -SelectedNumber 0 -WarningVariable warnings -WarningAction SilentlyContinue
         "$warnings" | Should -BeLike '*Disk 0*not eligible: Disk contains the WinPE boot source.'
-        $script:lines[1] | Should -BeLike '*Not selected: Disk is offline or read-only.'
-        $script:lines[2] | Should -BeLike '*Not selected: Disk is a USB disk.'
+        $script:lines[1] | Should -BeLike '*is not selected: Disk is offline or read-only.'
+        $script:lines[2] | Should -BeLike '*is not selected: Disk is a USB disk.'
     }
 
     It 'still lists disks when WinPE eligibility cannot be verified' {

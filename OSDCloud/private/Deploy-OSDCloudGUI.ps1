@@ -20,18 +20,19 @@ function Deploy-OSDCloudGUI {
     #=================================================
     # Ensure workflow frontend is triggered before invoking workflow
     if ($null -ne $global:OSDCloudDeploy.TimeStart) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow: $WorkflowName"
-        $global:OSDCloudDeploy | Out-Host
+        Write-OSDCloudStatus -Status HEADING -Message "Starting the OSDCloud workflow: $WorkflowName" -Detail ($global:OSDCloudDeploy | Out-String)
         try {
             Invoke-OSDCloudWorkflowTask
         }
         catch {
-            Write-Warning "Failed to invoke OSDCloud Workflow $WorkflowName $_"
+            # The warning stream is how callers detect a failure here.
+            Write-OSDCloudStatus -Status FAIL -Message "The OSDCloud workflow '$WorkflowName' failed: $_" -LogOnly
+            Write-Warning "The OSDCloud workflow '$WorkflowName' failed: $_"
             break
         }
     }
     else {
-        Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] OSDCloud workflow was not started: $WorkflowName"
+        Write-OSDCloudStatus -Status WARN -Message "The OSDCloud workflow was not started: $WorkflowName"
     }
     #=================================================
 }

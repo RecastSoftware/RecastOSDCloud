@@ -59,9 +59,8 @@ function Update-OSDCoreDriverPackCatalogHP {
     }
 
     try {
-        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the HP DriverPack catalog"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading:"
-        Write-Host -ForegroundColor DarkGray "  $OemDriverPackCatalog"
+        Write-OSDCloudStatus -Status INFO -Message 'Recast: updating the HP driver pack catalog'
+        Write-OSDCloudStatus -Status INFO -Message 'Downloading the HP driver pack catalog' -LogOnly -Detail $OemDriverPackCatalog
         $null = Invoke-WebRequest -Uri $OemDriverPackCatalog -OutFile $tempCatalogPackagePath -ErrorAction Stop
 
         if (-not (Test-Path $tempCatalogPackagePath)) {
@@ -74,8 +73,7 @@ function Update-OSDCoreDriverPackCatalogHP {
             $PSCmdlet.ThrowTerminatingError($errorRecord)
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Validating:"
-        Write-Host -ForegroundColor DarkGray "  $tempCatalogPackagePath"
+        Write-OSDCloudStatus -Status INFO -Message 'Validating the HP driver pack catalog' -LogOnly -Detail $tempCatalogPackagePath
         $cabTest = try { & expand.exe -D $tempCatalogPackagePath 2>&1 } catch { $null }
         if ($LASTEXITCODE -ne 0) {
             $errorRecord = [System.Management.Automation.ErrorRecord]::new(
@@ -87,8 +85,7 @@ function Update-OSDCoreDriverPackCatalogHP {
             $PSCmdlet.ThrowTerminatingError($errorRecord)
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Extracting:"
-        Write-Host -ForegroundColor DarkGray "  $tempCatalogPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Extracting the HP driver pack catalog' -LogOnly -Detail $tempCatalogPath
         $expandResult = & expand.exe $tempCatalogPackagePath $tempCatalogPath 2>&1
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tempCatalogPath)) {
             $errorRecord = [System.Management.Automation.ErrorRecord]::new(
@@ -112,9 +109,8 @@ function Update-OSDCoreDriverPackCatalogHP {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update HP driver pack catalog')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updating:"
-            Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
             Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Write-OSDCloudStatus -Status PASS -Message 'HP driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 
         if ($PassThru.IsPresent) {

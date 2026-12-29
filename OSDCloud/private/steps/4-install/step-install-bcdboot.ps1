@@ -13,18 +13,26 @@ function step-install-bcdboot {
     Push-Location -Path "C:\Windows\System32"
     if ($global:OSDCloudWorkflowInvoke.OSBuild -lt 26200) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running bcdboot.exe with legacy /v option."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] bcdboot.exe C:\Windows /c /v"
+        Write-OSDCloudStatus -Status INFO -Message 'bcdboot.exe C:\Windows /c /v' -LogOnly
         $BCDBootOutput = & C:\Windows\System32\bcdboot.exe C:\Windows /c /v
+        $BCDBootExitCode = $LASTEXITCODE
         $BCDBootOutput | Out-File -FilePath "$LogPath\bcdboot.txt" -Force
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running bcdboot.exe with /bootex option for newer OS build."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] bcdboot.exe C:\Windows /c /bootex"
+        Write-OSDCloudStatus -Status INFO -Message 'bcdboot.exe C:\Windows /c /bootex' -LogOnly
         $BCDBootOutput = & C:\Windows\System32\bcdboot.exe C:\Windows /c /bootex
+        $BCDBootExitCode = $LASTEXITCODE
         $BCDBootOutput | Out-File -FilePath "$LogPath\bcdboot.txt" -Force
     }
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] bcdboot output written to $LogPath\bcdboot.txt"
     Pop-Location
+    if ($BCDBootExitCode -eq 0) {
+        Write-OSDCloudStatus -Status PASS -Message 'Boot files created' -Detail "$LogPath\bcdboot.txt"
+    }
+    else {
+        Write-OSDCloudStatus -Status FAIL -Message "Boot files could not be created (bcdboot exit code $BCDBootExitCode)" -Detail ($BCDBootOutput | Out-String)
+    }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     #=================================================

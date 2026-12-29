@@ -29,6 +29,7 @@ function step-preinstall-restoreusbdriveletter {
         Write-Verbose "[$($MyInvocation.MyCommand.Name)] Restoring USB disk $($volume.DiskNumber) as $letter."
         $null = Invoke-OSDCloudPreinstallMountVol -Arguments @("$letter\", $volume.VolumeId)
         $volume.Removed = $false
+        Write-OSDCloudStatus -Status PASS -Message "USB drive letter restored: $letter" -Detail "Original letter: $($volume.DriveLetter); $($volume.VolumeId)"
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

@@ -27,26 +27,22 @@ function step-Save-WindowsDriver-DriverPack {
     $Step = $global:OSDCloudCurrentStep
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackName: $DriverPackName"
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackCloudObject.Url: $($DriverPackCloudObject.Url)"
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: $DriverPackName"
+    Write-OSDCloudStatus -Status INFO -Message "Driver pack: $DriverPackName" -LogOnly
 
     if ($global:OSDCloudWorkflowInvoke.ModelDriversCacheObject) {
         $ProgressPhase = 'Staging cached ModelDrivers'
         $global:OSDCloudWorkflowInvoke.ModelDriversStaged = $false
         $modelDriversPath = Resolve-OSDCoreModelDriversPath -CacheObject $global:OSDCloudWorkflowInvoke.ModelDriversCacheObject
         if (-not $modelDriversPath) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] ModelDrivers source is no longer available"
+            Write-OSDCloudStatus -Status WARN -Message 'ModelDrivers source is no longer available'
             return
         }
         $expandPath = 'C:\Windows\Temp\osdcloud-driverpack-expand'
         if (Test-Path -LiteralPath $expandPath) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] ModelDrivers not staged. Destination already exists:"
-            Write-Host -ForegroundColor DarkGray "  $expandPath"
+            Write-OSDCloudStatus -Status WARN -Message 'ModelDrivers not staged. Destination already exists' -Detail $expandPath
             return
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying ModelDrivers from:"
-        Write-Host -ForegroundColor DarkGray "  $modelDriversPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] to:"
-        Write-Host -ForegroundColor DarkGray "  $expandPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Copying ModelDrivers' -Detail $modelDriversPath, "to $expandPath"
         New-Item -Path $expandPath -ItemType Directory -ErrorAction Stop | Out-Null
         Invoke-OSDCloudTimedOperation -Name stepDriverPackCopy -Action {
             Get-ChildItem -LiteralPath $modelDriversPath -Force -ErrorAction Stop |
@@ -56,8 +52,7 @@ function step-Save-WindowsDriver-DriverPack {
         }
         $InfCount = @(Get-ChildItem -LiteralPath $expandPath -Recurse -File -Filter '*.inf' -ErrorAction Stop).Count
         if ($InfCount -eq 0) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] ModelDrivers not staged. No INF files found:"
-            Write-Host -ForegroundColor DarkYellow "  $modelDriversPath"
+            Write-OSDCloudStatus -Status WARN -Message 'ModelDrivers not staged. No INF files found' -Detail $modelDriversPath
             Remove-Item -LiteralPath $expandPath -Recurse -Force -ErrorAction SilentlyContinue
             return
         }
@@ -68,63 +63,61 @@ function step-Save-WindowsDriver-DriverPack {
             Set-OSDCloudAcquisitionResult -Content DriverPack -Bytes $stagedBytes
         }
         catch {
-            Write-Warning "Could not measure staged ModelDrivers: $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status WARN -Message "Could not measure staged ModelDrivers: $($_.Exception.Message)"
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Staged $InfCount INF file(s):"
-        Write-Host -ForegroundColor DarkGray "  $expandPath"
+        Write-OSDCloudStatus -Status PASS -Message "ModelDrivers staged: $InfCount INF files" -Detail $expandPath
         return
     }
 
     # Is DriverPackName set to None?
     if ($DriverPackName -eq 'None') {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackName bypass is None."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: None"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack: None'
         return
     }
     #=================================================
     # Is DriverPackName set to Microsoft Update Catalog?
     if ($DriverPackName -eq 'Microsoft Update Catalog') {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackName bypass is Microsoft Update Catalog."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: Microsoft Update Catalog"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack: Microsoft Update Catalog'
         return
     }
     #=================================================
     # Is there a DriverPack Object?
     if (-not ($DriverPackCloudObject)) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPackCloudObject was not provided."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack: Not selected"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack: Not selected'
         return
     }
     #=================================================
     # Is there a URL?
     if (-not $($DriverPackCloudObject.Url)) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping DriverPack. No download URL."
+        Write-OSDCloudStatus -Status WARN -Message 'Driver pack skipped: no download URL'
         return
     }
     if (-not $DriverPackCloudObject.FileName) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping DriverPack. No file name."
+        Write-OSDCloudStatus -Status WARN -Message 'Driver pack skipped: no file name'
         return
     }
     #=================================================
     # Is it reachable online?
     $IsOnline = $false
     $ProgressPhase = 'Checking driver pack URL availability'
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing DriverPack URL:"
-    Write-Host -ForegroundColor DarkGray "  $($DriverPackCloudObject.Url)"
+    Write-OSDCloudStatus -Status INFO -Message 'Testing the driver pack URL' -LogOnly -Detail "$($DriverPackCloudObject.Url)"
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Testing DriverPack URL with HEAD request."
         $WebRequest = Invoke-WebRequest -Uri $DriverPackCloudObject.Url -UseBasicParsing -Method Head -ErrorAction Stop
         if ($WebRequest.StatusCode -eq 200) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPack URL is reachable online."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is available online"
+            Write-OSDCloudStatus -Status PASS -Message 'Driver pack is available online'
             $IsOnline = $true
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not available online (HTTP $($WebRequest.StatusCode))"
+            Write-OSDCloudStatus -Status INFO -Message "Driver pack is not available online (HTTP $($WebRequest.StatusCode))"
         }
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not available online: $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status INFO -Message "Driver pack is not available online: $($_.Exception.Message)"
     }
     #=================================================
     # Does the file exist on a Drive?
@@ -139,17 +132,17 @@ function step-Save-WindowsDriver-DriverPack {
 
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline DriverPack matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Found $(@($MatchingFiles).Count) DriverPack(s) in local cache"
+        Write-OSDCloudStatus -Status PASS -Message "Driver pack is in the local cache" -Detail @($MatchingFiles.FullName)
         $IsOffline = $true
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack is not in local cache"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack is not in the local cache'
     }
     #=================================================
     # Nothing to do if it is unavailable online and offline
     if ($IsOnline -eq $false -and $IsOffline -eq $false) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPack unavailable online and offline. Skipping save."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping DriverPack. Not available online or in local cache."
+        Write-OSDCloudStatus -Status WARN -Message 'Driver pack skipped: not available online or in the local cache'
         return
     }
     #=================================================
@@ -180,8 +173,7 @@ function step-Save-WindowsDriver-DriverPack {
     if (-not $IsOnline -and $MatchingFiles) {
         $ProgressPhase = 'Reusing an offline driver pack copy'
         $CachedFile = $MatchingFiles | Select-Object -First 1
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying DriverPack from local cache:"
-        Write-Host -ForegroundColor DarkGray "  $($CachedFile.FullName)"
+        Write-OSDCloudStatus -Status INFO -Message 'Copying the driver pack from the local cache' -Detail "$($CachedFile.FullName)"
         $null = Invoke-OSDCloudTimedOperation -Name stepDriverPackCopy -Action {
             Copy-Item -LiteralPath $CachedFile.FullName -Destination $DownloadPath -Force -ErrorAction Stop
         }
@@ -199,13 +191,11 @@ function step-Save-WindowsDriver-DriverPack {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Using offline driver pack: $($FileInfo.FullName)"
     }
     elseif ($USBDrive) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack URL:"
-        Write-Host -ForegroundColor DarkGray "  $($DriverPackCloudObject.Url)"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack source' -LogOnly -Detail "$($DriverPackCloudObject.Url)"
         $USBDownloadPath = "$($USBDrive.DriveLetter):\OSDCloud\DriverPacks\$Manufacturer"
         $ProgressPhase = "Using USB driver pack cache at $USBDownloadPath"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] USB cache drive selected: $($USBDrive.DriveLetter); USBDownloadPath: $USBDownloadPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Local cache (USB):"
-        Write-Host -ForegroundColor DarkGray "  $USBDownloadPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Downloading the driver pack to the USB drive' -Detail $USBDownloadPath
 
         $FileInfo = $null
         try {
@@ -220,10 +210,7 @@ function step-Save-WindowsDriver-DriverPack {
             if ($SaveWebFile) {
                 Set-OSDCloudAcquisitionResult -Content DriverPack -Bytes $SaveWebFile.Length
                 Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Copying cached DriverPack from $($SaveWebFile.FullName) to $DownloadPath."
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying DriverPack from:"
-                Write-Host -ForegroundColor DarkGray "  $($SaveWebFile.FullName)"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] to:"
-                Write-Host -ForegroundColor DarkGray "  $DownloadPath"
+                Write-OSDCloudStatus -Status INFO -Message 'Copying the driver pack to the local disk' -Detail "$($SaveWebFile.FullName)", "to $DownloadPath"
                 $null = Invoke-OSDCloudTimedOperation -Name stepDriverPackCopy -Action {
                     Copy-Item -LiteralPath $SaveWebFile.FullName -Destination $DownloadPath -Force -ErrorAction Stop
                 }
@@ -231,12 +218,11 @@ function step-Save-WindowsDriver-DriverPack {
             }
         }
         catch {
-            Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Local cache (USB) failed: $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status WARN -Message "The USB drive could not be used; downloading to the local disk: $($_.Exception.Message)"
         }
         if (-not $FileInfo) {
             $ProgressPhase = "Downloading driver pack to $DownloadPath"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-            Write-Host -ForegroundColor DarkGray "  $DownloadPath"
+            Write-OSDCloudStatus -Status INFO -Message 'Downloading the driver pack' -Detail $DownloadPath
             $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepDriverPackDownload -CachedFilePath (Join-Path $DownloadPath $FileName) -Action {
                 Invoke-RecastOSDDownloadFile -SourceUrl $DriverPackCloudObject.Url -DestinationDirectory $DownloadPath -DestinationName $FileName -ErrorAction Stop
             }
@@ -244,11 +230,9 @@ function step-Save-WindowsDriver-DriverPack {
         }
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack URL:"
-        Write-Host -ForegroundColor DarkGray "  $($DriverPackCloudObject.Url)"
+        Write-OSDCloudStatus -Status INFO -Message 'Driver pack source' -LogOnly -Detail "$($DriverPackCloudObject.Url)"
         $ProgressPhase = "Downloading driver pack to $DownloadPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-        Write-Host -ForegroundColor DarkGray "  $DownloadPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Downloading the driver pack' -Detail $DownloadPath
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloading DriverPack directly to $DownloadPath."
         $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepDriverPackDownload -CachedFilePath (Join-Path $DownloadPath $FileName) -Action {
             Invoke-RecastOSDDownloadFile -SourceUrl $DriverPackCloudObject.Url -DestinationDirectory $DownloadPath -ErrorAction Stop
@@ -258,15 +242,14 @@ function step-Save-WindowsDriver-DriverPack {
     #=================================================
     # Verify download
     if (-not $FileInfo -or -not (Test-Path -LiteralPath $FileInfo.FullName -PathType Leaf)) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack could not be downloaded: $FileName"
+        Write-OSDCloudStatus -Status WARN -Message "Driver pack could not be downloaded: $FileName"
         return
     }
     $OutFileObject = Get-Item -LiteralPath $FileInfo.FullName -ErrorAction Stop
     Set-OSDCloudAcquisitionResult -Content DriverPack -Bytes $OutFileObject.Length
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloaded DriverPack file: $($OutFileObject.FullName); Extension: $($OutFileObject.Extension)"
     $ProgressPhase = 'Validating downloaded driver pack'
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack ($([math]::Round($OutFileObject.Length / 1MB)) MB):"
-    Write-Host -ForegroundColor DarkGray "  $($OutFileObject.FullName)"
+    Write-OSDCloudStatus -Status PASS -Message "Driver pack is ready: $([math]::Round($OutFileObject.Length / 1MB)) MB" -Detail "$($OutFileObject.FullName)"
     # Store this as a FileInfo Object
     $MetadataPath = "$($OutFileObject.FullName).json"
     $DriverPackCloudObject | ConvertTo-Json | Out-File $MetadataPath -Encoding ascii -Width 2000 -Force -ErrorAction Stop
@@ -278,8 +261,7 @@ function step-Save-WindowsDriver-DriverPack {
         ($OutFileObject.Extension -eq '.msi' -and $OutFileObject.Name -match 'surface')
     )) {
         Save-OSDCloudPreOOBEDriverManifest -Package $OutFileObject -Manufacturer $DriverPackCloudObject.Manufacturer
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack installation deferred to OSDCloud Post PreOOBE:"
-        Write-Host -ForegroundColor DarkGray "  $DownloadedFile"
+        Write-OSDCloudStatus -Status PASS -Message 'Driver pack will be installed by OSDCloud Post before OOBE' -Detail $DownloadedFile
         return
     }
     $ExpandPath = 'C:\Windows\Temp\osdcloud-driverpack-expand'
@@ -302,31 +284,30 @@ function step-Save-WindowsDriver-DriverPack {
     #=================================================
     if ($OutFileObject.Extension -eq '.cab') {
         $ProgressPhase = "Expanding CAB driver pack to $ExpandPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding CAB DriverPack to:"
-        Write-Host -ForegroundColor DarkGray "  $ExpandPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Expanding the CAB driver pack' -Detail $ExpandPath
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding CAB DriverPack: $DownloadedFile"
         $extractionExitCode = Invoke-OSDCloudTimedOperation -Name stepDriverPackExpand -Action {
             Expand -R "$DownloadedFile" -F:* "$ExpandPath" | Out-Null
             $LASTEXITCODE
         }
         if ($extractionExitCode -ne 0) {
-            Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] CAB extraction failed (exit code $extractionExitCode). Skipping DriverPack."
+            Write-OSDCloudStatus -Status FAIL -Message "CAB extraction failed (exit code $extractionExitCode); the driver pack is skipped"
             & $removeExistingPath -Path $ExpandPath
             return
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying drivers"
+        Write-OSDCloudStatus -Status INFO -Message 'Applying the drivers to Windows'
         $ProgressPhase = 'Applying CAB driver pack'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for CAB DriverPack."
         Add-WindowsDriver -Path "C:\" -Driver $ExpandPath -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-driverpack.log" -ErrorAction Stop | Out-Null
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing temporary files"
+        Write-OSDCloudStatus -Status INFO -Message 'Removing temporary files' -LogOnly
         & $removeExistingPath -Path "C:\Windows\Temp\osdcloud-driverpack-download"
 
         & $removeExistingPath -Path $ExpandPath
 
         & $removeExistingPath -Path "C:\Drivers"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] CAB DriverPack complete"
+        Write-OSDCloudStatus -Status PASS -Message 'CAB driver pack applied'
         return
     }
     #=================================================
@@ -334,25 +315,24 @@ function step-Save-WindowsDriver-DriverPack {
     #=================================================
     if ($OutFileObject.Extension -eq '.zip') {
         $ProgressPhase = "Expanding ZIP driver pack to $ExpandPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding ZIP DriverPack to:"
-        Write-Host -ForegroundColor DarkGray "  $ExpandPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Expanding the ZIP driver pack' -Detail $ExpandPath
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding ZIP DriverPack: $DownloadedFile"
         Invoke-OSDCloudTimedOperation -Name stepDriverPackExpand -Action {
             Expand-Archive -Path $DownloadedFile -DestinationPath $ExpandPath -Force
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying drivers"
+        Write-OSDCloudStatus -Status INFO -Message 'Applying the drivers to Windows'
         $ProgressPhase = 'Applying ZIP driver pack'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for ZIP DriverPack."
         Add-WindowsDriver -Path "C:\" -Driver $ExpandPath -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-driverpack.log" -ErrorAction Stop | Out-Null
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing temporary files"
+        Write-OSDCloudStatus -Status INFO -Message 'Removing temporary files' -LogOnly
         & $removeExistingPath -Path "C:\Windows\Temp\osdcloud-driverpack-download"
 
         & $removeExistingPath -Path $ExpandPath
 
         & $removeExistingPath -Path "C:\Drivers"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] ZIP DriverPack complete"
+        Write-OSDCloudStatus -Status PASS -Message 'ZIP driver pack applied'
         return
     }
     #=================================================
@@ -360,34 +340,33 @@ function step-Save-WindowsDriver-DriverPack {
     #=================================================
     if (($OutFileObject.Extension -eq '.exe') -and ($OutFileObject.VersionInfo.FileDescription -match 'Dell')) {
         $ProgressPhase = "Expanding Dell driver pack to $ExpandPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] FileDescription: $($OutFileObject.VersionInfo.FileDescription)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] ProductVersion: $($OutFileObject.VersionInfo.ProductVersion)"
+        Write-OSDCloudStatus -Status INFO -Message "FileDescription: $($OutFileObject.VersionInfo.FileDescription)" -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "ProductVersion: $($OutFileObject.VersionInfo.ProductVersion)" -LogOnly
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding Dell DriverPack to:"
-        Write-Host -ForegroundColor DarkGray "  $ExpandPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Expanding the Dell driver pack' -Detail $ExpandPath
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding Dell DriverPack with Start-Process: $DownloadedFile"
         $null = New-Item -Path $ExpandPath -ItemType Directory -Force -ErrorAction Ignore | Out-Null
         $ExpandProcess = Invoke-OSDCloudTimedOperation -Name stepDriverPackExpand -Action {
             Start-Process -FilePath $DownloadedFile -ArgumentList "/s /e=`"$ExpandPath`"" -Wait -PassThru
         }
         if ($ExpandProcess.ExitCode -ne 0) {
-            Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Dell extraction failed (exit code $($ExpandProcess.ExitCode)). Skipping DriverPack."
+            Write-OSDCloudStatus -Status FAIL -Message "Dell extraction failed (exit code $($ExpandProcess.ExitCode)); the driver pack is skipped"
             & $removeExistingPath -Path $ExpandPath
             return
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying drivers"
+        Write-OSDCloudStatus -Status INFO -Message 'Applying the drivers to Windows'
         $ProgressPhase = 'Applying Dell driver pack'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for Dell DriverPack."
         Add-WindowsDriver -Path "C:\" -Driver $ExpandPath -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-driverpack.log" -ErrorAction Stop | Out-Null
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing temporary files"
+        Write-OSDCloudStatus -Status INFO -Message 'Removing temporary files' -LogOnly
         & $removeExistingPath -Path "C:\Windows\Temp\osdcloud-driverpack-download"
 
         & $removeExistingPath -Path $ExpandPath
 
         & $removeExistingPath -Path "C:\Drivers"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Dell DriverPack complete"
+        Write-OSDCloudStatus -Status PASS -Message 'Dell driver pack applied'
         return
     }
     #=================================================
@@ -395,43 +374,43 @@ function step-Save-WindowsDriver-DriverPack {
     #=================================================
     if (($OutFileObject.Extension -eq '.exe') -and ($OutFileObject.VersionInfo.InternalName -match 'hpsoftpaqwrapper')) {
         $ProgressPhase = 'Expanding HP driver pack'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] FileDescription: $($OutFileObject.VersionInfo.FileDescription)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] InternalName: $($OutFileObject.VersionInfo.InternalName)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] ProductVersion: $($OutFileObject.VersionInfo.ProductVersion)"
+        Write-OSDCloudStatus -Status INFO -Message "FileDescription: $($OutFileObject.VersionInfo.FileDescription)" -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "InternalName: $($OutFileObject.VersionInfo.InternalName)" -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "ProductVersion: $($OutFileObject.VersionInfo.ProductVersion)" -LogOnly
 
         if (Test-Path -Path $env:windir\System32\7za.exe) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding HP DriverPack to:"
-            Write-Host -ForegroundColor DarkGray "  $ExpandPath"
+            Write-OSDCloudStatus -Status INFO -Message 'Expanding the HP driver pack' -Detail $ExpandPath
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding HP DriverPack with 7za.exe: $DownloadedFile"
             # Start-Process -FilePath $DownloadedFile -ArgumentList "/s /e /f `"$ExpandPath`"" -Wait
             $extractionExitCode = Invoke-OSDCloudTimedOperation -Name stepDriverPackExpand -Action {
-                & 7za x "$DownloadedFile" -o"C:\Windows\Temp\osdcloud-driverpack-expand" | Out-Host
-                $LASTEXITCODE
+                & 7za x "$DownloadedFile" -o"C:\Windows\Temp\osdcloud-driverpack-expand" | Tee-Object -Variable expandOutput | Out-Null
+                $expandExitCode = $LASTEXITCODE
+                Write-OSDCloudStatus -Status INFO -Message '7za output' -LogOnly -Detail @($expandOutput | ForEach-Object { [string]$_ })
+                $expandExitCode
             }
             if ($extractionExitCode -ne 0) {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] HP extraction failed (exit code $extractionExitCode). Skipping DriverPack."
+                Write-OSDCloudStatus -Status FAIL -Message "HP extraction failed (exit code $extractionExitCode); the driver pack is skipped"
                 & $removeExistingPath -Path $ExpandPath
                 return
             }
 
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying drivers"
+            Write-OSDCloudStatus -Status INFO -Message 'Applying the drivers to Windows'
             $ProgressPhase = 'Applying HP driver pack'
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for HP DriverPack."
             Add-WindowsDriver -Path "C:\" -Driver $ExpandPath -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-driverpack.log" -ErrorAction Stop | Out-Null
 
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing temporary files"
+            Write-OSDCloudStatus -Status INFO -Message 'Removing temporary files' -LogOnly
             & $removeExistingPath -Path "C:\Windows\Temp\osdcloud-driverpack-download"
 
             & $removeExistingPath -Path $ExpandPath
 
             & $removeExistingPath -Path "C:\Drivers"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] HP DriverPack complete"
+            Write-OSDCloudStatus -Status PASS -Message 'HP driver pack applied'
         }
         else {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] 7za.exe was not found at $env:windir\System32\7za.exe."
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] 7za.exe is required in WinPE to expand HP DriverPacks"
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack saved but not expanded:"
-            Write-Host -ForegroundColor DarkYellow "  $DownloadedFile"
+            Write-OSDCloudStatus -Status WARN -Message '7za.exe is required in WinPE to expand HP driver packs'
+            Write-OSDCloudStatus -Status WARN -Message 'Driver pack saved but not expanded' -Detail $DownloadedFile
 
             & $removeExistingPath -Path $ExpandPath
             & $removeExistingPath -Path "C:\Drivers"
@@ -447,8 +426,7 @@ function step-Save-WindowsDriver-DriverPack {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating scripts path for Lenovo SetupComplete: $ScriptsPath"
             New-Item -Path $ScriptsPath -ItemType Directory -Force -ErrorAction Ignore | Out-Null
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Adding Lenovo driver install commands to:"
-        Write-Host -ForegroundColor DarkGray "  $SetupCompleteCmd"
+        Write-OSDCloudStatus -Status INFO -Message 'Lenovo driver pack will be installed by SetupComplete.cmd' -Detail $SetupCompleteCmd
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Appending Lenovo DriverPack install commands to $SetupCompleteCmd."
 
 $Content = @"
@@ -519,8 +497,7 @@ rd /s /q C:\Windows\Temp\osdcloud-driverpack-download
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating scripts path for Surface SetupComplete: $ScriptsPath"
             New-Item -Path $ScriptsPath -ItemType Directory -Force -ErrorAction Ignore | Out-Null
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Adding Surface driver install commands to:"
-        Write-Host -ForegroundColor DarkGray "  $SetupCompleteCmd"
+        Write-OSDCloudStatus -Status INFO -Message 'Surface driver pack will be installed by SetupComplete.cmd' -Detail $SetupCompleteCmd
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Appending Surface MSI install commands to $SetupCompleteCmd."
 
 $Content = @"
@@ -538,12 +515,12 @@ rd /s /q C:\Windows\Temp\osdcloud-driverpack-download
     #=================================================
     # End the function
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No DriverPack expansion branch matched $($OutFileObject.FullName)."
-    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] DriverPack not applied. Unsupported format or manufacturer ($($OutFileObject.Extension), $Manufacturer):`n  $($OutFileObject.Name)"
+    Write-OSDCloudStatus -Status WARN -Message "Driver pack not applied. Unsupported format or manufacturer ($($OutFileObject.Extension), $Manufacturer)" -Detail "$($OutFileObject.Name)"
     $Message = "[$(Get-Date -format s)] End"
     Write-Verbose -Message $Message; Write-Debug -Message $Message
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] DriverPack step failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Driver pack step failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }
@@ -583,6 +560,5 @@ function Save-OSDCloudPreOOBEDriverManifest {
     New-Item -Path $scripts -ItemType Directory -Force -ErrorAction Stop | Out-Null
     $path = Join-Path $scripts 'OSDCloudPreOOBE.DriverPack.json'
     $manifest | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] PreOOBE DriverPack manifest:"
-    Write-Host -ForegroundColor DarkGray "  $path"
+    Write-OSDCloudStatus -Status INFO -Message 'PreOOBE driver pack manifest saved' -LogOnly -Detail $path
 }

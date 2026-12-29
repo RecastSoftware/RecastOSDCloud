@@ -1,5 +1,6 @@
 BeforeAll {
     . "$PSScriptRoot\Get-OSDCoreModelDriversCacheObject.ps1"
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Set-OSDCloudModelDriversCacheObject.ps1"
     . "$PSScriptRoot\..\workflow\Invoke-OSDCloudWorkflowTask.ps1"
     $originalDeploy = $global:OSDCloudDeploy

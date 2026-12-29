@@ -14,7 +14,7 @@ function step-powershell-savemodule {
             $Name = $Step.parameters.name
         }
         if ([string]::IsNullOrWhiteSpace([string]$Name)) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping. No module name specified."
+            Write-OSDCloudStatus -Status INFO -Message 'Skipping. No module name specified.'
             return
         }
 
@@ -25,7 +25,7 @@ function step-powershell-savemodule {
             $DirectoryPath = Join-Path $PowerShellSavePath $DirectoryName
             $ProgressPhase = "Preparing PowerShell $DirectoryName directory"
             if (-not (Test-Path -LiteralPath $DirectoryPath -PathType Container -ErrorAction Stop)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $DirectoryPath"
+                Write-OSDCloudStatus -Status INFO -Message "Creating directory: $DirectoryPath" -LogOnly
                 New-Item -Path $DirectoryPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
             else {
@@ -33,13 +33,13 @@ function step-powershell-savemodule {
         }
 
         $ProgressPhase = "Saving PowerShell module '$Name'"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' to: $ModulesPath"
+        Write-OSDCloudStatus -Status INFO -Message "Saving PowerShell module: $Name" -Detail $ModulesPath
         Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module '$Name' saved"
+        Write-OSDCloudStatus -Status PASS -Message "PowerShell module saved: $Name"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Saving module failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Saving module failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

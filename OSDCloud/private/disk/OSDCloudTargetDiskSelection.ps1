@@ -215,7 +215,7 @@ function Write-OSDCloudStartupDiskReport {
             Select-Object -First 1 -ExpandProperty Reason
 
         if ($null -ne $SelectedNumber -and $disk.Number -eq $SelectedNumber) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $line"
+            Write-OSDCloudStatus -Status INFO -Message $line -LogOnly
             if ($reason) {
                 Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $($disk.Number) is the initial target disk but is not eligible: $reason"
             }
@@ -230,6 +230,6 @@ function Write-OSDCloudStartupDiskReport {
             elseif ($null -ne $RequestedNumber) { "Disk $RequestedNumber was requested with -DiskNumber." }
             else { "Disk $SelectedNumber is the first local disk." }
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $line - Not selected: $reason"
+        Write-OSDCloudStatus -Status INFO -Message "$line is not selected: $reason"
     }
 }

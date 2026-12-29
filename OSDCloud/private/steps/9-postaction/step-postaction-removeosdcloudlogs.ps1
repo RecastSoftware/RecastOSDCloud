@@ -11,31 +11,30 @@ function step-postaction-removeosdcloudlogs {
         $LogsPath = 'C:\Windows\Temp\osdcloud-logs'
 
         $ProgressPhase = 'Stopping the PowerShell transcript'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Stopping transcript"
+        Write-OSDCloudStatus -Status INFO -Message 'Stopping transcript' -LogOnly
         try {
             $null = Stop-Transcript -ErrorAction Stop
         }
         catch {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No active transcript: $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status INFO -Message "No active transcript: $($_.Exception.Message)" -LogOnly
         }
 
         $ProgressPhase = 'Checking for the OSDCloud log directory'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Checking for OSDCloud logs:"
-        Write-Host -ForegroundColor DarkGray "  $LogsPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Checking for OSDCloud logs' -LogOnly -Detail $LogsPath
         if (Test-Path -LiteralPath $LogsPath -PathType Container -ErrorAction Stop) {
             $LogFileCount = @(Get-ChildItem -LiteralPath $LogsPath -File -Recurse -Force -ErrorAction SilentlyContinue).Count
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing $LogFileCount log file(s)"
+            Write-OSDCloudStatus -Status INFO -Message "Removing $LogFileCount log file(s)" -LogOnly
             $ProgressPhase = 'Removing the OSDCloud log directory'
             Remove-Item -LiteralPath $LogsPath -Recurse -Force -ErrorAction Stop
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud logs removed"
+            Write-OSDCloudStatus -Status PASS -Message "OSDCloud logs removed: $LogFileCount files"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No OSDCloud logs to remove"
+            Write-OSDCloudStatus -Status INFO -Message 'No OSDCloud logs to remove'
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Log cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Log cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

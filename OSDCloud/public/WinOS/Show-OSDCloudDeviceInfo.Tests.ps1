@@ -1,6 +1,7 @@
 BeforeAll {
     . "$PSScriptRoot\Show-OSDCloudDeviceInfo.ps1"
     . "$PSScriptRoot\Get-OSDCloudModuleVersion.ps1"
+    . "$PSScriptRoot\..\..\private\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\..\..\private\core-device\Initialize-OSDCoreDevice.ps1"
     $originalDevice = $global:OSDCoreDevice
     $originalTitle = $host.UI.RawUI.WindowTitle

@@ -33,8 +33,7 @@ function Get-OSDCoreDriverPackCatalogSurface {
 
     $Error.Clear()
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Indexing:"
-    Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
+    Write-OSDCloudStatus -Status INFO -Message 'Reading the Surface driver pack catalog' -LogOnly -Detail $LocalDriverPackCatalog
 
     $jsonCatalogContent = Get-Content -Path $LocalDriverPackCatalog -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
     if (-not $jsonCatalogContent) {

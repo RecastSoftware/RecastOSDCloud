@@ -4,7 +4,7 @@ function step-install-expandwindowsimage {
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
     #=================================================
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Applying Windows image to C:\"
+    Write-OSDCloudStatus -Status INFO -Message 'Applying the Windows image to C:\. This can take several minutes.'
     #=================================================
     #   Create ScratchDirectory
     $Params = @{
@@ -64,12 +64,13 @@ function step-install-expandwindowsimage {
             ":: RecastOSDCloud $(Get-Date -format s)" | Out-File -FilePath $setupCompletePath -Append -Encoding ascii -Width 2000 -Force -ErrorAction Stop
             # Create OOBE.cmd
             ":: RecastOSDCloud $(Get-Date -format s)" | Out-File -FilePath 'C:\Windows\Setup\Scripts\OOBE.cmd' -Append -Encoding ascii -Width 2000 -Force -ErrorAction Stop
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image applied to C:\'
             # "reg add `"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation`" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f" | Out-File -FilePath 'C:\Windows\Setup\Scripts\OOBE.cmd' -Append -Encoding ascii -Width 2000 -Force -ErrorAction Stop
         }
         catch {
-            Write-Warning "[$(Get-Date -format s)] Windows image expansion or setup script creation failed."
-            Write-Warning "[$(Get-Date -format s)] $_"
-            Write-Warning 'Press Ctrl+C to exit OSDCloud'
+            Write-OSDCloudStatus -Status FAIL -Message 'The Windows image could not be applied, or the setup scripts could not be created'
+            Write-OSDCloudStatus -Status FAIL -Message $_
+            Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
             Start-Sleep -Seconds 86400
             exit
         }

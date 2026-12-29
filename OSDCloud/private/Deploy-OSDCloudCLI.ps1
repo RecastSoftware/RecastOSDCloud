@@ -99,7 +99,7 @@ function Deploy-OSDCloudCLI {
         $OSLanguageCode = if ($PSBoundParameters.ContainsKey('OSLanguageCode')) { [System.String]$PSBoundParameters['OSLanguageCode'] } else { $null }
         $Task = if ($PSBoundParameters.ContainsKey('Task')) { [System.String]$PSBoundParameters['Task'] } else { $null }
 
-        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] Preview release. Expect frequent changes."
+        Write-OSDCloudStatus -Status WARN -Message 'Preview release: expect frequent changes'
 
         #=================================================
         # Initialize OSDCloudWorkflow
@@ -121,7 +121,7 @@ function Deploy-OSDCloudCLI {
 
         $resolvedOSActivation = Resolve-OSDCloudWorkflowOSActivation -OSEdition $selectedOSEdition -OSActivation $selectedOSActivation
         if ($resolvedOSActivation -ne $selectedOSActivation) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSEdition '$selectedOSEdition' requires OSActivation '$resolvedOSActivation'"
+            Write-OSDCloudStatus -Status INFO -Message "Windows edition $selectedOSEdition uses $resolvedOSActivation activation"
             $selectedOSActivation = $resolvedOSActivation
         }
 
@@ -164,11 +164,8 @@ function Deploy-OSDCloudCLI {
             throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Operating System object found for OperatingSystem '$selectedOperatingSystem' with OSActivation '$selectedOSActivation' and OSLanguageCode '$selectedOSLanguageCode'."
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem: $selectedOperatingSystem"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSEdition: $selectedOSEdition"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSActivation: $selectedOSActivation"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSLanguageCode: $selectedOSLanguageCode"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Task: $selectedTask"
+        Write-OSDCloudStatus -Status PASS -Message "Selected: $selectedOperatingSystem $selectedOSEdition, $selectedOSActivation, $selectedOSLanguageCode"
+        Write-OSDCloudStatus -Status INFO -Message "Task: $selectedTask"
 
         $global:OSDCloudDeploy.OperatingSystem = $operatingSystemCloudObject.OperatingSystem
         $global:OSDCloudDeploy.OperatingSystemCloudObject = $operatingSystemCloudObject
@@ -188,9 +185,8 @@ function Deploy-OSDCloudCLI {
 
         #=================================================
         Set-OSDCloudModelDriversCacheObject
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow"
         $global:OSDCloudDeploy.TimeStart = Get-Date
-        $global:OSDCloudDeploy | Out-Host
+        Write-OSDCloudStatus -Status HEADING -Message "Starting the OSDCloud workflow: $WorkflowName" -Detail ($global:OSDCloudDeploy | Out-String)
         Invoke-OSDCloudWorkflowTask
         #=================================================
     }

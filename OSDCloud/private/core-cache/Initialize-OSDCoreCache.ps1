@@ -29,7 +29,7 @@ function Initialize-OSDCoreCache {
     #=================================================
     $global:OSDCoreCache = @()
     $global:OSDCoreCache = Get-OSDCoreCacheContent
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: local cache (OSDCoreCache)"
+    Write-OSDCloudStatus -Status PASS -Message 'Local cache is ready'
     #=================================================
     Write-Verbose "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     #=================================================

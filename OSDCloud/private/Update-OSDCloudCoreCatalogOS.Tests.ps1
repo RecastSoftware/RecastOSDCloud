@@ -3,6 +3,8 @@ BeforeAll {
     $null = New-Item -Path $fixtureRoot -ItemType Directory
     $modulePath = Join-Path $fixtureRoot 'CatalogRefreshFixture.psm1'
     @"
+. '$PSScriptRoot\core\Write-OSDCloudStatus.ps1'
+. '$PSScriptRoot\core\Write-OSDCloudStatus.ps1'
 . '$PSScriptRoot\Update-OSDCloudCoreCatalogOS.ps1'
 . '$PSScriptRoot\core-license\Get-OSDCoreLicense.ps1'
 . '$PSScriptRoot\core-license\Test-OSDCoreLicense.ps1'
@@ -130,10 +132,10 @@ Describe 'Licensed OS catalog refresh and USB publication' {
         Test-Path $result.ModuleCatalogPath | Should -BeTrue
         Test-Path (Join-Path $catalogRoot '26100.1.260101-1200.xml') | Should -BeTrue
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*Saving OS Catalog:*' -and $Object.EndsWith($result.ModuleCatalogPath)
+            $Object -eq 'Operating system catalog updated'
         }
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 1 -Exactly -ParameterFilter {
-            $ForegroundColor -eq 'DarkGreen' -and $Object -like '*Recast: OSDCloud is updating the OS catalog.*'
+            $Object -eq 'Recast: updating the operating system catalog'
         }
     }
 
@@ -160,13 +162,13 @@ Describe 'Licensed OS catalog refresh and USB publication' {
             $files[0].Name | Should -Be "$identity.xml"
             Get-Content "$usbRoot\$letter\OSDCloud\catalogs\operatingsystems\26100.1.260101-1200.xml" |
                 Should -Be 'do not migrate'
-            $savedPath = $files[0].FullName
-            Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 1 -Exactly -ParameterFilter {
-                $Object -like '*Saving USB OS Catalog:*' -and $Object.EndsWith($savedPath)
-            }
+            $result.DriveCatalogPaths | Should -Contain $files[0].FullName
+        }
+        Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 2 -Exactly -ParameterFilter {
+            $Object -eq 'Operating system catalog saved to the USB drive'
         }
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*Saving OS Catalog:*'
+            $Object -eq 'Operating system catalog updated'
         }
         Test-Path "$usbRoot\H" | Should -BeFalse
         Should -Invoke Get-Partition -ModuleName CatalogRefreshFixture -Times 2 -Exactly
@@ -213,7 +215,7 @@ Describe 'Licensed OS catalog refresh and USB publication' {
         "$warnings" | Should -Match 'Catalog update was not successful'
         Should -Invoke Get-Volume -ModuleName CatalogRefreshFixture -Times 0 -Exactly
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*OS catalog saved to*'
+            $Object -like 'Operating system catalog saved*'
         }
     }
 
@@ -238,10 +240,7 @@ Describe 'Licensed OS catalog refresh and USB publication' {
         $result.DriveCatalogPaths[0] | Should -BeLike '*\usb\G\*'
         @($warnings).Count | Should -Be 1
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*Saving USB OS Catalog:*' -and $Object.EndsWith($result.DriveCatalogPaths[0])
-        }
-        Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*Saving USB OS Catalog:*\usb\F\*'
+            $Object -eq 'Operating system catalog saved to the USB drive'
         }
     }
 
@@ -281,7 +280,7 @@ Describe 'Licensed OS catalog refresh and USB publication' {
         Test-Path $usbRoot | Should -BeFalse
         Should -Invoke Invoke-WebRequest -ModuleName CatalogRefreshFixture -Times 1 -Exactly
         Should -Invoke Write-Host -ModuleName CatalogRefreshFixture -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*OS catalog saved to*'
+            $Object -like 'Operating system catalog saved*'
         }
     }
 }

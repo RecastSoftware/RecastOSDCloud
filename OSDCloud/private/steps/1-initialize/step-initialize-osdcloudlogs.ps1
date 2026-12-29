@@ -38,7 +38,7 @@ function step-initialize-osdcloudlogs {
     $TranscriptFullName = Join-Path $LogsPath "transcript-$((Get-Date).ToString('yyyy-MM-dd-HHmmss')).log"
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Starting transcript: $TranscriptFullName"
     if (-not (Start-Transcript -Path $TranscriptFullName -ErrorAction SilentlyContinue)) {
-        Write-Warning "[$(Get-Date -format s)] Failed to start transcript at $TranscriptFullName"
+        Write-OSDCloudStatus -Status WARN -Message "Failed to start transcript at $TranscriptFullName"
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
