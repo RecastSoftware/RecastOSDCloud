@@ -200,6 +200,42 @@ Describe 'WinPE source protection during preinstall' {
         $global:OSDCloudWorkflowInvoke.USBPartitions[0].Removed | Should -BeTrue
     }
 
+    It 'skips an empty USB card reader with a <TargetState> target' -TestCases @(
+        @{ TargetState = 'partitioned'; TargetPartitions = 1 }
+        @{ TargetState = 'RAW'; TargetPartitions = 0 }
+    ) {
+        param ($TargetState, $TargetPartitions)
+
+        $script:drives[0].Partitions = $TargetPartitions
+        if ($TargetPartitions -eq 0) {
+            $script:partitions = @($script:partitions | Where-Object { $_.DiskIndex -ne 0 })
+        }
+        $script:drives += [pscustomobject]@{
+            Index = 2; DeviceID = '\\.\PHYSICALDRIVE2'; PNPDeviceID = 'USBSTOR\READER\2'
+            Model = 'SD card reader'; SerialNumber = ''; Size = 0; InterfaceType = 'USB'
+            ConfigManagerErrorCode = 0; Status = 'OK'; MediaLoaded = $false; Partitions = 0
+        }
+        $script:parents['USBSTOR\READER\2'] = 'USB\CONTROLLER\0'
+
+        $inventory = @(Get-OSDCloudPreinstallDiskInventory)
+        @($inventory | Where-Object { $_.Number -eq 0 -and $_.Eligible }).Count | Should -Be 1
+        @($inventory | Where-Object { $_.Number -eq 2 -and $_.BusType -eq 'USB' -and $_.Partitions.Count -eq 0 }).Count | Should -Be 1
+
+        step-preinstall-removeusbdriveletter
+        @($global:OSDCloudWorkflowInvoke.USBPartitions).Count | Should -Be 1
+        $global:OSDCloudWorkflowInvoke.USBPartitions[0].DiskNumber | Should -Be 1
+        Should -Invoke Get-CimAssociatedInstance -Times 0 -Exactly -ParameterFilter {
+            $ResultClassName -eq 'Win32_LogicalDisk' -and $InputObject.DiskIndex -eq 2
+        }
+        Should -Invoke Invoke-OSDCloudPreinstallMountVol -Times 1 -Exactly -ParameterFilter {
+            $Arguments[0] -eq 'E:\' -and $Arguments[1] -eq '/D'
+        }
+        step-preinstall-cleartargetdisk -Confirm:$false
+        Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 1 -Exactly -ParameterFilter {
+            $Commands -contains 'select disk 0' -and $Commands -contains 'clean'
+        }
+    }
+
     It 'never clears the actual source disk even when it is on a local bus' {
         $script:sourceIndex = 0
         { step-preinstall-cleartargetdisk -Confirm:$false } | Should -Throw '*WinPE boot source*'
