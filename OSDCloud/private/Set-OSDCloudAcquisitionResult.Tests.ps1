@@ -4,6 +4,7 @@ BeforeAll {
     . "$PSScriptRoot\steps\4-install\step-install-downloadwindowsimage.ps1"
     . "$PSScriptRoot\steps\5-drivers\step-Save-WindowsDriver-DriverPack.ps1"
     function Get-DeviceUSBVolume { [CmdletBinding()] param () }
+    function Get-OSDCloudDriveMap { [CmdletBinding()] param () }
     function Invoke-RecastOSDDownloadFile {
         [CmdletBinding()]
         param ($SourceUrl, $DestinationDirectory, $DestinationName)
@@ -57,6 +58,7 @@ Describe 'OS and driver pack acquisition measurements' {
         Mock Write-Host {}
         Mock Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200 } }
         Mock Get-PSDrive { [pscustomobject]@{ Name = 'F' } }
+        Mock Get-OSDCloudDriveMap {}
         Mock Get-ChildItem {}
         Mock Get-DeviceUSBVolume {}
         Mock Join-Path { "$($Path.TrimEnd('\'))\$ChildPath" }
@@ -97,6 +99,32 @@ Describe 'OS and driver pack acquisition measurements' {
         step-install-downloadwindowsimage
         $global:OSDCloudWorkflowInvoke.OSAcquisition.Bytes | Should -Be 5.5MB
         Should -Invoke Invoke-RecastOSDDownloadFile -Times 0 -Exactly
+    }
+
+    It 'does not search unusable drives for <Content> and still searches populated media' -TestCases @(
+        @{ Content = 'OS' }
+        @{ Content = 'DriverPacks' }
+    ) {
+        param ($Content)
+        Mock Get-PSDrive {
+            [pscustomobject]@{ Name = 'E' }
+            [pscustomobject]@{ Name = 'F' }
+        }
+        Mock Get-OSDCloudDriveMap {
+            [pscustomobject]@{ DriveLetter = 'E'; IsUsable = $false; IsUSB = $true }
+            [pscustomobject]@{ DriveLetter = 'F'; IsUsable = $true; IsUSB = $true }
+        }
+        if ($Content -eq 'OS') { step-install-downloadwindowsimage }
+        else { step-Save-WindowsDriver-DriverPack }
+        Should -Invoke Get-ChildItem -Times 0 -Exactly -ParameterFilter { $Path -like "E:\OSDCloud\$Content\*" }
+        Should -Invoke Get-ChildItem -Times 1 -Exactly -ParameterFilter { $Path -like "F:\OSDCloud\$Content\*" }
+    }
+
+    It 'continues online acquisition without searching drives if the inventory failed' {
+        Mock Get-OSDCloudDriveMap { [pscustomobject]@{ DriveLetter = '*'; IsUsable = $false; IsUSB = $false } }
+        step-install-downloadwindowsimage
+        Should -Invoke Get-ChildItem -Times 0 -Exactly -ParameterFilter { $Path -like '*\OSDCloud\OS\*' }
+        Should -Invoke Invoke-RecastOSDDownloadFile -Times 1 -Exactly
     }
 
     It 'measures OS downloads including USB cache copy: USB=<USB>' -TestCases @(

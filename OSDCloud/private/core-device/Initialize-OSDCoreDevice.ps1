@@ -666,6 +666,10 @@ function Initialize-OSDCoreDevice {
             $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk number is reported more than once.' }
             continue
         }
+        if ($null -eq $disk.Size -or $disk.Size -le 0) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is empty.' }
+            continue
+        }
         $storageMatches = @($GetDisk | Where-Object { $_.Number -eq $diskNumber -or $_.DiskNumber -eq $diskNumber })
         if ($storageMatches.Count -gt 1) {
             Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned multiple matching disk identities."

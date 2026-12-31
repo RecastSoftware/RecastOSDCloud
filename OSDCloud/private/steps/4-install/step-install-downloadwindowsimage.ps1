@@ -74,7 +74,11 @@ function step-install-downloadwindowsimage {
     $FileName = $OperatingSystemFileName
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Searching local drives for OperatingSystem file: $FileName"
     $MatchingFiles = @()
-    $MatchingFiles = Get-PSDrive -PSProvider FileSystem | ForEach-Object {
+    $driveMap = @(Get-OSDCloudDriveMap)
+    $MatchingFiles = Get-PSDrive -PSProvider FileSystem | Where-Object {
+        $driveLetter = $_.Name
+        -not @($driveMap | Where-Object { $_.DriveLetter -in @($driveLetter, '*') -and -not $_.IsUsable }).Count
+    } | ForEach-Object {
         Get-ChildItem "$($_.Name):\OSDCloud\OS\" -Include "$FileName" -File -Recurse -Force -ErrorAction Ignore
     }
 

@@ -133,7 +133,11 @@ function step-Save-WindowsDriver-DriverPack {
     $ProgressPhase = 'Searching local driver pack caches'
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Searching local drives for DriverPack file: $FileName"
     $MatchingFiles = @()
-    $MatchingFiles = Get-PSDrive -PSProvider FileSystem | ForEach-Object {
+    $driveMap = @(Get-OSDCloudDriveMap)
+    $MatchingFiles = Get-PSDrive -PSProvider FileSystem | Where-Object {
+        $driveLetter = $_.Name
+        -not @($driveMap | Where-Object { $_.DriveLetter -in @($driveLetter, '*') -and -not $_.IsUsable }).Count
+    } | ForEach-Object {
         Get-ChildItem "$($_.Name):\OSDCloud\DriverPacks\" -Include "$FileName" -File -Recurse -Force -ErrorAction Ignore
     }
 
@@ -191,6 +195,7 @@ function step-Save-WindowsDriver-DriverPack {
     # Is there a USB drive available?
     $USBDrive = $null
     if (-not $FileInfo) {
+        $ProgressPhase = 'Finding a USB driver pack cache'
         $USBDrive = Get-DeviceUSBVolume | Where-Object { ($_.FileSystemLabel -match "OSDCloud|USB-DATA") } | `
                     Where-Object { $_.SizeGB -ge 16 } | Where-Object { $_.SizeRemainingGB -ge 10 } | Select-Object -First 1
     }

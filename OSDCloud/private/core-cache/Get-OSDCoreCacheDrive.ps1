@@ -63,10 +63,7 @@ function Get-OSDCoreCacheDrive {
             try {
                 $driveLetter = $DriveRoot.Substring(0, 1)
                 $volume = Get-Volume -DriveLetter $driveLetter -ErrorAction Stop
-                $usb = [bool](Get-Disk -ErrorAction SilentlyContinue |
-                    Where-Object { $_.BusType -eq 'USB' } |
-                    Get-Partition -ErrorAction SilentlyContinue |
-                    Where-Object { $_.DriveLetter -eq $driveLetter })
+                $usb = [bool]@($driveMap | Where-Object { $_.DriveLetter -eq $driveLetter -and $_.IsUsable -and $_.IsUSB }).Count
             } catch {
                 $volume = $null
                 $usb = $false
@@ -108,13 +105,15 @@ function Get-OSDCoreCacheDrive {
 
     $includedDriveLetters = ConvertTo-DriveLetterList -DriveLetters $Include
     $excludedDriveLetters = ConvertTo-DriveLetterList -DriveLetters $Exclude
+    $driveMap = @(Get-OSDCloudDriveMap)
 
     $result = Get-PSDrive -PSProvider FileSystem |
         Where-Object { $_.Root -match '^[A-Z]:\\$' } |
         Where-Object {
             $driveLetter = ([string]$_.Root).Substring(0, 1).ToUpperInvariant()
             (($includedDriveLetters.Count -eq 0) -or ($driveLetter -in $includedDriveLetters)) -and
-            ($driveLetter -notin $excludedDriveLetters)
+            ($driveLetter -notin $excludedDriveLetters) -and
+            -not @($driveMap | Where-Object { $_.DriveLetter -in @($driveLetter, '*') -and -not $_.IsUsable }).Count
         } |
         ForEach-Object {
             $driveRoot = [string]$_.Root
