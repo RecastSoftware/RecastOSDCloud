@@ -16,6 +16,7 @@ function Get-OSDCloudDriveMap {
         $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
         $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
         $storageDisks = @(Get-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Disk -ErrorAction Stop)
+        $logicalDisks = @(Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction Stop)
 
         $driveMap = foreach ($partition in $partitions) {
             $disk = @($disks | Where-Object { $_.Index -eq $partition.DiskIndex })
@@ -35,7 +36,19 @@ function Get-OSDCloudDriveMap {
                 }
             }
         }
-        return $driveMap
+        $unmappedEmptyDrives = foreach ($logicalDisk in $logicalDisks) {
+            $driveLetter = ([string]$logicalDisk.DeviceID).TrimEnd(':')
+            if ($logicalDisk.DriveType -eq 2 -and
+                ($null -eq $logicalDisk.Size -or $logicalDisk.Size -eq 0) -and
+                -not @($driveMap | Where-Object { $_.DriveLetter -eq $driveLetter }).Count) {
+                [pscustomobject]@{
+                    DriveLetter = $driveLetter
+                    IsUsable    = $false
+                    IsUSB       = $false
+                }
+            }
+        }
+        return @($driveMap) + @($unmappedEmptyDrives)
     }
     catch {
         Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk inventory unavailable; skipping local cache searches: $($_.Exception.Message)"
