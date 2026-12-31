@@ -3,9 +3,9 @@ function Get-OSDCloudDriveMap {
     .SYNOPSIS
         Maps physical disks to their logical drive letters.
     .DESCRIPTION
-        Uses CIM disk and partition associations to identify USB drives and
-        exclude empty or offline physical media from cache searches. Unmapped
-        volumes remain available; a failed CIM inventory disables cache searches.
+        Uses CIM disk, partition, and logical disk inventory to identify USB
+        drives and exclude empty or offline media from cache searches. Other
+        unmapped volumes remain available; a failed CIM inventory disables cache searches.
     .EXAMPLE
         Get-OSDCloudDriveMap
     #>
@@ -15,9 +15,10 @@ function Get-OSDCloudDriveMap {
     try {
         $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
         $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
+        $logicalDisks = @(Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction Stop)
         $storageDisks = @(Get-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Disk -ErrorAction Stop)
 
-        $driveMap = foreach ($partition in $partitions) {
+        $driveMap = @(foreach ($partition in $partitions) {
             $disk = @($disks | Where-Object { $_.Index -eq $partition.DiskIndex })
             if ($disk.Count -ne 1) { throw "Cannot identify disk for partition $($partition.DeviceID)." }
             $storageDisk = @($storageDisks | Where-Object { $_.Number -eq $disk[0].Index })
@@ -33,6 +34,13 @@ function Get-OSDCloudDriveMap {
                     IsUsable    = [bool]$usable
                     IsUSB       = [bool]$usb
                 }
+            }
+        })
+        foreach ($logicalDisk in $logicalDisks) {
+            $driveLetter = ([string]$logicalDisk.DeviceID).TrimEnd(':')
+            if ($logicalDisk.DriveType -eq 2 -and ($null -eq $logicalDisk.Size -or $logicalDisk.Size -eq 0) -and
+                $driveLetter -match '^[A-Za-z]$' -and -not @($driveMap | Where-Object { $_.DriveLetter -eq $driveLetter }).Count) {
+                $driveMap += [pscustomobject]@{ DriveLetter = $driveLetter; IsUsable = $false; IsUSB = $false }
             }
         }
         return $driveMap
