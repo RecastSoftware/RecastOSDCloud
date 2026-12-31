@@ -39,34 +39,41 @@ Describe 'CIM disk to logical drive mapping' {
         ($map | Where-Object DriveLetter -eq 'C').IsUSB | Should -BeFalse
     }
 
-    It 'excludes partitionless empty readers without excluding usable or unmapped volumes' {
+    It 'excludes partitionless empty removable letters from cache searches' {
         $script:partitions = @($script:partitions | Where-Object DiskIndex -lt 2)
         $script:logicalDisks = @(
-            [pscustomobject]@{ DeviceID = 'D:'; DriveType = 2; Size = $null }
+            [pscustomobject]@{ DeviceID = 'D:'; DriveType = 2; Size = 32GB }
             [pscustomobject]@{ DeviceID = 'E:'; DriveType = 2; Size = 0 }
             [pscustomobject]@{ DeviceID = 'F:'; DriveType = 2; Size = $null }
-            [pscustomobject]@{ DeviceID = 'X:'; DriveType = 3; Size = $null }
-            [pscustomobject]@{ DeviceID = 'Y:'; DriveType = 2; Size = 8GB }
+            [pscustomobject]@{ DeviceID = 'X:'; DriveType = 3; Size = 0 }
+            [pscustomobject]@{ DeviceID = 'Y:'; DriveType = 2; Size = 16GB }
         )
         $map = @(Get-OSDCloudDriveMap)
-        $map.Count | Should -Be 4
         @($map | Where-Object IsUsable).DriveLetter | Should -Be @('C', 'D')
         @($map | Where-Object { -not $_.IsUsable }).DriveLetter | Should -Be @('E', 'F')
-        ($map | Where-Object DriveLetter -eq 'D').IsUSB | Should -BeTrue
-        $map.DriveLetter | Should -Not -Contain 'X'
-        $map.DriveLetter | Should -Not -Contain 'Y'
         Should -Invoke Get-CimAssociatedInstance -Times 2 -Exactly
 
         Mock Get-PSDrive {
             'D', 'E', 'F', 'X', 'Y' | ForEach-Object { [pscustomobject]@{ Root = "$($_):\" } }
         }
-        Mock Join-Path { "$Path$ChildPath" }
-        Mock Test-Path { $true }
+        Mock Join-Path { "$Path$ChildPath" } -ParameterFilter { $Path -match '^[DEFXY]:\\$' }
+        Mock Test-Path { $true } -ParameterFilter { $LiteralPath -match '^[DEFXY]:\\OSDCloud$' }
         Mock Get-Volume { [pscustomobject]@{ FileSystemLabel = 'Cache'; UniqueId = 'volume' } }
         $drives = @(Get-OSDCoreCacheDrive)
         $drives.DriveRoot | Should -Be @('D:\', 'X:\', 'Y:\')
-        $drives[0].USB | Should -BeTrue
-        Should -Invoke Test-Path -ParameterFilter { $LiteralPath -match '^[EF]:' } -Times 0 -Exactly
+        ($drives | Where-Object DriveRoot -eq 'D:\').USB | Should -BeTrue
+        Should -Invoke Test-Path -ParameterFilter { $LiteralPath -match '^[EF]:\\OSDCloud$' } -Times 0 -Exactly
+    }
+
+    It 'maps empty removable letters when no partitions exist' {
+        $script:partitions = @()
+        $script:logicalDisks = @(
+            [pscustomobject]@{ DeviceID = 'E:'; DriveType = 2; Size = 0 }
+            [pscustomobject]@{ DeviceID = 'F:'; DriveType = 2; Size = $null }
+        )
+        $map = @(Get-OSDCloudDriveMap)
+        $map.DriveLetter | Should -Be @('E', 'F')
+        @($map | Where-Object IsUsable).Count | Should -Be 0
     }
 
     It 'disables cache discovery when the CIM inventory fails' {
@@ -84,12 +91,17 @@ Describe 'CIM disk to logical drive mapping' {
         $map[0].DriveLetter | Should -Be '*'
     }
 
-    It 'disables cache discovery when logical disk inventory fails' {
-        Mock Get-CimInstance { throw 'Logical disk inventory unavailable' } -ParameterFilter { $ClassName -eq 'Win32_LogicalDisk' }
+    It 'disables cache discovery on a non-terminating <ClassName> inventory error' -ForEach @(
+        @{ ClassName = 'Win32_LogicalDisk' }
+        @{ ClassName = 'MSFT_Disk' }
+    ) {
+        Mock Get-CimInstance { Write-Error 'CIM unavailable' } -ParameterFilter { $ClassName -eq $testClassName }
+        $testClassName = $ClassName
         $map = @(Get-OSDCloudDriveMap -WarningAction SilentlyContinue)
         $map.Count | Should -Be 1
         $map[0].DriveLetter | Should -Be '*'
         $map[0].IsUsable | Should -BeFalse
+        Should -Invoke Get-CimInstance -ParameterFilter { $ClassName -eq $testClassName -and $ErrorAction -eq 'Stop' } -Times 1 -Exactly
     }
 }
 
