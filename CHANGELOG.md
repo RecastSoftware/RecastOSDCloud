@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 26.12.31.1 - December 31, 2026
+
+### Changed
+
+- Skip empty and offline drives during deployment.
+- Module version bumped from `26.12.29.1` to `26.12.31.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
+
 ## 26.12.29.1 - December 29, 2026
 
 ### Changed
