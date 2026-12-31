@@ -3,6 +3,7 @@ BeforeAll {
     . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
     . "$PSScriptRoot\..\..\Set-OSDCloudAcquisitionResult.ps1"
     function Get-DeviceUSBVolume { [CmdletBinding()] param() }
+    function Get-OSDCloudDriveMap { [CmdletBinding()] param() }
     function Invoke-RecastOSDDownloadFile { [CmdletBinding()] param($SourceUrl,$DestinationDirectory) }
     $originalDeploy = $global:OSDCloudDeploy
     $originalInvoke = $global:OSDCloudWorkflowInvoke
@@ -22,6 +23,7 @@ Describe 'Opted-in PreOOBE OEM handoff' {
         Mock Test-Path { $false } -ParameterFilter { $LiteralPath -like '*OSDCloudPreOOBE.DriverPack.json' }
         Mock Invoke-WebRequest { @{ StatusCode = 200 } }
         Mock Get-PSDrive {}
+        Mock Get-OSDCloudDriveMap {}
         Mock Get-DeviceUSBVolume {}
         Mock Invoke-RecastOSDDownloadFile { $script:packFile }
         Mock Invoke-OSDCloudTimedOperation { & $Action }

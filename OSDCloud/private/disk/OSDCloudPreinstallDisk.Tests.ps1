@@ -56,6 +56,20 @@ Describe 'Preinstall CIM disk inventory' {
         $disk[0].Eligible | Should -BeTrue
     }
 
+    It 'excludes empty media with size <Size>' -TestCases @(
+        @{ Size = $null }
+        @{ Size = 0 }
+    ) {
+        param ($Size)
+        $script:disks[0].Size = $Size
+        @(Get-OSDCloudPreinstallDiskInventory)[0].Eligible | Should -BeFalse
+    }
+
+    It 'accepts a non-empty RAW disk without relying on MediaLoaded' {
+        $script:disks[0].MediaLoaded = $false
+        @(Get-OSDCloudPreinstallDiskInventory)[0].Eligible | Should -BeTrue
+    }
+
     It 'fails closed for <Scenario>' -TestCases @(
         @{ Scenario = 'invalid identity' }
         @{ Scenario = 'missing ancestor' }

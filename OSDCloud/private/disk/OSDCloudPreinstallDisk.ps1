@@ -398,7 +398,10 @@ function Get-OSDCloudPreinstallDiskInventory {
         if (-not $reason -and $bus -notin @('Other', 'Hyper-V', 'VM Guest')) {
             $reason = "Disk bus is $bus."
         }
-        if (-not $reason -and ($disk.ConfigManagerErrorCode -ne 0 -or $disk.Status -ne 'OK' -or $disk.MediaLoaded -ne $true)) {
+        if (-not $reason -and ($null -eq $disk.Size -or $disk.Size -le 0)) {
+            $reason = 'Disk is empty.'
+        }
+        if (-not $reason -and ($disk.ConfigManagerErrorCode -ne 0 -or $disk.Status -ne 'OK')) {
             $reason = 'Disk health or media availability cannot be verified.'
         }
         if (-not $reason -and $number -eq $bootSourceDiskNumber) {

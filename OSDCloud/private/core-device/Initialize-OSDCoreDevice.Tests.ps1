@@ -2,7 +2,7 @@ BeforeAll {
     $tokens = $null
     $parseErrors = $null
     $initializerAst = [System.Management.Automation.Language.Parser]::ParseFile(
-        "$PSScriptRoot\Initialize-OSDCoreDevice.ps1", [ref]$tokens, [ref]$parseErrors
+        (Join-Path $PSScriptRoot 'Initialize-OSDCoreDevice.ps1'), [ref]$tokens, [ref]$parseErrors
     )
     if ($parseErrors.Count -gt 0) {
         throw ($parseErrors -join "`n")
@@ -77,6 +77,17 @@ Describe 'Initialize-OSDCoreDevice startup disk discovery' {
         $LocalDisk[0].PSObject.Properties.Name | Should -Not -Contain 'IsOffline'
         Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*disk 0*Get-Disk did not*' }
         Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*disk 0*eligibility cannot be verified*' }
+    }
+
+    It 'excludes an empty disk with size <Size>' -TestCases @(
+        @{ Size = $null }
+        @{ Size = 0 }
+    ) {
+        param ($Size)
+        $classWin32DiskDrive[0].Size = $Size
+        . $diskCollection
+        $LocalDisk.Count | Should -Be 0
+        $DiskExclusion[0].Reason | Should -Be 'Disk is empty.'
     }
 
     It 'preserves matched eligible Storage disk properties without discrepancy warnings' {
