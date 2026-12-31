@@ -15,7 +15,7 @@ function Get-OSDCloudDriveMap {
     try {
         $disks = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop)
         $partitions = @(Get-CimInstance -ClassName Win32_DiskPartition -ErrorAction Stop)
-        $storageDisks = @(Get-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Disk -ErrorAction SilentlyContinue)
+        $storageDisks = @(Get-CimInstance -Namespace 'root/Microsoft/Windows/Storage' -ClassName MSFT_Disk -ErrorAction Stop)
 
         $driveMap = foreach ($partition in $partitions) {
             $disk = @($disks | Where-Object { $_.Index -eq $partition.DiskIndex })
