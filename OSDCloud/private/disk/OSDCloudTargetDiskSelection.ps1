@@ -213,6 +213,7 @@ function Write-OSDCloudStartupDiskReport {
         $line = "Disk $($disk.Number) [$name] $size"
         $reason = $inventory | Where-Object { $_.Number -eq $disk.Number -and -not $_.Eligible } |
             Select-Object -First 1 -ExpandProperty Reason
+        $eligible = @($inventory | Where-Object { $_.Number -eq $disk.Number -and $_.Eligible }).Count -gt 0
 
         if ($null -ne $SelectedNumber -and $disk.Number -eq $SelectedNumber) {
             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $line"
@@ -221,12 +222,12 @@ function Write-OSDCloudStartupDiskReport {
             }
             continue
         }
-        if (-not $reason) {
+        if (-not $reason -and -not $eligible) {
             $reason = $global:OSDCoreDevice.DiskExclusion | Where-Object { $_.Number -eq $disk.Number } |
                 Select-Object -First 1 -ExpandProperty Reason
         }
         if (-not $reason) {
-            $reason = if ($disk.Number -notin @($localDisks.Number)) { 'Disk is not an eligible local disk.' }
+            $reason = if (-not $eligible -and $disk.Number -notin @($localDisks.Number)) { 'Disk is not an eligible local disk.' }
             elseif ($null -ne $RequestedNumber) { "Disk $RequestedNumber was requested with -DiskNumber." }
             else { "Disk $SelectedNumber is the first local disk." }
         }
