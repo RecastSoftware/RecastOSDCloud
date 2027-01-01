@@ -29,7 +29,7 @@ None. This function performs Wi-Fi connection setup and writes status messages t
 .NOTES
 This function is designed specifically for Windows PE environments during OS deployment. It performs the following operations:
 
-- Tests internet connectivity via Google.com
+- Tests internet connectivity via Microsoft's connectivity test service
 - Validates WinPE required components (DLL files for wireless support)
 - Starts WlanSvc (Wireless LAN Service)
 - Detects wireless network adapters
@@ -79,12 +79,12 @@ function Invoke-OSDCloudWifi {
     $null = Start-Transcript -Path $TranscriptFullName -ErrorAction SilentlyContinue
     #=================================================
     # Test-OSDCloudInternetConnection
-    if (Test-OSDCloudInternetConnection -Uri 'google.com') {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
+    if (Test-OSDCloudInternetConnection -Uri 'http://www.msftconnecttest.com/connecttest.txt') {
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft connectivity test succeeded. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
     else {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com failed. Will attempt to connect to a Wireless Network"
+        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft connectivity test failed. Will attempt to connect to a Wireless Network"
         $StartOSDCloudWifi = $true
     }
     #=================================================
