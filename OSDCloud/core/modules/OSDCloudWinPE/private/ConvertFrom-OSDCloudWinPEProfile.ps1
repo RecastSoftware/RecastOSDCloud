@@ -144,7 +144,7 @@ function ConvertFrom-OSDCloudWinPEProfile {
             $Result['Invoke-OSDCloudWinPE:UpdateModule'] = @($UpdateModules)
         }
         if ($null -ne $Startup.installModule) {
-            $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModule | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $SeenModules.Contains($_) })
+            $Result['Invoke-OSDCloudWinPE:InstallModule'] = @($Startup.installModule | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         }
 
         foreach ($Stage in 'startup', 'main', 'shutdown') {

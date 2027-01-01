@@ -112,8 +112,8 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     .PARAMETER Disks
         Current Win32_DiskDrive inventory.
     .PARAMETER IgnoreSavedUsb
-        Resolves the currently mounted source drive without using saved USB
-        drive-letter or reassignment state from a workflow.
+        Ignores saved USB drive-letter state from a workflow. Verified source
+        volume reassignments remain protected.
     .EXAMPLE
         PS> Get-OSDCloudPreinstallBootSourceDiskNumber -Disks @(Get-CimInstance Win32_DiskDrive)
 
@@ -127,6 +127,8 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         Company: Recast Software
         Version: 1.0.0
         Date:    2026-12-19
+        OSDCloudPreinstallBootSourceReassignment retains a verified source
+        volume reassignment for the WinPE session across workflow resets.
     #>
     [CmdletBinding()]
     param (
@@ -144,8 +146,12 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         throw "Cannot identify the WinPE boot source drive: $($_.Exception.Message)"
     }
     Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE boot source: PEBootType=$($bootInfo.PEBootType); PEBootRamdiskSourceDrive=$($bootInfo.PEBootRamdiskSourceDrive); SystemDrive=$env:SystemDrive; IgnoreSavedUsb=$IgnoreSavedUsb"
+    $sessionMove = $global:OSDCloudPreinstallBootSourceReassignment
     if (-not $bootInfo.PSObject.Properties['PEBootRamdiskSourceDrive'] -or
         [string]::IsNullOrWhiteSpace([string]$bootInfo.PEBootRamdiskSourceDrive)) {
+        if ($sessionMove) {
+            throw 'Cannot identify the WinPE boot source drive: the saved session reassignment has no recorded source drive.'
+        }
         if ($bootInfo.PEBootType -eq 'Ramdisk:OpticalDrive') {
             Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports optical boot; no physical source disk is protected."
             return
@@ -162,8 +168,11 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         throw "Cannot identify the WinPE boot source drive from '$source'."
     }
     $sourceLetter = $Matches[1]
+    if ($sessionMove -and $sessionMove.OriginalDriveLetter -ne $sourceLetter) {
+        throw "WinPE boot source drive $sourceLetter does not match the saved session reassignment."
+    }
     $removed = @()
-    if (-not $IgnoreSavedUsb) {
+    if (-not $IgnoreSavedUsb -and -not $sessionMove) {
         $removed = @($global:OSDCloudWorkflowInvoke.USBPartitions |
             Where-Object { $_.Removed -eq $true -and $_.DriveLetter -eq $sourceLetter })
     }
@@ -183,11 +192,13 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         return [int]$matches[0].Index
     }
 
-    $reassigned = @()
-    if (-not $IgnoreSavedUsb) {
-        $reassigned = @($global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments |
-            Where-Object { $_.OriginalDriveLetter -eq $sourceLetter -and $_.Released -eq $true })
-    }
+    $reassigned = @(
+        if ($sessionMove) { $sessionMove }
+        else {
+            $global:OSDCloudWorkflowInvoke.PreinstallDriveLetterReassignments |
+                Where-Object { $_.OriginalDriveLetter -eq $sourceLetter -and $_.Released -eq $true }
+        }
+    )
     if ($reassigned.Count -gt 1) {
         throw "WinPE boot source drive $sourceLetter has an ambiguous reassignment."
     }

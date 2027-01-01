@@ -178,7 +178,7 @@ Describe 'OSDCloud WinPE schema conversion' {
         @{ Case = 'legacy updateOSDCloud false'; Startup = '{"updateOSDCloud":false,"installModules":["OSD"]}'; Install = $null; Update = @('OSD') }
         @{ Case = 'updateModule without OSDCloud'; Startup = '{"updateModule":["OSD"]}'; Install = $null; Update = @('OSD') }
         @{ Case = 'updateModule with OSDCloud'; Startup = '{"updateModule":["OSDCloud"],"updateOSDCloud":true}'; Install = $null; Update = @('OSDCloud') }
-        @{ Case = 'install and update'; Startup = '{"installModule":["A","B"],"updateModule":["b","C"],"installModules":["C","D"]}'; Install = @('A'); Update = @('b', 'C', 'D') }
+        @{ Case = 'install and update'; Startup = '{"installModule":["A","B"],"updateModule":["b","C"],"installModules":["C","D"]}'; Install = @('A', 'B'); Update = @('b', 'C', 'D') }
     ) {
         $file = Join-Path $TestDrive 'modules.json'
         $startup = (ConvertFrom-Json $Startup)
@@ -270,6 +270,15 @@ Describe 'OSDCloud WinPE runtime' {
         Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'InstallModule' -and $Value -eq 'Pinned' }
         Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'OSD' }
         Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Value -eq 'OSDCloud' }
+    }
+
+    It 'retains profile installs when the caller overrides profile updates' {
+        '{"schemaVersion":1,"info":{"name":"Menu"},"osdcloudWinPE":{"onScreenKeyboard":false,"ipConfig":false,"installModule":["A"],"updateModule":["A"],"main":{"commands":["Write-Output ''Menu''"]}}}' |
+            Set-Content -LiteralPath $script:candidate.Path
+        Invoke-OSDCloudWinPE -UpdateModule 'B'
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'InstallModule' -and $Value -eq 'A' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 1 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'B' }
+        Should -Invoke Invoke-OSDCloudWinPEStartupManager -Times 0 -Exactly -ParameterFilter { $Step -eq 'UpdateModule' -and $Value -eq 'A' }
     }
 
     It 'enables verbose output when OSDCLOUDWINPE_STARTUP_VERBOSE is true' {

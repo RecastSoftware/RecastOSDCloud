@@ -93,6 +93,19 @@ Describe 'step-powershell-updatemodule repository selection' {
         }
     }
 
+    It 'updates from a private repository without probing PowerShell Gallery' {
+        $script:repositories = @('Contoso')
+        $script:versions = @{ Contoso = '3.0' }
+        Mock Invoke-WebRequest { throw 'PowerShell Gallery is unavailable' }
+
+        step-powershell-updatemodule
+
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+        Should -Invoke Save-Module -Times 1 -Exactly -ParameterFilter {
+            $Repository -eq 'Contoso' -and $RequiredVersion -eq '3.0'
+        }
+    }
+
     It 'uses the matching repository when the other has no matching module' {
         $script:versions = @{ PSGalleryPE = '2.10' }
 
