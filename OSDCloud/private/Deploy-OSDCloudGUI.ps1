@@ -20,7 +20,7 @@ function Deploy-OSDCloudGUI {
     #=================================================
     # Ensure workflow frontend is triggered before invoking workflow
     if ($null -ne $global:OSDCloudDeploy.TimeStart) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Invoke-OSDCloudWorkflowTask $WorkflowName"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow: $WorkflowName"
         $global:OSDCloudDeploy | Out-Host
         try {
             Invoke-OSDCloudWorkflowTask
@@ -31,7 +31,7 @@ function Deploy-OSDCloudGUI {
         }
     }
     else {
-        Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] OSDCloud Workflow $WorkflowName was not started."
+        Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] OSDCloud workflow was not started: $WorkflowName"
     }
     #=================================================
 }

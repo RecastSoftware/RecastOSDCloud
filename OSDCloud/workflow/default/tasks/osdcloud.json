@@ -154,6 +154,10 @@
             "command": "step-update-setupdisplayedeula"
         },
         {
+            "name": "Microsoft Connected Cache (MCC): Temporary DOCacheHost policy",
+            "command": "step-update-connectedcachepolicy"
+        },
+        {
             "name": "Update PowerShell Modules -Offline",
             "command": "step-powershell-updatemodule"
         },

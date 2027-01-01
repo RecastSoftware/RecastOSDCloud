@@ -1,5 +1,7 @@
 BeforeAll {
     . "$PSScriptRoot\Get-OSDCoreCacheContent.ps1"
+    . "$PSScriptRoot\Get-OSDCoreCacheDrive.ps1"
+    function Get-OSDCloudDriveMap { [CmdletBinding()] param () }
     $originalTemp = $env:TEMP
     $env:TEMP = Join-Path $TestDrive 'temp'
     New-Item -Path $env:TEMP -ItemType Directory | Out-Null
@@ -59,6 +61,7 @@ Describe 'Get-OSDCoreCacheContent <DriverType>' -ForEach @(
         }
         Mock Get-Disk {}
         Mock Get-Partition {}
+        Mock Get-OSDCloudDriveMap {}
     }
 
     It 'discovers both architectures, immediate folders, and nested INF files' {
@@ -130,6 +133,21 @@ Describe 'Get-OSDCoreCacheContent <DriverType>' -ForEach @(
         $items = @(Get-OSDCoreCacheContent -Type $DriverType -Include D,E -Exclude D)
         $items.Count | Should -Be 1
         $items[0].DriveRoot | Should -Be 'E:\'
+    }
+
+    It 'does not search an unusable drive and keeps a populated USB cache' {
+        Mock Get-OSDCloudDriveMap {
+            [pscustomobject]@{ DriveLetter = 'D'; IsUsable = $false; IsUSB = $true }
+            [pscustomobject]@{ DriveLetter = 'E'; IsUsable = $true; IsUSB = $true }
+        }
+        $items = @(Get-OSDCoreCacheContent -Type $DriverType)
+        $items.Count | Should -Be 1
+        $items[0].DriveRoot | Should -Be 'E:\'
+        $items[0].USB | Should -BeTrue
+        $drives = @(Get-OSDCoreCacheDrive)
+        $drives.Count | Should -Be 1
+        $drives[0].DriveRoot | Should -Be 'E:\'
+        $drives[0].USB | Should -BeTrue
     }
 
     It 'exports driver metadata in the cache XML' {

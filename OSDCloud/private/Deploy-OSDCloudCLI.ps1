@@ -38,10 +38,6 @@ function Deploy-OSDCloudCLI {
     .PARAMETER Force
         Skips confirmation prompts for destructive workflow steps that support force behavior.
 
-    .PARAMETER ProfileName
-        The full OS profile name used to resolve the Env file path. Defaults to 'default'.
-        Ignored in WinPE.
-
     .EXAMPLE
         Deploy-OSDCloudCLI
 
@@ -72,11 +68,6 @@ function Deploy-OSDCloudCLI {
 
         Runs the default workflow and suppresses supported confirmation prompts.
 
-    .EXAMPLE
-        Deploy-OSDCloudCLI -ProfileName 'Lab'
-
-        Runs the CLI workflow using the 'Lab' profile Env path.
-
     .OUTPUTS
         System.Void
 
@@ -93,33 +84,7 @@ function Deploy-OSDCloudCLI {
 
         [Parameter(Mandatory = $false)]
         [System.Management.Automation.SwitchParameter]
-        $Force,
-
-        [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({
-                param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-
-                $profileNames = @('default')
-                if ($env:SystemDrive -ne 'X:' -and $env:ProgramData) {
-                    $profileRoot = Join-Path -Path $env:ProgramData -ChildPath 'OSDeployCore\OSDCloud\Profiles'
-                    if (Test-Path -Path $profileRoot -PathType Container) {
-                        $directoryNames = Get-ChildItem -Path $profileRoot -Directory -ErrorAction SilentlyContinue |
-                        Select-Object -ExpandProperty Name
-                        if ($directoryNames) {
-                            $profileNames += $directoryNames
-                        }
-                    }
-                }
-
-                foreach ($profileName in ($profileNames | Sort-Object -Unique)) {
-                    if ($profileName -like "$wordToComplete*") {
-                        [System.Management.Automation.CompletionResult]::new($profileName, $profileName, 'ParameterValue', $profileName)
-                    }
-                }
-            })]
-        [ValidateNotNullOrEmpty()]
-        [System.String]
-        $ProfileName = 'default'
+        $Force
     )
 
     dynamicparam {
@@ -134,7 +99,7 @@ function Deploy-OSDCloudCLI {
         $OSLanguageCode = if ($PSBoundParameters.ContainsKey('OSLanguageCode')) { [System.String]$PSBoundParameters['OSLanguageCode'] } else { $null }
         $Task = if ($PSBoundParameters.ContainsKey('Task')) { [System.String]$PSBoundParameters['Task'] } else { $null }
 
-        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Preview Release: This function is for feedback only. Expect frequent changes before the official release."
+        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] Preview release. Expect frequent changes."
 
         #=================================================
         # Initialize OSDCloudWorkflow
@@ -146,7 +111,7 @@ function Deploy-OSDCloudCLI {
         if (Get-Command -Name 'ConvertTo-OSDCloudEnvParameter' -ErrorAction Ignore) {
             $envParameters = ConvertTo-OSDCloudEnvParameter -BoundParameters $PSBoundParameters
         }
-        Initialize-DeployOSDCloud -WorkflowName $WorkflowName -EnvParameters $envParameters -Force:$Force.IsPresent -ProfileName $ProfileName
+        Initialize-DeployOSDCloud -WorkflowName $WorkflowName -EnvParameters $envParameters -Force:$Force.IsPresent
 
         $selectedTask = if ($null -ne $Task) { $Task } else { [System.String]$global:OSDCloudDeploy.WorkflowTaskName }
         $selectedOperatingSystem = if ($null -ne $OperatingSystem) { $OperatingSystem } else { [System.String]$global:OSDCloudDeploy.OperatingSystem }
@@ -156,7 +121,7 @@ function Deploy-OSDCloudCLI {
 
         $resolvedOSActivation = Resolve-OSDCloudWorkflowOSActivation -OSEdition $selectedOSEdition -OSActivation $selectedOSActivation
         if ($resolvedOSActivation -ne $selectedOSActivation) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSEdition '$selectedOSEdition' requires OSActivation '$resolvedOSActivation'."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSEdition '$selectedOSEdition' requires OSActivation '$resolvedOSActivation'"
             $selectedOSActivation = $resolvedOSActivation
         }
 
@@ -199,11 +164,11 @@ function Deploy-OSDCloudCLI {
             throw "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] No Operating System object found for OperatingSystem '$selectedOperatingSystem' with OSActivation '$selectedOSActivation' and OSLanguageCode '$selectedOSLanguageCode'."
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OperatingSystem: $selectedOperatingSystem"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSEdition: $selectedOSEdition"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSActivation: $selectedOSActivation"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSLanguageCode: $selectedOSLanguageCode"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Task: $selectedTask"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OperatingSystem: $selectedOperatingSystem"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSEdition: $selectedOSEdition"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSActivation: $selectedOSActivation"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSLanguageCode: $selectedOSLanguageCode"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Task: $selectedTask"
 
         $global:OSDCloudDeploy.OperatingSystem = $operatingSystemCloudObject.OperatingSystem
         $global:OSDCloudDeploy.OperatingSystemCloudObject = $operatingSystemCloudObject
@@ -223,7 +188,7 @@ function Deploy-OSDCloudCLI {
 
         #=================================================
         Set-OSDCloudModelDriversCacheObject
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Invoke-OSDCloudWorkflowTask"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Starting OSDCloud workflow"
         $global:OSDCloudDeploy.TimeStart = Get-Date
         $global:OSDCloudDeploy | Out-Host
         Invoke-OSDCloudWorkflowTask

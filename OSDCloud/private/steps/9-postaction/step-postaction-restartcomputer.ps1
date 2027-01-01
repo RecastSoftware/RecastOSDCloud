@@ -12,24 +12,23 @@ function step-postaction-restartcomputer {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WinpeRestart: $RestartRequested"
 
         if (-not $RestartRequested) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] No restart was requested. The computer will remain running."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No restart requested"
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
             return
         }
 
         $DelaySeconds = 30
-        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [PROGRESS] OSDCloud has completed. The computer will restart in $DelaySeconds seconds."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Press CTRL+C to cancel the restart."
+        Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] OSDCloud complete. Restarting in $DelaySeconds seconds."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Press Ctrl+C to cancel"
         $ProgressPhase = "Waiting $DelaySeconds seconds before restart"
         Start-Sleep -Seconds $DelaySeconds -ErrorAction Stop
 
         $ProgressPhase = 'Restarting the computer'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Restarting the computer now."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Restarting"
         Restart-Computer -ErrorAction Stop
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Post-action restart failed during '$ProgressPhase': $($_.Exception.Message)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] OSDCloud has completed; the restart failure will not stop the workflow."
+        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Restart failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

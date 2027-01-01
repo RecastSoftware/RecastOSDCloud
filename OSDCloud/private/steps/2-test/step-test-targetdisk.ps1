@@ -31,7 +31,7 @@ function step-test-targetdisk {
 
     if ($global:OSDCloudWorkflowInvoke.DeploymentDisk) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DeploymentDisk was detected. Continuing."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Fixed Disk is valid. OK."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Fixed disk is valid"
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DeploymentDisk was not detected. Stopping workflow for user intervention."

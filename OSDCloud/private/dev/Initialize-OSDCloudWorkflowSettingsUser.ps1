@@ -57,7 +57,8 @@ function Initialize-OSDCloudWorkflowSettingsUser {
             break
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $useramd64Path"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] User settings:"
+            Write-Host -ForegroundColor DarkGray "  $useramd64Path"
         }
         $OSDCloudWorkflowSettingsUserFile = $useramd64Path
     }
@@ -67,7 +68,8 @@ function Initialize-OSDCloudWorkflowSettingsUser {
             break
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $userarm64Path"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] User settings:"
+            Write-Host -ForegroundColor DarkGray "  $userarm64Path"
         }
         $OSDCloudWorkflowSettingsUserFile = $userarm64Path
     }

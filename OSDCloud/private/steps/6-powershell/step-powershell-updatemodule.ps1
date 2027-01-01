@@ -9,14 +9,13 @@ function step-powershell-updatemodule {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
         $GalleryUrl = 'https://www.powershellgallery.com'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Checking PowerShell Gallery availability:"
-        Write-Host -ForegroundColor DarkGray "  $GalleryUrl"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Testing PowerShell Gallery: $GalleryUrl"
         $WebRequest = Invoke-WebRequest -Uri $GalleryUrl -UseBasicParsing -Method Head -ErrorAction Stop
         if ($WebRequest.StatusCode -ne 200) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] PowerShell Gallery returned HTTP $($WebRequest.StatusCode). Skipping optional module updates."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping module updates. PowerShell Gallery returned HTTP $($WebRequest.StatusCode)."
             return
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] PowerShell Gallery is reachable (HTTP $($WebRequest.StatusCode))."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] PowerShell Gallery is available"
 
         $PowerShellSavePath = 'C:\Program Files\WindowsPowerShell'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PowerShellSavePath: $PowerShellSavePath"
@@ -24,50 +23,71 @@ function step-powershell-updatemodule {
             $DirectoryPath = Join-Path $PowerShellSavePath $DirectoryName
             $ProgressPhase = "Preparing PowerShell $DirectoryName directory"
             if (-not (Test-Path -LiteralPath $DirectoryPath -PathType Container -ErrorAction Stop)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Creating PowerShell $DirectoryName directory:"
-                Write-Host -ForegroundColor DarkGray "  $DirectoryPath"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $DirectoryPath"
                 New-Item -Path $DirectoryPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
         }
 
         $ModulesPath = Join-Path $PowerShellSavePath 'Modules'
         $ProgressPhase = 'Finding locally installed PowerShell modules'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Finding locally installed modules under:"
-        Write-Host -ForegroundColor DarkGray "  $ModulesPath"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Finding installed modules: $ModulesPath"
         $ExistingModules = @(Get-ChildItem -LiteralPath $ModulesPath -Directory -ErrorAction Stop | Select-Object -ExpandProperty Name)
         if ($ExistingModules.Count -eq 0) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] No locally installed modules were found to update."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No modules to update"
             return
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Found $($ExistingModules.Count) locally installed module(s) to check."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Modules to check: $($ExistingModules.Count)"
 
+        $ProgressPhase = 'Finding registered PowerShell repositories'
+        $Repositories = @(Get-PSRepository -ErrorAction Stop)
+        if ($Repositories.Count -eq 0) {
+            throw 'No PowerShell repositories are registered.'
+        }
+
+        $FailedModules = 0
         foreach ($Name in $ExistingModules) {
-            $ProgressPhase = "Checking PowerShell Gallery for module '$Name'"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Checking whether module '$Name' is available in PowerShell Gallery."
+            $ProgressPhase = "Checking PowerShell repositories for module '$Name'"
             try {
-                $FindModule = Find-Module -Name $Name -ErrorAction Stop
-                if ($null -eq $FindModule) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Module '$Name' was not found in PowerShell Gallery. Skipping."
+                $Candidates = foreach ($Repository in $Repositories) {
+                    $ProgressPhase = "Checking repository '$($Repository.Name)' for module '$Name'"
+                    try {
+                        Find-Module -Name $Name -Repository $Repository.Name -ErrorAction Stop
+                    }
+                    catch {
+                        if ($_.FullyQualifiedErrorId -notmatch '^NoMatchFoundForCriteria(,|$)') {
+                            throw
+                        }
+                    }
+                }
+                if (-not $Candidates) {
+                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping '$Name'. Not found in registered repositories."
                     continue
                 }
 
+                $SelectedModule = $Candidates | Sort-Object -Property `
+                    @{ Expression = { [version]$_.Version }; Descending = $true }, `
+                    @{ Expression = { $_.Repository -eq 'PSGalleryPE' }; Descending = $true }, `
+                    @{ Expression = { $_.Repository }; Descending = $false } |
+                    Select-Object -First 1
                 $ProgressPhase = "Saving PowerShell module '$Name'"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Saving module '$Name' to:"
-                Write-Host -ForegroundColor DarkGray "  $ModulesPath"
-                Save-Module -Name $Name -Path $ModulesPath -Force -ErrorAction Stop
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Module '$Name' saved successfully."
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Saving module '$Name' version $($SelectedModule.Version) from '$($SelectedModule.Repository)' to: $ModulesPath"
+                Save-Module -Name $Name -RequiredVersion $SelectedModule.Version.ToString() -Repository $SelectedModule.Repository -Path $ModulesPath -Force -ErrorAction Stop
             }
             catch {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Could not update module '$Name': $($_.Exception.Message)"
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Continuing with the next module."
+                $FailedModules++
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Could not update module '$Name' during '$ProgressPhase': $($_.Exception.Message)"
             }
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] PowerShell module update checks completed."
+        if ($FailedModules -gt 0) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Module updates completed with $FailedModules failure(s)."
+        }
+        else {
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Module updates complete"
+        }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [ERROR] Optional module-update step failed during '$ProgressPhase': $($_.Exception.Message)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [PROGRESS] Continuing OSDCloud without module updates."
+        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Module update failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

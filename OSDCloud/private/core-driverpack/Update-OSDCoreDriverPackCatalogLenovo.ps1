@@ -50,8 +50,9 @@ function Update-OSDCoreDriverPackCatalogLenovo {
     }
 
     try {
-        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] Recast: OSDCloud is updating the Lenovo DriverPack catalog."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Downloading $OemDriverPackCatalog"
+        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the Lenovo DriverPack catalog"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading:"
+        Write-Host -ForegroundColor DarkGray "  $OemDriverPackCatalog"
         $null = Invoke-WebRequest -Uri $OemDriverPackCatalog -OutFile $tempCatalogPath -UseBasicParsing -ErrorAction Stop
 
         [xml]$xmlCatalogContent = Get-Content -Path $tempCatalogPath -Raw -ErrorAction Stop
@@ -66,7 +67,8 @@ function Update-OSDCoreDriverPackCatalogLenovo {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Lenovo driver pack catalog')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Updating $LocalDriverPackCatalog"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updating:"
+            Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
             Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
         }
 

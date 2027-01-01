@@ -7,8 +7,8 @@ workflows.
 
 Before you start
 ----------------
-- Review the [docs index](docs/README.md) for an overview of the user-facing guides.
-- Check open issues to avoid duplicating work: https://github.com/OSDeploy/OSDCloud/issues
+- Read the [OSDCloud documentation](https://www.osdcloud.com/) for an overview of how OSDCloud works.
+- Check open issues to avoid duplicating work: https://github.com/RecastSoftware/RecastOSDCloud/issues
 - Read the module architecture section in [.github/copilot-instructions.md](.github/copilot-instructions.md) for a directory map.
 
 Getting started locally
@@ -74,8 +74,9 @@ Documentation requirements
   `OSDCloud/docs/<FunctionName>.md` reference page.
 - **New behaviour or concept** — add or update a guide in
   `docs/`.
-- **README** — update the Commands table and Documentation section if you add
-  or rename an exported cmdlet.
+- **README** — keep it a short getting-started page. Update the Handy commands
+  table if you rename or remove a command listed there, and add a new command only
+  if most users need it. Link to <https://www.osdcloud.com/>, not to files in `docs/`.
 
 Adding a deployment step
 ------------------------
@@ -115,7 +116,7 @@ Before opening a PR, confirm the following:
 5. [ ] `OSDCloud/docs/` reference page created or updated for each changed function.
 6. [ ] No `{{ Fill ... }}` placeholders remain in any docs file.
 7. [ ] `CHANGELOG.md` entry added under the next version number.
-8. [ ] `README.md` Commands and Documentation tables updated if cmdlets were added or renamed.
+8. [ ] `README.md` Handy commands table updated if a command listed there was renamed or removed.
 9. [ ] Commit message follows the format in `.github/instructions/commit-messages.instructions.md`.
 10. [ ] Changes tested in a Windows session (and WinPE if applicable).
 

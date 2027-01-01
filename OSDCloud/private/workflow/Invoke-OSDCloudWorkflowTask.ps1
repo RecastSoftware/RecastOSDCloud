@@ -35,6 +35,10 @@ function Invoke-OSDCloudWorkflowTask {
         DiskSizeOS                 = $global:OSDCloudDeploy.DiskSizeOS
         DiskSizeRecovery           = $global:OSDCloudDeploy.DiskSizeRecovery
         FileInfoWindowsImage       = $null
+        OSAcquisition              = $null
+        DriverPackAcquisition      = $null
+        Durations                  = @{}
+        CompletedTransfers         = @{}
         DriverPackCacheObject      = $global:OSDCloudDeploy.DriverPackCacheObject
         DriverPackName             = $global:OSDCloudDeploy.DriverPackName
         DriverPackCloudObject      = $global:OSDCloudDeploy.DriverPackCloudObject
@@ -56,6 +60,7 @@ function Invoke-OSDCloudWorkflowTask {
         TimeSpan                   = $null
         TimeStart                  = [datetime](Get-Date)
         ParamsExpandWindowsImage   = $null
+        PreinstallDriveLetterReassignments = @()
         USBPartitions              = $null
         WindowsEdition             = $null
         WindowsImage               = $null
@@ -69,6 +74,18 @@ function Invoke-OSDCloudWorkflowTask {
         $_.skip -ne $true -and $_.disable -ne $true
     })
     $partitionSteps = @($diskSteps | Where-Object { $_.command -eq 'step-preinstall-partitiontargetdisk' })
+    if ($global:OSDCloudDeploy.GuiTargetDiskSelected -eq $true) {
+        foreach ($step in @($global:OSDCloudDeploy.WorkflowTaskObject.steps | Where-Object { $_.skip -ne $true -and $_.disable -ne $true })) {
+            if ($step.command -match '^\s*step-preinstall-(clear|partition)targetdisk\s+') {
+                throw "Task step '$($step.name)' uses disk arguments that cannot be safely reconciled with the selected target disk."
+            }
+        }
+        foreach ($diskStep in $diskSteps) {
+            if ($diskStep.scriptblock -or @($diskStep.args | Where-Object { $_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0) {
+                throw "Task step '$($diskStep.name)' uses disk arguments or a script block that cannot be safely reconciled with the selected target disk."
+            }
+        }
+    }
     if ($partitionSteps.Count -gt 0) {
         $diskSteps = $partitionSteps
     }
@@ -83,7 +100,7 @@ function Invoke-OSDCloudWorkflowTask {
         }
         $diskParameters = Get-OSDCloudDiskParameters @resolveParameters
         $targetDisk = $global:OSDCloudWorkflowInvoke.DeploymentDisk
-        if ($null -ne $diskStep.parameters.DiskNumber) {
+        if ($global:OSDCloudDeploy.GuiTargetDiskSelected -ne $true -and $null -ne $diskStep.parameters.DiskNumber) {
             $targetDisk = $global:OSDCoreDevice.LocalDisk | Where-Object {
                 $_.Number -eq $diskStep.parameters.DiskNumber -or $_.DiskNumber -eq $diskStep.parameters.DiskNumber
             } | Select-Object -First 1
@@ -193,7 +210,6 @@ function Invoke-OSDCloudWorkflowTask {
         deploymentPhase            = [string]$deploymentPhase
         idOSDeployDevice           = [string]$global:OSDCoreDevice.idOSDeployDevice # OSDeploy Device Hash
         idOSDeployBoot            = [string]$global:OSDCoreDevice.idOSDeployBoot # OSDeploy Boot GUID
-        # idRegisteredEmail          = [string]$global:OSDCoreDevice.idRegisteredEmail
         idRegisteredLicense        = [string]$global:OSDCoreDevice.idRegisteredLicense
     }
     $postApi = 'phc_2h7nQJCo41Hc5C64B2SkcEBZOvJ6mHr5xAHZyjPl3ZK'
@@ -202,27 +218,29 @@ function Invoke-OSDCloudWorkflowTask {
     #=================================================
     # Start Workflow Task Execution
     if ($null -ne $global:OSDCloudDeploy.WorkflowTaskObject) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO]"
+        Write-Host ''
 
+        $stepFailure = $null
+        try {
         foreach ($step in $global:OSDCloudDeploy.WorkflowTaskObject.steps) {
             # Set the current step in the global variable
             $global:OSDCloudCurrentStep = $step
             #=================================================
             # Should we skip this step? (support both 'skip' and legacy 'disable')
             if (($step.skip -eq $true) -or ($step.disable -eq $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Skip:True] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip] $($step.name)"
                 continue
             }
             #=================================================
             # Can we test this step in full Windows OS (not WinPE)?
             if (($env:SystemDrive -ne 'X:') -and ($step.testinfullos -ne $true)) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Skip:FullOS] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Skip:FullOS] $($step.name)"
                 continue
             }
             #=================================================
             # Can we pause before this step?
             if ($step.pause -eq $true) {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [Pause:True] $($step.name)"
+                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [Pause] $($step.name)"
                 Pause
             }
             #=================================================
@@ -236,7 +254,7 @@ function Invoke-OSDCloudWorkflowTask {
                     $commandline = $command
                 }
                 elseif (-not (Get-Command $command -ErrorAction Ignore)) {
-                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [Step command does not exist] $($step.command)"
+                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step command does not exist: $($step.command)"
                     continue
                 }
             }
@@ -244,7 +262,7 @@ function Invoke-OSDCloudWorkflowTask {
                 $command = [scriptblock]::Create($step.scriptblock)
             }
             else {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [Step does not contain a command] $($step.name)"
+                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] Step does not contain a command: $($step.name)"
                 continue
             }
             #=================================================
@@ -269,6 +287,11 @@ function Invoke-OSDCloudWorkflowTask {
                 if ($parameters.Count -eq 0) {
                     $parameters = $null
                 }
+            }
+            if ($global:OSDCloudDeploy.GuiTargetDiskSelected -eq $true -and
+                $command -in @('step-preinstall-cleartargetdisk', 'step-preinstall-partitiontargetdisk')) {
+                if (-not $parameters) { $parameters = [ordered]@{} }
+                $parameters['DiskNumber'] = $global:OSDCloudWorkflowInvoke.DeploymentDiskNumber
             }
 
             # Execute
@@ -339,8 +362,28 @@ function Invoke-OSDCloudWorkflowTask {
                 continue
             }
         }
+        }
+        catch {
+            $stepFailure = $_
+            throw
+        }
+        finally {
+            if (@($global:OSDCloudWorkflowInvoke.USBPartitions | Where-Object { $_.Removed -eq $true }).Count -gt 0) {
+                try {
+                    step-preinstall-restoreusbdriveletter
+                }
+                catch {
+                    if ($stepFailure) {
+                        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to restore USB drive letters after the workflow failed: $($_.Exception.Message)"
+                    }
+                    else {
+                        throw
+                    }
+                }
+            }
+        }
         # End of workflow steps
-        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Workflow Task execution done."
+        Write-Host -ForegroundColor Green "[$(Get-Date -format s)] Workflow tasks complete"
         #=================================================
         # End the function
         $Message = "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

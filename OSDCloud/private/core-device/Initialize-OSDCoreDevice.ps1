@@ -31,6 +31,9 @@ function Initialize-OSDCoreDevice {
         adapter index from the collected IP-enabled network configurations.
         PhysicalMemory includes the installed memory module inventory, including
         Speed and ConfiguredClockSpeed, without CIM infrastructure metadata.
+        Startup disk candidates come from Win32_DiskDrive and are compared with
+        Get-Disk when available. Disks with unknown eligibility may be selected
+        with a warning; later deployment steps still require the Storage provider.
 
     .EXAMPLE
     Initialize-OSDCoreDevice
@@ -64,6 +67,8 @@ function Initialize-OSDCoreDevice {
         - Updates global state in $global:OSDCoreDevice.
 
         Changelog:
+        - 2026-12-19 | pending | Discover startup disks from Win32_DiskDrive.
+            Warn when Storage-provider disk information is missing or unavailable.
         - 2026-10-10 | pending | Collect physical memory module inventory.
             Added Win32_PhysicalMemory diagnostics and the PhysicalMemory snapshot
             array for memory speed and installed DIMM count display.
@@ -121,7 +126,7 @@ function Initialize-OSDCoreDevice {
     param ()
     #=================================================
     $Error.Clear()
-    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$($MyInvocation.MyCommand.Name)]"
+    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)]"
     #=================================================
     try {
         Sync-OSDCoreDateTime -ThresholdMinutes 5 -Force -ErrorAction Stop
@@ -331,19 +336,19 @@ function Initialize-OSDCoreDevice {
         $DeviceTpmManufacturerVersion = $null
         $DeviceTpmSpecVersion = $null
 
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM: NOT supported on this device."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: NOT supported on this device."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM: Not supported"
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
     }
 
     if ($DeviceTpmSpecVersion) {
         $majorVersion = $DeviceTpmSpecVersion.Split(',')[0] -as [int]
         if ($majorVersion -lt 2) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM 2.0: NOT supported on this device."
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: NOT supported on this device."
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] TPM 2.0: Not supported"
+            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Intune Autopilot: Not supported"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] TPM 2.0: Supported on this device."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Intune Autopilot: Supported on this device."
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] TPM 2.0: Supported"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Intune Autopilot: Supported"
             $IsAutopilotSpec = $true
             $IsTpmSpec = $true
         }
@@ -355,11 +360,10 @@ function Initialize-OSDCoreDevice {
         $SecureBootStatus = Confirm-SecureBootUEFI
     }
     catch {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UEFI Secure Boot: Unable to access information."
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] UEFI Secure Boot: This system may not support UEFI or Secure Boot."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Unable to read status. UEFI or Secure Boot may not be supported."
     }
     if ($SecureBootStatus -eq $true) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Secure Boot: Enabled on this device."
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Secure Boot: Enabled"
 
         if (Get-Command -Name Get-SecureBootUEFI -ErrorAction Ignore) {
             try {
@@ -370,7 +374,7 @@ function Initialize-OSDCoreDevice {
                 $kekBytes = $kekVariable.Bytes
 
                 if (-not $dbBytes -or -not $kekBytes) {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot certificates could not be read (missing DB or KEK bytes). Skipping certificate presence checks."
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot certificates could not be read (missing DB or KEK). Skipping certificate checks."
                 }
                 else {
                     $utf8Encoding = [System.Text.Encoding]::GetEncoding(
@@ -385,17 +389,17 @@ function Initialize-OSDCoreDevice {
                     }
                     $WinUEFIca2023 = $dbText -match 'Windows UEFI CA 2023'
                     if ($WinUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Windows UEFI CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows UEFI CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Windows UEFI CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Windows UEFI CA 2023: Not present"
                     }
                     $MsUEFIca2023 = $dbText -match 'Microsoft UEFI CA 2023'
                     if ($MsUEFIca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft UEFI CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft UEFI CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft UEFI CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft UEFI CA 2023: Not present"
                     }
 
                     $kekText = $utf8Encoding.GetString($kekBytes)
@@ -404,20 +408,20 @@ function Initialize-OSDCoreDevice {
                     }
                     $MsKEKca2023 = $kekText -match 'Microsoft Corporation KEK 2K CA 2023'
                     if ($MsKEKca2023) {
-                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Microsoft Corporation KEK 2K CA 2023 is present."
+                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft Corporation KEK 2K CA 2023: Present"
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft Corporation KEK 2K CA 2023 is not present."
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Microsoft Corporation KEK 2K CA 2023: Not present"
                     }
                 }
             }
             catch {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Unable to query Secure Boot certificate variables (DB/KEK): $($_.Exception.Message). Skipping certificate presence checks."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Skipping Secure Boot certificate checks: $($_.Exception.Message)"
             }
         }
     }
     elseif ($SecureBootStatus -eq $false) {
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot is not enabled."
+        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Secure Boot: Not enabled"
     }
     #=================================================
     # Identify Serial Number with multiple fallback methods due to variability in how different manufacturers populate WMI classes
@@ -622,17 +626,110 @@ function Initialize-OSDCoreDevice {
     }
     #=================================================
     # Disk Information
-    # Include only disks that are online and available.
-    $GetDisk = Get-Disk |
-    Where-Object {
-        $_.IsOffline -eq $false -and
-        $_.OperationalStatus -eq 'Online'
-    } |
-    Sort-Object DiskNumber |
-    Select-Object -Property *
+    $storageDiskQuerySucceeded = $false
+    $GetDisk = @()
+    try {
+        $GetDisk = @(Get-Disk -ErrorAction Stop)
+        $storageDiskQuerySucceeded = $true
+    }
+    catch {
+        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query Get-Disk: $($_.Exception.Message). Storage-provider disk eligibility cannot be verified; deployment still requires the Storage provider."
+    }
 
-    $USBDisk = $GetDisk | Where-Object { $_.BusType -eq 'USB' }
-    $LocalDisk = $GetDisk | Where-Object { $_.BusType -notin 'File Backed Virtual', 'MAX', 'Microsoft Reserved', 'USB', 'Virtual' }
+    $win32Disks = @()
+    $DiskExclusion = @()
+    $diskNumberCounts = @{}
+    foreach ($disk in @($classWin32DiskDrive | Where-Object { $null -ne $_ })) {
+        $diskNumber = [uint32]0
+        if (-not [uint32]::TryParse([string]$disk.Index, [ref]$diskNumber) -or
+            $diskNumber -gt [int]::MaxValue -or
+            [string]$disk.DeviceID -notmatch '^\\\\\.\\PHYSICALDRIVE(\d+)$' -or
+            $Matches[1] -ne [string]$diskNumber) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping Win32_DiskDrive with invalid or inconsistent disk identity: '$($disk.DeviceID)', index '$($disk.Index)'."
+            $DiskExclusion += [pscustomobject]@{ Number = $disk.Index; Reason = 'Disk identity is invalid or inconsistent.' }
+            continue
+        }
+        $diskNumber = [int]$diskNumber
+        if (-not $diskNumberCounts.ContainsKey($diskNumber)) {
+            $diskNumberCounts[$diskNumber] = 0
+        }
+        $diskNumberCounts[$diskNumber]++
+        $win32Disks += $disk
+    }
+
+    $USBDisk = @()
+    $LocalDisk = @()
+    foreach ($disk in @($win32Disks | Sort-Object -Property { [uint32]$_.Index })) {
+        $diskNumber = [int]$disk.Index
+        if ($diskNumberCounts[$diskNumber] -ne 1) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping duplicate Win32_DiskDrive identity for disk $diskNumber."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk number is reported more than once.' }
+            continue
+        }
+        if ($null -eq $disk.Size -or $disk.Size -le 0) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is empty.' }
+            continue
+        }
+        $storageMatches = @($GetDisk | Where-Object { $_.Number -eq $diskNumber -or $_.DiskNumber -eq $diskNumber })
+        if ($storageMatches.Count -gt 1) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned multiple matching disk identities."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Get-Disk returned multiple matching disks.' }
+            continue
+        }
+        $storageDisk = if ($storageMatches.Count -eq 1) { $storageMatches[0] } else { $null }
+        if ($storageDisk -and $null -ne $storageDisk.Number -and $null -ne $storageDisk.DiskNumber -and
+            $storageDisk.Number -ne $storageDisk.DiskNumber) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Skipping disk $diskNumber because Get-Disk returned inconsistent disk numbers."
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Get-Disk returned inconsistent disk numbers.' }
+            continue
+        }
+        if ($storageDiskQuerySucceeded -and -not $storageDisk) {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Win32_DiskDrive detected disk $diskNumber [$($disk.Model)] ($($disk.DeviceID)), but Get-Disk did not. Deployment still requires the Storage provider."
+        }
+
+        $isUsb = $disk.InterfaceType -eq 'USB' -or $disk.PNPDeviceID -match '^(USB|USBSTOR|UASPSTOR)\\' -or
+            ($storageDisk -and $storageDisk.BusType -eq 'USB')
+        $isVirtual = $disk.Model -match '^(Microsoft )?Virtual (HD|Disk)' -or
+            $disk.PNPDeviceID -match '^ROOT\\(VHD|VIRTUAL)' -or
+            ($storageDisk -and $storageDisk.BusType -in @('File Backed Virtual', 'MAX', 'Microsoft Reserved', 'Virtual'))
+        $isHyperVGuestDisk = $IsVM -and $ComputerManufacturer -eq 'Microsoft Corporation' -and
+            $ComputerModel -eq 'Virtual Machine' -and -not $isUsb -and
+            $disk.PNPDeviceID -match '^SCSI\\DISK&VEN_MSFT&PROD_VIRTUAL_DISK' -and
+            (-not $storageDisk -or $storageDisk.BusType -notin @('File Backed Virtual', 'MAX', 'Microsoft Reserved'))
+        if ($storageDisk -and -not ($storageDisk.IsOffline -eq $false -and $storageDisk.OperationalStatus -eq 'Online')) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is offline or not healthy.' }
+            continue
+        }
+        if ($isVirtual -and -not $isHyperVGuestDisk) {
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is a virtual disk.' }
+            continue
+        }
+
+        $candidate = if ($storageDisk) {
+            $storageDisk | Select-Object -Property *
+        }
+        else {
+            [pscustomobject]@{
+                Number        = $diskNumber
+                DiskNumber    = $diskNumber
+                FriendlyName  = $disk.Model
+                Size          = $disk.Size
+                DeviceID      = $disk.DeviceID
+                PNPDeviceID   = $disk.PNPDeviceID
+                InterfaceType = $disk.InterfaceType
+            }
+        }
+        if ($isUsb) {
+            $USBDisk += $candidate
+            $DiskExclusion += [pscustomobject]@{ Number = $diskNumber; Reason = 'Disk is a USB disk.' }
+        }
+        else {
+            if (-not $storageDisk) {
+                Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk $diskNumber [$($disk.Model)] may be selected automatically, but its USB, virtual, boot, online, and read-only eligibility cannot be verified. Deployment still requires the Storage provider."
+            }
+            $LocalDisk += $candidate
+        }
+    }
 
     $usbDiskNumbers = [System.Collections.Generic.HashSet[int]]::new()
     foreach ($disk in $USBDisk) {
@@ -644,7 +741,14 @@ function Initialize-OSDCoreDevice {
     }
 
     # Partition Information
-    $GetPartition = Get-Partition |
+    $partitionInventory = @()
+    try {
+        $partitionInventory = @(Get-Partition -ErrorAction Stop)
+    }
+    catch {
+        Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query Get-Partition: $($_.Exception.Message). Partition and volume information is unavailable."
+    }
+    $GetPartition = $partitionInventory |
     Sort-Object DiskNumber, PartitionNumber |
     Select-Object -Property *, @{
         Name       = 'IsUSB'
@@ -670,8 +774,13 @@ function Initialize-OSDCoreDevice {
 
     $USBVolume = $null
     if ($usbDriveLetters) {
-        $USBVolume = Get-Volume -DriveLetter $usbDriveLetters -ErrorAction SilentlyContinue |
-        Sort-Object DriveLetter -Unique
+        try {
+            $USBVolume = Get-Volume -DriveLetter $usbDriveLetters -ErrorAction Stop |
+            Sort-Object DriveLetter -Unique
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query USB volumes: $($_.Exception.Message)"
+        }
     }
     $USBCache = $null
     if ($USBVolume) {
@@ -691,8 +800,13 @@ function Initialize-OSDCoreDevice {
 
     $LocalVolume = $null
     if ($localDriveLetters) {
-        $LocalVolume = Get-Volume -DriveLetter $localDriveLetters -ErrorAction SilentlyContinue |
-        Sort-Object DriveLetter -Unique
+        try {
+            $LocalVolume = Get-Volume -DriveLetter $localDriveLetters -ErrorAction Stop |
+            Sort-Object DriveLetter -Unique
+        }
+        catch {
+            Write-Warning "[$($MyInvocation.MyCommand.Name)] Unable to query local volumes: $($_.Exception.Message)"
+        }
     }
     #=================================================
     #   OSDCloudEnv
@@ -738,23 +852,15 @@ function Initialize-OSDCoreDevice {
         $idOSDeployBoot = [System.String]$env:ID_OSDEPLOYBOOT
     }
 
-    $idRegisteredEmail = $null
-    if (-not [string]::IsNullOrWhiteSpace($env:ID_REGISTEREDEMAIL)) {
-        $idRegisteredEmail = [System.String]$env:ID_REGISTEREDEMAIL
-    }
-
     $idRegisteredLicense = $null
     if (-not [string]::IsNullOrWhiteSpace($env:ID_REGISTEREDLICENSE)) {
         $idRegisteredLicense = [System.String]$env:ID_REGISTEREDLICENSE
     }
 
-    if ([string]::IsNullOrWhiteSpace($idRegisteredEmail) -or [string]::IsNullOrWhiteSpace($idRegisteredLicense)) {
+    if ([string]::IsNullOrWhiteSpace($idRegisteredLicense)) {
         try {
             if (-not $global:OSDCoreLicense.License) {
                 Initialize-OSDCoreLicense
-            }
-            if ([string]::IsNullOrWhiteSpace($idRegisteredEmail) -and -not [string]::IsNullOrWhiteSpace($global:OSDCoreLicense.License.Email)) {
-                $idRegisteredEmail = [System.String]$global:OSDCoreLicense.License.Email
             }
             if ([string]::IsNullOrWhiteSpace($idRegisteredLicense) -and -not [string]::IsNullOrWhiteSpace($global:OSDCoreLicense.License.LicenseGuid)) {
                 $idRegisteredLicense = [System.String]$global:OSDCoreLicense.License.LicenseGuid
@@ -767,7 +873,7 @@ function Initialize-OSDCoreDevice {
     #   OSLanguage
     #=================================================
     if ($global:OSDCoreLicense.IsRegistered) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] OSDCloud is registered to $idRegisteredEmail"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud is registered"
         if (Get-Command -Name 'Convert-KeyboardLayoutToLanguageCode' -ErrorAction Ignore) {
             $AutoOSLanguageCode = Convert-KeyboardLayoutToLanguageCode -KeyboardLayout $KeyboardLayout -FallbackLanguageCode 'en-US' -LowerCase
         }
@@ -796,6 +902,7 @@ function Initialize-OSDCoreDevice {
         ComputerSystemProduct    = [System.String]$ComputerSystemProduct
         ComputerSystemSKU        = [System.String]$ComputerSystemSKU
         ComputerSystemType       = [System.String]$ComputerSystemType
+        DiskExclusion            = $DiskExclusion
         DiskDrives               = @($classWin32DiskDrive | Where-Object { $null -ne $_ } | Select-Object -Property * -ExcludeProperty CimClass, CimInstanceProperties, CimSystemProperties)
         HardwareHash             = [System.String]$HardwareHash
         IsAutopilotSpec          = [System.Boolean]$IsAutopilotSpec
@@ -857,7 +964,6 @@ function Initialize-OSDCoreDevice {
         EndpointSHA              = [System.String]$EndpointSHA #Device UUID SHA256
         idOSDeployDevice         = $idOSDeployDevice
         idOSDeployBoot           = $idOSDeployBoot
-        idRegisteredEmail        = $idRegisteredEmail
         idRegisteredLicense      = $idRegisteredLicense
     }
     #=================================================

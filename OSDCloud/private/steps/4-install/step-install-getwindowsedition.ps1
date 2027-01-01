@@ -7,7 +7,7 @@ function step-install-getwindowsedition {
     try {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Get-WindowsEdition against offline path C:\."
         $WindowsEdition = (Get-WindowsEdition -Path 'C:\' -ErrorAction Stop | Out-String).Trim()
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $WindowsEdition"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $WindowsEdition"
         $global:OSDCloudWorkflowInvoke.WindowsEdition = $WindowsEdition
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] WindowsEdition stored in workflow state."
     }

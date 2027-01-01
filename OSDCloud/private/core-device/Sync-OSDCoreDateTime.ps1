@@ -115,40 +115,38 @@ function Sync-OSDCoreDateTime {
         }
 
         if ($result.LocalDateTime -and $result.InternetDateTime) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Device DateTime: $($result.LocalDateTime)"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Network DateTime: $($result.InternetDateTime)"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device DateTime: $($result.LocalDateTime)"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Network DateTime: $($result.InternetDateTime)"
             $result.DifferenceMinutes = [math]::Round([math]::Abs(($result.InternetDateTime - $result.LocalDateTime).TotalMinutes))
 
             if ($result.DifferenceMinutes -gt $ThresholdMinutes) {
-                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: Time difference of $($result.DifferenceMinutes) minutes exceeds $ThresholdMinutes minute threshold."
+                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device time differs by $($result.DifferenceMinutes) minutes (threshold: $ThresholdMinutes)"
 
                 if ($result.IsWinPE) {
                     if ($Force) {
                         if ($PSCmdlet.ShouldProcess("Device DateTime", "Set to $($result.InternetDateTime)")) {
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Device DateTime: Synchronize with internet datetime."
+                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Synchronizing device time with internet time"
                             try {
                                 $null = Set-Date -Date $result.InternetDateTime -ErrorAction Stop
                                 $result.ClockUpdated = $true
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Device DateTime: Successfully updated to internet datetime."
+                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device time updated"
                             }
                             catch {
                                 $result.ErrorMessage = "Failed to set Device DateTime: $($_.Exception.Message)"
-                                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: $($result.ErrorMessage)"
+                                Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] $($result.ErrorMessage)"
                             }
                         }
                     }
                     else {
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: Device DateTime is $($result.DifferenceMinutes) minutes out of sync with internet time"
-                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: Use -Force parameter to update the Device DateTime"
+                        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Use -Force to update the device time"
                     }
                 }
                 else {
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: Device DateTime is $($result.DifferenceMinutes) minutes out of sync with internet time"
-                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Device DateTime: Please synchronize your Device DateTime manually (not in WinPE environment)"
+                    Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Synchronize the device time manually (automatic update requires WinPE)"
                 }
             }
             else {
-                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Device DateTime: Synchronized within threshold ($($result.DifferenceMinutes) minutes difference)."
+                # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Device DateTime: Synchronized within threshold ($($result.DifferenceMinutes) minutes difference)."
             }
         }
 

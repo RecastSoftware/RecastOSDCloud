@@ -29,7 +29,8 @@ function Set-OSDCloudModelDriversCacheObject {
         $deployment.ModelDriversCacheObject = Get-OSDCoreModelDriversCacheObject -OSArchitecture $deployment.OSArchitecture
     }
     if ($deployment.ModelDriversCacheObject) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] ModelDrivers takes precedence over the OEM driver pack: $($deployment.ModelDriversCacheObject.FullName)"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Using ModelDrivers instead of the OEM DriverPack:"
+        Write-Host -ForegroundColor DarkGray "  $($deployment.ModelDriversCacheObject.FullName)"
     }
     elseif ($deployment.DriverPackName -eq 'ModelDrivers') {
         $deployment.DriverPackName = $deployment.DriverPackCloudObject.Name

@@ -29,11 +29,11 @@ function step-Add-WindowsDriver-OemWinRE {
             LogPath     = "$LogPath\dism-mount-windowsimage-winre.log"
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Mounting WinRE image with parameters: $($Params | Out-String)"
-        $MountWinRE = Mount-WindowsImage @Params | Out-Null
+        $MountWinRE = Mount-WindowsImage @Params
 
         if ($MountWinRE) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver against mounted WinRE image."
-            Add-WindowsDriver -Path $WinreMountPath -Driver "$DriverPath" -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-winre.log" -ErrorAction SilentlyContinue
+            Add-WindowsDriver -Path $WinreMountPath -Driver "$DriverPath" -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-winre.log" -ErrorAction SilentlyContinue | Out-Null
         }
         else {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Mount-WindowsImage did not return a mount result."

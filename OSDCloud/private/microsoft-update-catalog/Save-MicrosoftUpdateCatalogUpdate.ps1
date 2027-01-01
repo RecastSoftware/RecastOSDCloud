@@ -55,7 +55,8 @@ function Save-MicrosoftUpdateCatalogUpdate {
     if ($Links.Matches.Count -eq 1) {
         $Link = $Links.Matches[0]
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] $($Link.Value)"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Download URL:"
+        Write-Host -ForegroundColor DarkGray "  $($Link.Value)"
 
         $SaveWebFile = Save-WebFile -SourceUrl $Link.Value -DestinationDirectory "$DestinationDirectory" -DestinationName $Link.Value.Split('/')[-1]
         $SaveWebFile

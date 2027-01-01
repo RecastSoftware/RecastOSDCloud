@@ -50,8 +50,9 @@ function Update-OSDCoreDriverPackCatalogPanasonic {
     }
 
     try {
-        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] [INFO] Recast: OSDCloud is updating the Panasonic DriverPack catalog."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Downloading $OemDriverPackCatalog"
+        Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] Recast: OSDCloud is updating the Panasonic DriverPack catalog"
+        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading:"
+        Write-Host -ForegroundColor DarkGray "  $OemDriverPackCatalog"
         $null = Invoke-WebRequest -Uri $OemDriverPackCatalog -OutFile $tempCatalogPath -UseBasicParsing -ErrorAction Stop
 
         $jsonCatalogContent = Get-Content -Path $tempCatalogPath -Raw -ErrorAction Stop | ConvertFrom-Json
@@ -66,7 +67,8 @@ function Update-OSDCoreDriverPackCatalogPanasonic {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Panasonic driver pack catalog')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Updating $LocalDriverPackCatalog"
+            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updating:"
+            Write-Host -ForegroundColor DarkGray "  $LocalDriverPackCatalog"
             Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
         }
 

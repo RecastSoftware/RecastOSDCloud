@@ -500,18 +500,16 @@ function Get-OSDCloudVolume {
     #=================================================
     #	Get Variables
     #=================================================
-    $usbDisks = @(Get-Disk | Where-Object {$_.BusType -eq 'USB'})
-    $usbPartitions = @(
-        foreach ($usbDisk in $usbDisks) {
-            Get-Partition -DiskNumber $usbDisk.Number
-        }
-    )
-    $GetVolume = Get-Volume | Sort-Object DriveLetter
+    $driveMap = @(Get-OSDCloudDriveMap)
+    $GetVolume = @(Get-Volume | Where-Object {
+        $letter = [string]$_.DriveLetter
+        -not @($driveMap | Where-Object { $_.DriveLetter -in @($letter, '*') -and -not $_.IsUsable }).Count
+    } | Sort-Object DriveLetter)
     #=================================================
     #	Add Property IsUSB
     #=================================================
     foreach ($Volume in $GetVolume) {
-        if ($Volume.Path -in $usbPartitions.AccessPaths) {
+        if (@($driveMap | Where-Object { $_.DriveLetter -eq [string]$Volume.DriveLetter -and $_.IsUsable -and $_.IsUSB }).Count) {
             $Volume | Add-Member -NotePropertyName 'IsUSB' -NotePropertyValue $true -Force
         } else {
             $Volume | Add-Member -NotePropertyName 'IsUSB' -NotePropertyValue $false -Force

@@ -220,6 +220,9 @@ $taskSequenceFlows = $global:OSDCloudDeploy.WorkflowTasks.Name
 if ($null -eq $taskSequenceFlows) { $taskSequenceFlows = @() }
 $TaskSequenceCombo.ItemsSource = $taskSequenceFlows
 $TaskSequenceCombo.SelectedIndex = 0
+$TargetDiskCombo = $window.FindName('TargetDiskCombo')
+$TargetDiskCombo.DisplayMemberPath = 'DisplayName'
+$TargetDiskStatus = $window.FindName('TargetDiskStatus')
 $TaskSequenceCombo.Add_SelectionChanged({
 		if ($SummaryTaskSequenceText) {
 			$value = [string]$TaskSequenceCombo.SelectedItem
@@ -452,7 +455,8 @@ function Get-ComboValue {
 function Set-StartButtonState {
 	# Deployment can only proceed after the current picker state resolves to an OS
 	# catalog object.
-	$StartButton.IsEnabled = ($null -ne $global:OSDCloudDeploy.OperatingSystemCloudObject)
+	$StartButton.IsEnabled = ($null -ne $global:OSDCloudDeploy.OperatingSystemCloudObject -and
+		$null -ne $TargetDiskCombo.SelectedItem)
 }
 function Update-SelectedDetails {
 	param(
@@ -543,6 +547,48 @@ function Update-DriverPackResults {
 		[string]$global:OSDCloudDeploy.DriverPackCloudObject.Url
 	}
 }
+function Update-TargetDiskStatus {
+	$TargetDiskStatus.Text = if ($script:TargetDiskError) { $script:TargetDiskError }
+	elseif ($null -eq $TargetDiskCombo.SelectedItem) { 'Select an eligible disk.' }
+	else { '' }
+	$TargetDiskStatus.ToolTip = $TargetDiskStatus.Text
+	$TargetDiskCombo.ToolTip = if ($TargetDiskStatus.Text) { $TargetDiskStatus.Text } else { [string]$TargetDiskCombo.SelectedItem.DisplayName }
+	$TargetDiskCombo.IsEnabled = (@($TargetDiskCombo.ItemsSource).Count -gt 1 -or
+		(@($TargetDiskCombo.ItemsSource).Count -eq 1 -and $null -eq $TargetDiskCombo.SelectedItem))
+	Set-StartButtonState
+}
+function Update-TargetDiskChoices {
+	param ($PreferredNumber)
+	$script:UpdatingTargetDisks = $true
+	$script:TargetDiskError = $null
+	try {
+		if (-not $global:OSDCloudWorkflowSettingsUser) {
+			$architecture = if ($global:OSDCloudDeploy.OSArchitecture -ieq 'arm64') { 'ARM64' } else { 'AMD64' }
+			Initialize-OSDCloudWorkflowSettingsUser -WorkflowName $global:OSDCloudDeploy.WorkflowName -Architecture $architecture | Out-Null
+			if (-not $global:OSDCloudWorkflowSettingsUser) { throw 'Workflow disk settings are unavailable.' }
+		}
+		$task = $global:OSDCloudDeploy.WorkflowTasks | Where-Object { $_.Name -eq $TaskSequenceCombo.SelectedItem } | Select-Object -First 1
+		$choices = @(Get-OSDCloudTargetDiskCandidates -Task $task)
+		$TargetDiskCombo.ItemsSource = $choices
+		$TargetDiskCombo.SelectedItem = if ($null -ne $PreferredNumber) {
+			$choices | Where-Object { $_.Number -eq $PreferredNumber } | Select-Object -First 1
+		} else { $null }
+		if ($choices.Count -eq 0) { $script:TargetDiskError = 'No eligible target disks are available for this task.' }
+	}
+	catch {
+		$TargetDiskCombo.ItemsSource = @()
+		$script:TargetDiskError = "Target disk discovery failed: $($_.Exception.Message)"
+		Write-Warning "[MainWindow] $script:TargetDiskError"
+	}
+	finally { $script:UpdatingTargetDisks = $false }
+	Update-TargetDiskStatus
+}
+$TargetDiskCombo.Add_SelectionChanged({ if (-not $script:UpdatingTargetDisks) { Update-TargetDiskStatus } })
+$TaskSequenceCombo.Add_SelectionChanged({
+		$number = if ($null -ne $TargetDiskCombo.SelectedItem) { $TargetDiskCombo.SelectedItem.Number } else { $null }
+		Update-TargetDiskChoices -PreferredNumber $number
+	})
+Update-TargetDiskChoices -PreferredNumber $global:OSDCloudDeploy.DeploymentDiskNumber
 $DriverPackCombo.Add_SelectionChanged({ Update-DriverPackResults })
 $OperatingSystemCombo.Add_SelectionChanged({ Update-OsResults })
 $OSActivationCombo.Add_SelectionChanged({ Update-OsResults })
@@ -551,6 +597,16 @@ $OSLanguageCodeCombo.Add_SelectionChanged({ Update-OsResults })
 $script:SelectionConfirmed = $false
 
 $StartButton.Add_Click({
+		try {
+			$task = $global:OSDCloudDeploy.WorkflowTasks | Where-Object { $_.Name -eq $TaskSequenceCombo.SelectedItem } | Select-Object -First 1
+			if ($null -eq $TargetDiskCombo.SelectedItem) { throw 'Select an eligible target disk.' }
+			$script:ConfirmedTargetDisk = Confirm-OSDCloudTargetDiskSelection -Selection $TargetDiskCombo.SelectedItem -Task $task
+		}
+		catch {
+			[System.Windows.MessageBox]::Show($window, $_.Exception.Message, 'Target Disk', 'OK', 'Error') | Out-Null
+			Update-TargetDiskChoices -PreferredNumber $null
+			return
+		}
 		$script:SelectionConfirmed = $true
 		$window.DialogResult = $true
 		$window.Close()
@@ -580,6 +636,9 @@ if ($script:SelectionConfirmed) {
 	# Global Variables
 	# Write the confirmed selection back to OSDCloudDeploy so the next deployment
 	# phase can download the image and run the selected workflow task.
+	$global:OSDCloudDeploy.DeploymentDisk = $script:ConfirmedTargetDisk.Disk
+	$global:OSDCloudDeploy.DeploymentDiskNumber = [uint32]$script:ConfirmedTargetDisk.Number
+	$global:OSDCloudDeploy | Add-Member -NotePropertyName GuiTargetDiskSelected -NotePropertyValue $true -Force
 	# $global:OSDCloudDeploy.DriverPackName = $DriverPackName
 	# $global:OSDCloudDeploy.DriverPackCloudObject = $DriverPackCloudObject
 	$global:OSDCloudDeploy.WorkflowTaskName = $OSDCloudWorkflowTaskName

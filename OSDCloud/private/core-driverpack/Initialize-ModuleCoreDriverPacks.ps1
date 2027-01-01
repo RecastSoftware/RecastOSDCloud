@@ -44,7 +44,7 @@ function Initialize-ModuleCoreDriverPacks {
         [System.String]$OSDProduct = $global:OSDCoreDevice.OSDProduct
     )
     #=================================================
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] [$($MyInvocation.MyCommand.Name)] $OSDManufacturer $ProcessorArchitecture"
+    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack catalog: $OSDManufacturer $ProcessorArchitecture"
     #=================================================
     [System.String]$GenericDriverPackJson = Join-Path $($MyInvocation.MyCommand.Module.ModuleBase) 'core\driverpacks\generic.json'
 
@@ -91,7 +91,7 @@ function Initialize-ModuleCoreDriverPacks {
     }
 
     #$DriverPackValues | Where-Object { $_.OSArchitecture -eq $ProcessorArchitecture }
-    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] [INFO] Ready: ModuleCoreDriverPacks"
+    # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ready: ModuleCoreDriverPacks"
     $global:ModuleCoreDriverPacks = $DriverPackValues | Where-Object { $_.OSArchitecture -eq $ProcessorArchitecture }
     $global:ModuleCoreDriverPacks | Export-Clixml -Path (Join-Path -Path $env:TEMP -ChildPath 'ModuleCoreDriverPacks.xml') -Force
 }
