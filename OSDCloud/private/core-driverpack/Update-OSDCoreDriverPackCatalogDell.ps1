@@ -97,7 +97,7 @@ function Update-OSDCoreDriverPackCatalogDell {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Dell driver pack catalog')) {
-            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force -ErrorAction Stop
             Write-OSDCloudStatus -Status PASS -Message 'Dell driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 
