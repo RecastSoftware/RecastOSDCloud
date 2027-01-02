@@ -380,7 +380,7 @@ function Invoke-OSDCloudWorkflowTask {
         }
         # End of workflow steps
         Write-OSDCloudStatus -Status HEADING -Message 'Finishing the OSDCloud workflow'
-        Write-OSDCloudStatus -Status PASS -Message 'All workflow steps have run'
+        Write-OSDCloudStatus -Status INFO -Message 'Workflow task processing finished'
         #=================================================
         # End the function
         $Message = "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
