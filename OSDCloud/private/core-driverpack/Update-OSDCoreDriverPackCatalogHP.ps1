@@ -109,7 +109,7 @@ function Update-OSDCoreDriverPackCatalogHP {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update HP driver pack catalog')) {
-            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force -ErrorAction Stop
             Write-OSDCloudStatus -Status PASS -Message 'HP driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 

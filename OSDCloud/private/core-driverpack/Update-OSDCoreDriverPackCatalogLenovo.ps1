@@ -66,7 +66,7 @@ function Update-OSDCoreDriverPackCatalogLenovo {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Lenovo driver pack catalog')) {
-            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force -ErrorAction Stop
             Write-OSDCloudStatus -Status PASS -Message 'Lenovo driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 

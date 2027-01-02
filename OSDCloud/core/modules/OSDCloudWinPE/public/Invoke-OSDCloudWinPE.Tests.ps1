@@ -303,6 +303,10 @@ Describe 'OSDCloud WinPE runtime' {
                 -InvokeMainCommandEA Stop -InvokeMainCommandNoExit:$false
         } | Should -Throw '*InvokeMainCommand*failed commands*'
         Test-Path -LiteralPath $marker | Should -BeFalse
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'FAIL' -and $Stage -eq 'Commands' -and $Message -eq 'Main commands failed' -and
+            "$Detail" -like '*InvokeMainCommand reported one or more failed commands*'
+        }
     }
 
     It 'does not treat a native exit code left by a PowerShell command as a phase failure' {

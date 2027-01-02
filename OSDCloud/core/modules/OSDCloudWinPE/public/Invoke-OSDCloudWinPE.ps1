@@ -1025,6 +1025,8 @@ foreach (`$phaseCommand in `$phaseCommands) {
                 -ChildCommandFactory $newChildCommand
             if ($commandFailed) {
                 if ($phase.ErrorAction -eq 'Stop') {
+                    Write-OSDCloudWinPEStartupStatus -Status FAIL -Stage 'Commands' `
+                        -Message "$phaseLabel commands failed" -Detail $commandFailed
                     $errorRecord = [System.Management.Automation.ErrorRecord]::new(
                         [System.Exception]::new($commandFailed),
                         "$($phase.Name)Failed",

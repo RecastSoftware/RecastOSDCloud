@@ -254,7 +254,7 @@ function Update-OSDCoreDriverPackCatalogSurface {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Surface driver pack catalog')) {
-            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force -ErrorAction Stop
             Write-OSDCloudStatus -Status PASS -Message 'Surface driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 

@@ -1,5 +1,7 @@
 #requires -Version 5.1
 
+$script:OSDCloudStatusLogPath = $null
+
 function Write-OSDCloudStatus {
     <#
     .SYNOPSIS
@@ -7,8 +9,8 @@ function Write-OSDCloudStatus {
 
     .DESCRIPTION
         Shows a short line with a colored mark and no time stamp. The line, the time and any Detail are also written
-        to osdcloud-deploy.log in $env:TEMP\osdcloud-logs when that folder exists. A log failure never stops a
-        deployment.
+        to osdcloud-deploy.log in $env:TEMP\osdcloud-logs when that folder exists. After WinPE log collection,
+        subsequent lines go to the copied log on the target volume. A log failure never stops a deployment.
 
         The marks are the square root sign, the multiplication sign and the ellipsis because the WinPE console
         fonts (Consolas, Lucida Console) have no check mark or ballot cross.
@@ -78,7 +80,12 @@ function Write-OSDCloudStatus {
 
     try {
         # The folder is not created here, so a step that removes the logs does not get them back.
-        $logsPath = [IO.Path]::Combine($env:TEMP, 'osdcloud-logs')
+        $logsPath = if ($script:OSDCloudStatusLogPath) {
+            $script:OSDCloudStatusLogPath
+        }
+        else {
+            [IO.Path]::Combine($env:TEMP, 'osdcloud-logs')
+        }
         if (-not [IO.Directory]::Exists($logsPath)) { return }
         $prefix = '[{0:s}] [{1}] ' -f [datetime]::Now, $Status
         $lines = @(@($Message) + @($Detail) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |

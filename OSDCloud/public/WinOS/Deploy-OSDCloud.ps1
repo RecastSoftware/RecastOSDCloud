@@ -327,6 +327,7 @@ function Deploy-OSDCloud {
         try {
             #=================================================
             # Set the osdcloud-logs Path. Write-OSDCloudStatus logs only when this folder exists.
+            $script:OSDCloudStatusLogPath = $null
             $LogsPath = "$env:TEMP\osdcloud-logs"
             if (-not (Test-Path -Path $LogsPath)) {
                 New-Item -Path $LogsPath -ItemType Directory -Force | Out-Null

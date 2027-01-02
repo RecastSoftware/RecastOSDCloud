@@ -66,7 +66,7 @@ function Update-OSDCoreDriverPackCatalogPanasonic {
         }
 
         if ($PSCmdlet.ShouldProcess($LocalDriverPackCatalog, 'Update Panasonic driver pack catalog')) {
-            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force
+            Copy-Item -Path $tempCatalogPath -Destination $LocalDriverPackCatalog -Force -ErrorAction Stop
             Write-OSDCloudStatus -Status PASS -Message 'Panasonic driver pack catalog updated' -Detail $LocalDriverPackCatalog
         }
 

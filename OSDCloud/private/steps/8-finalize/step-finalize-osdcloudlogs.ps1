@@ -48,6 +48,7 @@ function step-finalize-osdcloudlogs {
                     Write-OSDCloudStatus -Status FAIL -Message "WinPE logs could not be copied (robocopy exit code $RobocopyExitCode)" -Detail ($RobocopyOutput | Out-String)
                 }
                 else {
+                    $script:OSDCloudStatusLogPath = $LogsPath
                     Write-OSDCloudStatus -Status PASS -Message 'WinPE logs copied to C:\Windows\Temp\osdcloud-logs'
                 }
             }

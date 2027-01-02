@@ -1,10 +1,13 @@
 BeforeAll {
     . "$PSScriptRoot\Write-OSDCloudStatus.ps1"
+    . "$PSScriptRoot\..\steps\8-finalize\step-finalize-osdcloudlogs.ps1"
+    function robocopy.exe { }
 }
 
 Describe 'Write-OSDCloudStatus' {
     BeforeEach {
         $script:originalTemp = $env:TEMP
+        $script:OSDCloudStatusLogPath = $null
         $env:TEMP = Join-Path $TestDrive ([guid]::NewGuid())
         $script:logsPath = Join-Path $env:TEMP 'osdcloud-logs'
         $null = New-Item -Path $script:logsPath -ItemType Directory -Force
@@ -15,6 +18,7 @@ Describe 'Write-OSDCloudStatus' {
 
     AfterEach {
         $env:TEMP = $script:originalTemp
+        $script:OSDCloudStatusLogPath = $null
     }
 
     It 'shows a <Status> line with its mark and color' -TestCases @(
@@ -67,10 +71,59 @@ Describe 'Write-OSDCloudStatus' {
         $script:shown.Count | Should -Be 2
     }
 
+    It 'writes to the collected log and respects its removal' {
+        $persistentPath = Join-Path $TestDrive ([guid]::NewGuid())
+        $null = New-Item -Path $persistentPath -ItemType Directory -Force
+        $script:OSDCloudStatusLogPath = $persistentPath
+        Write-OSDCloudStatus -Status PASS -Message 'Deployment finished'
+        Get-Content -LiteralPath (Join-Path $persistentPath 'osdcloud-deploy.log') | Should -BeLike '*Deployment finished'
+        Test-Path -LiteralPath $script:logFile | Should -BeFalse
+
+        Remove-Item -LiteralPath $persistentPath -Recurse -Force
+        Write-OSDCloudStatus -Status INFO -Message 'Logs removed'
+        Test-Path -LiteralPath $persistentPath | Should -BeFalse
+        Test-Path -LiteralPath $script:logFile | Should -BeFalse
+    }
+
     It 'does not fail when the log cannot be written' {
         $null = New-Item -Path $script:logFile -ItemType Directory
         { Write-OSDCloudStatus -Status PASS -Message 'Example' -ErrorAction Stop } | Should -Not -Throw
         $script:shown.Count | Should -Be 2
+    }
+}
+
+Describe 'WinPE log collection' {
+    BeforeEach {
+        $script:originalSystemDrive = $env:SystemDrive
+        $script:originalSystemRoot = $env:SystemRoot
+        $env:SystemDrive = 'X:'
+        $env:SystemRoot = 'X:\Windows'
+        $script:OSDCloudStatusLogPath = $null
+        Mock Write-OSDCloudStatus { }
+        Mock Test-Path { $true }
+        Mock Join-Path { 'mock-dism.log' }
+        Mock Copy-Item { }
+        Mock Stop-Transcript { }
+    }
+
+    AfterEach {
+        $env:SystemDrive = $script:originalSystemDrive
+        $env:SystemRoot = $script:originalSystemRoot
+        $script:OSDCloudStatusLogPath = $null
+    }
+
+    It 'routes subsequent status lines to the target after a successful copy' {
+        Mock robocopy.exe { $global:LASTEXITCODE = 1 }
+        step-finalize-osdcloudlogs
+        $script:OSDCloudStatusLogPath | Should -BeExactly 'C:\Windows\Temp\osdcloud-logs'
+        Should -Invoke Write-OSDCloudStatus -ParameterFilter { $Status -eq 'PASS' -and $Message -like 'WinPE logs copied*' } -Times 1
+    }
+
+    It 'retains the original log destination when copying fails' {
+        Mock robocopy.exe { $global:LASTEXITCODE = 8 }
+        step-finalize-osdcloudlogs
+        $script:OSDCloudStatusLogPath | Should -BeNullOrEmpty
+        Should -Invoke Write-OSDCloudStatus -ParameterFilter { $Status -eq 'FAIL' -and $Message -like 'WinPE logs could not be copied*' } -Times 1
     }
 }
 
