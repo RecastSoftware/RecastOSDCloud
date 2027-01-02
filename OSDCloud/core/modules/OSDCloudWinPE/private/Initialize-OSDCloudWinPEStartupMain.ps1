@@ -49,18 +49,44 @@ function Initialize-OSDCloudWinPEStartupMain {
         Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeinit.exe'
         $stepWarnings = $null
         Invoke-OSDCloudWinPEWpeInit -WarningVariable stepWarnings
-        if (-not $stepWarnings) { Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'Devices initialized' }
+        if (-not $stepWarnings) {
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'Devices initialized'
+        }
+        else {
+            Write-OSDCloudWinPEStartupStatus `
+                -Status WARN `
+                -Stage 'WinPE' `
+                -Message 'Device initialization reported a warning' `
+                -Detail $stepWarnings
+        }
         Start-Sleep -Seconds 2
 
         Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil DisableFirewall'
         $stepWarnings = $null
         Invoke-OSDCloudWinPEWpeUtil -Command 'DisableFirewall' -WarningVariable stepWarnings
-        if (-not $stepWarnings) { Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'Firewall disabled' }
+        if (-not $stepWarnings) {
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'Firewall disabled'
+        }
+        else {
+            Write-OSDCloudWinPEStartupStatus `
+                -Status WARN `
+                -Stage 'WinPE' `
+                -Message 'Firewall disable reported a warning' `
+                -Detail $stepWarnings
+        }
         Start-Sleep -Seconds 2
 
         Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil UpdateBootInfo'
         Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'WinPE' -Message 'Updating boot info' -LogOnly
-        Invoke-OSDCloudWinPEWpeUtil -Command 'UpdateBootInfo'
+        $stepWarnings = $null
+        Invoke-OSDCloudWinPEWpeUtil -Command 'UpdateBootInfo' -WarningVariable stepWarnings
+        if ($stepWarnings) {
+            Write-OSDCloudWinPEStartupStatus `
+                -Status WARN `
+                -Stage 'WinPE' `
+                -Message 'Initial WinPE boot info update reported a warning' `
+                -Detail $stepWarnings
+        }
         Start-Sleep -Seconds 2
 
         # Reassign USB drive letters to the next available letter starting at H.
@@ -72,7 +98,16 @@ function Initialize-OSDCloudWinPEStartupMain {
         Write-Verbose '[Initialize-OSDCloudWinPEStartupMain] Running wpeutil UpdateBootInfo'
         $stepWarnings = $null
         Invoke-OSDCloudWinPEWpeUtil -Command 'UpdateBootInfo' -WarningVariable stepWarnings
-        if (-not $stepWarnings) { Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'WinPE boot info updated' }
+        if (-not $stepWarnings) {
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'WinPE' -Message 'WinPE boot info updated'
+        }
+        else {
+            Write-OSDCloudWinPEStartupStatus `
+                -Status WARN `
+                -Stage 'WinPE' `
+                -Message 'WinPE boot info update reported a warning' `
+                -Detail $stepWarnings
+        }
         Start-Sleep -Seconds 2
 
         $null = Invoke-OSDCloudWinPEStartupDhcpRenew -TimeoutSeconds 15

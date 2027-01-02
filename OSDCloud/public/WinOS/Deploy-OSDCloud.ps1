@@ -545,11 +545,11 @@ function Deploy-OSDCloud {
                 }
                 catch {
                     $global:OSDCloudResults.Status = 'Failed'
+                    Write-OSDCloudStatus -Status FAIL -Message "The OSDCloud workflow '$WorkflowName' failed: $_" -LogOnly
                     if ($CLI.IsPresent) {
                         throw
                     }
                     # The warning stream is how callers detect a failure here.
-                    Write-OSDCloudStatus -Status FAIL -Message "The OSDCloud workflow '$WorkflowName' failed: $_" -LogOnly
                     Write-Warning "The OSDCloud workflow '$WorkflowName' failed: $_"
                 }
             }
