@@ -83,7 +83,24 @@ function Write-OSDCloudWinPEStartupStatus {
         $prefix = '[{0:s}] [{1}] {2}: ' -f (Get-Date), $Status, $Stage
         $lines = @($Message) + @($Detail | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         $text = ($lines | ForEach-Object { $prefix + $_ + [Environment]::NewLine }) -join ''
-        [IO.File]::AppendAllText('X:\Windows\Temp\osdcloudwinpe-startup.log', $text)
+        $mutex = [System.Threading.Mutex]::new($false, 'Local\OSDCloudWinPEStartupLog')
+        $lockTaken = $false
+        try {
+            try {
+                $lockTaken = $mutex.WaitOne(5000)
+            }
+            catch [System.Threading.AbandonedMutexException] {
+                $lockTaken = $true
+            }
+            if (-not $lockTaken) {
+                throw 'Timed out waiting to write the startup log.'
+            }
+            [IO.File]::AppendAllText('X:\Windows\Temp\osdcloudwinpe-startup.log', $text)
+        }
+        finally {
+            if ($lockTaken) { $mutex.ReleaseMutex() }
+            $mutex.Dispose()
+        }
     }
     catch {
         Write-Verbose "[Write-OSDCloudWinPEStartupStatus] Could not write the startup log: $($_.Exception.Message)"
