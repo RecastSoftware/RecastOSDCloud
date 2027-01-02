@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Invoke-OSDCloudWorkflowTask.ps1"
     . "$PSScriptRoot\..\disk\Get-OSDCloudDiskParameters.ps1"
     . "$PSScriptRoot\..\disk\Test-OSDCloudDiskLayout.ps1"
@@ -157,8 +158,8 @@ Describe 'Workflow disk snapshot and preflight' {
             throw 'Synthetic clear failure'
         }
         Mock step-preinstall-restoreusbdriveletter { throw 'Synthetic restore failure' }
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         { Invoke-OSDCloudWorkflowTask } | Should -Throw '*Synthetic clear failure*'
-        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*Synthetic restore failure*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*Synthetic restore failure*' }
     }
 }

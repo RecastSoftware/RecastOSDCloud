@@ -1,6 +1,7 @@
 BeforeAll {
     . "$PSScriptRoot\Set-OSDCloudAcquisitionResult.ps1"
     . "$PSScriptRoot\Invoke-OSDCloudTimedOperation.ps1"
+    . "$PSScriptRoot\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\steps\4-install\step-install-downloadwindowsimage.ps1"
     . "$PSScriptRoot\steps\5-drivers\step-Save-WindowsDriver-DriverPack.ps1"
     function Get-DeviceUSBVolume { [CmdletBinding()] param () }

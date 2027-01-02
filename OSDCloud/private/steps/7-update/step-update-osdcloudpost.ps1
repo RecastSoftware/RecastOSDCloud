@@ -5,7 +5,7 @@ function step-update-osdcloudpost {
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] Start"
     $Step = $global:OSDCloudCurrentStep
     if ($env:SystemDrive -ne 'X:' -or -not $global:OSDCoreDevice.IsWinPE) {
-        Write-Warning 'OSDCloudPost staging is only supported in WinPE; no files were changed.'
+        Write-OSDCloudStatus -Status WARN -Message 'OSDCloudPost staging is only supported in WinPE; no files were changed'
         return
     }
     try {
@@ -30,10 +30,10 @@ function step-update-osdcloudpost {
         Write-OSDCloudSetupMenuScript -Path (Join-Path $scriptsPath 'OOBE.cmd') -Phase OOBE
         Write-OSDCloudSetupMenuScript -Path (Join-Path $scriptsPath 'SetupComplete.cmd') -Phase SetupComplete
         Write-OSDCloudSetupCompleteScript -Path (Join-Path $scriptsPath 'SetupComplete.cmd')
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Staged OSDCloudPost for PreOOBE (OOBE.cmd) and SetupComplete.cmd"
+        Write-OSDCloudStatus -Status PASS -Message 'OSDCloud Post staged for OOBE.cmd and SetupComplete.cmd'
     }
     catch {
-        Write-Warning "[$(Get-Date -Format s)] OSDCloudPost staging failed: $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status WARN -Message "OSDCloudPost staging failed: $($_.Exception.Message)"
     }
     Write-Verbose "[$(Get-Date -Format s)] [$($MyInvocation.MyCommand.Name)] End"
 }
@@ -193,7 +193,7 @@ function Write-OSDCloudSetupMenuScript {
         return
     }
     if ($existing -match '(?im)^\s*@?(?:exit(?:\s|$)|goto\s+:?eof(?:\s|$))') {
-        Write-Warning "OOBE.cmd contains an early exit. The appended menu runs only if the original commands reach the end: $Path"
+        Write-OSDCloudStatus -Status WARN -Message "OOBE.cmd contains an early exit. The appended menu runs only if the original commands reach the end: $Path"
     }
     $block = @'
 :: RecastOSDCloud PreOOBE
@@ -275,7 +275,7 @@ function Write-OSDCloudSetupCompleteScript {
     $pattern = '(?ms)^' + [regex]::Escape($start) + '\r?\n.*?^' + [regex]::Escape($end) + '(?:\r?\n|$)'
     $existing = [regex]::Replace($existing, $pattern, '')
     if ($existing -match '(?im)^\s*@?(?:exit(?:\s|$)|goto\s+:?eof(?:\s|$))') {
-        Write-Warning "SetupComplete.cmd contains an early exit. The appended runner executes only if original commands reach the end: $Path"
+        Write-OSDCloudStatus -Status WARN -Message "SetupComplete.cmd contains an early exit. The appended runner executes only if original commands reach the end: $Path"
     }
     $block = @'
 :: RecastOSDCloud SetupComplete

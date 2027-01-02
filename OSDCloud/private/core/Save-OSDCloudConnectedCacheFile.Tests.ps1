@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Save-OSDCloudConnectedCacheFile.ps1"
 }
 

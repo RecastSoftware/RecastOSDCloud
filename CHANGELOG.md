@@ -20,9 +20,14 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - List every detected disk at startup before the target disk, with the reason each other disk was not selected. In WinPE, warn when the initial target disk is not eligible.
+- Write OSDCloud WinPE startup detail (times, paths, driver and robocopy results) to `X:\Windows\Temp\osdcloudwinpe-startup.log`.
+- Write Deploy-OSDCloud detail (times, paths, URLs, hashes, DiskPart, bcdboot and 7za output) to `osdcloud-deploy.log` in the `osdcloud-logs` folder.
 
 ### Changed
 
+- Show Deploy-OSDCloud startup and all workflow steps as headings and short check lines instead of timestamped lines. Workflow steps show their warnings as `!` lines and no longer write them to the warning stream.
+- Report a failed `bcdboot`, `powercfg`, `expand` or `pnputil` command with its exit code instead of continuing silently.
+- Show OSDCloud WinPE startup as headings and short check lines instead of timestamped lines. A closed command window is now explained instead of showing only its exit code.
 - Module version bumped from `26.12.24.1` to `26.12.25.1` (OSDCloud, OSDCloudPost and OSDCloudWinPE).
 
 ### Fixed

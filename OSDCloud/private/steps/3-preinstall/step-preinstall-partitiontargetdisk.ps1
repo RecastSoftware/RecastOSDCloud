@@ -30,9 +30,9 @@ function step-preinstall-partitiontargetdisk {
     }
     $matches = @(Get-OSDCloudPreinstallDiskInventory | Where-Object { $_.Number -eq $DiskNumber })
     foreach ($disk in $matches) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Post-clean disk $DiskNumber : Eligible=$($disk.Eligible); Partitions=$(@($disk.Partitions).Count); PNPDeviceID=$($disk.PNPDeviceID); SerialNumber=$($disk.SerialNumber); Size=$($disk.Size); Reason=$($disk.Reason)"
+        Write-OSDCloudStatus -Status INFO -Message "Post-clean disk $DiskNumber : Eligible=$($disk.Eligible); Partitions=$(@($disk.Partitions).Count); PNPDeviceID=$($disk.PNPDeviceID); SerialNumber=$($disk.SerialNumber); Size=$($disk.Size); Reason=$($disk.Reason)" -LogOnly
         foreach ($partition in $disk.Partitions) {
-            Write-Host -ForegroundColor DarkGray "  Remaining partition: $($partition.DeviceID); Size=$($partition.Size); Type=$($partition.Type)"
+            Write-OSDCloudStatus -Status INFO -Message "Remaining partition: $($partition.DeviceID); Size=$($partition.Size); Type=$($partition.Type)" -LogOnly
         }
     }
     if ($matches.Count -ne 1 -or -not $matches[0].Eligible -or
@@ -67,13 +67,13 @@ function step-preinstall-partitiontargetdisk {
                         -Association Win32_LogicalDiskToPartition -ResultClassName Win32_DiskPartition -ErrorAction Stop)
                 }
                 catch {
-                    Write-Warning "Could not resolve the partition owner of $($logicalDisk.DeviceID): $($_.Exception.Message)"
+                    Write-OSDCloudStatus -Status WARN -Message "Could not resolve the partition owner of $($logicalDisk.DeviceID): $($_.Exception.Message)"
                 }
                 $owner = if ($partitions.Count -gt 0) {
                     ($partitions | ForEach-Object { "Disk $($_.DiskIndex), partition $($_.Index) ($($_.DeviceID))" }) -join '; '
                 }
                 else { 'Unknown (no partition association; may be optical, network, or stale)' }
-                Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] Drive-letter conflict $($logicalDisk.DeviceID): Owner=$owner; DriveType=$($logicalDisk.DriveType); Label=$($logicalDisk.VolumeName); FileSystem=$($logicalDisk.FileSystem)"
+                Write-OSDCloudStatus -Status WARN -Message "Drive letter $($logicalDisk.DeviceID) is in use and will be reassigned" -Detail "Drive-letter conflict $($logicalDisk.DeviceID): Owner=$owner; DriveType=$($logicalDisk.DriveType); Label=$($logicalDisk.VolumeName); FileSystem=$($logicalDisk.FileSystem)"
                 [pscustomobject]@{
                     DriveLetter = $logicalDisk.DeviceID
                     DriveType = $logicalDisk.DriveType
@@ -98,10 +98,10 @@ function step-preinstall-partitiontargetdisk {
         try {
             [void][System.IO.Directory]::CreateDirectory((Split-Path -Parent $diagnosticPath))
             [System.IO.File]::WriteAllText($diagnosticPath, ($snapshot | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($true, $true))
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Drive-letter conflict diagnostics: $diagnosticPath"
+            Write-OSDCloudStatus -Status INFO -Message "Drive-letter conflict diagnostics: $diagnosticPath" -LogOnly
         }
         catch {
-            Write-Warning "Could not save drive-letter conflict diagnostics to $diagnosticPath : $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status WARN -Message "Could not save drive-letter conflict diagnostics to $diagnosticPath : $($_.Exception.Message)"
         }
         $usedLetters = @($logicalDisks | Select-Object -ExpandProperty DeviceID)
         $usedLetters += @(Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name):" })
@@ -144,7 +144,7 @@ function step-preinstall-partitiontargetdisk {
                 if ($currentIds.Count -ne 1 -or $currentIds[0] -ne $move.VolumeId) {
                     throw "Volume identity for $($move.OriginalDriveLetter) changed before reassignment; partitioning is stopped."
                 }
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Reassigning $($move.OriginalDriveLetter) to $($move.DriveLetter) for $($move.VolumeId)"
+                Write-OSDCloudStatus -Status INFO -Message "Reassigning $($move.OriginalDriveLetter) to $($move.DriveLetter)" -Detail "$($move.VolumeId)"
                 $null = Invoke-OSDCloudPreinstallMountVol -Arguments @("$($move.DriveLetter)\", $move.VolumeId)
                 $mountedIds = @(Invoke-OSDCloudPreinstallMountVol -Arguments @("$($move.DriveLetter)\", '/L') |
                     ForEach-Object { ([string]$_).Trim() } |
@@ -164,14 +164,14 @@ function step-preinstall-partitiontargetdisk {
             if ($remaining.Count -gt 0) {
                 throw "Required deployment drive letters remain occupied after reassignment: $($remaining -join ', '); partitioning is stopped."
             }
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Conflicting volumes were reassigned; deployment drive letters are available."
+            Write-OSDCloudStatus -Status PASS -Message 'Drive letters for the deployment are available'
         }
         finally {
             try {
                 [System.IO.File]::WriteAllText($diagnosticPath, ($snapshot | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($true, $true))
             }
             catch {
-                Write-Warning "Could not update drive-letter reassignment diagnostics at $diagnosticPath : $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status WARN -Message "Could not update drive-letter reassignment diagnostics at $diagnosticPath : $($_.Exception.Message)"
             }
         }
     }
@@ -215,6 +215,7 @@ function step-preinstall-partitiontargetdisk {
     if (-not (Get-PSDrive -Name 'C' -ErrorAction SilentlyContinue)) {
         throw 'DiskPart completed, but the Windows partition is not available as C:.'
     }
+    Write-OSDCloudStatus -Status PASS -Message "Disk $DiskNumber partitioned; the Windows partition is C:"
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] PSDrive C is available after partitioning."
     #=================================================
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

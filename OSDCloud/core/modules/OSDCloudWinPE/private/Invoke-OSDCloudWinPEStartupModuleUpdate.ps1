@@ -24,6 +24,7 @@ function Invoke-OSDCloudWinPEStartupModuleUpdate {
     #=================================================
     $Error.Clear()
     #=================================================
+    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Modules' -Message "Checking PowerShell module: $Name"
 	# Are we on the last version of the module?
     $InstalledModule = Get-Module -Name $Name -ListAvailable -ErrorAction Ignore | Sort-Object Version -Descending | Select-Object -First 1
     $GalleryPSModule = Find-Module -Name $Name -ErrorAction Ignore -WarningAction Ignore
@@ -31,6 +32,7 @@ function Invoke-OSDCloudWinPEStartupModuleUpdate {
     # Install the OSD module if it is not installed or if the version is older than the gallery version
     if ($GalleryPSModule) {
         if (($GalleryPSModule.Version -as [version]) -le ($InstalledModule.Version -as [version])) {
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Modules' -Message "PowerShell module is current: $Name $($InstalledModule.Version)"
 			return
         }
     }
@@ -93,12 +95,17 @@ $Unattend = @"
 
 	$Unattend | Out-File -FilePath "$env:Temp\UpdatePSModule$Name.xml" -Encoding utf8 -Force
 
-	if ($Wait -and $NoExit) {
-		# Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] This window may need to be closed to continue the WinpeStartup process"
-	}
-
+    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Modules' -Message "Updating PowerShell module: $Name $($GalleryPSModule.Version)"
 	if ($Wait) {
 		Start-Process -FilePath wpeinit -Wait -ArgumentList "-unattend:$env:Temp\UpdatePSModule$Name.xml"
+        # The update window can be closed to cancel, so compare the installed version.
+        $currentModule = Get-Module -Name $Name -ListAvailable -ErrorAction Ignore | Sort-Object Version -Descending | Select-Object -First 1
+        if ($currentModule -and ($currentModule.Version -as [version]) -gt ($InstalledModule.Version -as [version])) {
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Modules' -Message "PowerShell module updated: $Name $($currentModule.Version)"
+        }
+        else {
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Modules' -Message "PowerShell module was not updated: $Name"
+        }
 	}
 	else {
 		Start-Process -FilePath wpeinit -ArgumentList "-unattend:$env:Temp\UpdatePSModule$Name.xml"

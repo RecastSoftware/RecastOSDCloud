@@ -9,18 +9,17 @@ function step-finalize-exportofflineosinfo {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
         $StepLogPath = 'C:\Windows\Temp\osdcloud-logs'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Exporting offline Windows inventory reports to:"
-        Write-Host -ForegroundColor DarkGray "  $StepLogPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Exporting Windows inventory reports' -Detail $StepLogPath
 
         $ProgressPhase = 'Reading the current WinPE build number'
         $CurrentOSInfo = Get-Item -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop
         $CurrentOSBuild = $CurrentOSInfo.GetValue('CurrentBuild')
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Current WinPE OS build: $CurrentOSBuild"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE build: $CurrentOSBuild"
+        Write-OSDCloudStatus -Status INFO -Message "WinPE build: $CurrentOSBuild" -LogOnly
 
         if (-not (Test-Path -LiteralPath $StepLogPath -PathType Container -ErrorAction Stop)) {
             $ProgressPhase = 'Creating the offline report directory'
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Creating directory: $StepLogPath"
+            Write-OSDCloudStatus -Status INFO -Message "Creating directory: $StepLogPath" -LogOnly
             New-Item -Path $StepLogPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
         }
 
@@ -61,8 +60,7 @@ function step-finalize-exportofflineosinfo {
         foreach ($ReportDefinition in $Reports) {
             $StepLogFile = Join-Path $StepLogPath $ReportDefinition.FileName
             $ProgressPhase = "Exporting $($ReportDefinition.Name)"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Exporting $($ReportDefinition.Name):"
-            Write-Host -ForegroundColor DarkGray "  $StepLogFile"
+            Write-OSDCloudStatus -Status INFO -Message "Exporting $($ReportDefinition.Name)" -LogOnly -Detail $StepLogFile
 
             try {
                 $ReportData = & $ReportDefinition.Command
@@ -73,20 +71,21 @@ function step-finalize-exportofflineosinfo {
                 }
                 else {
                     'No data returned.' | Out-File -FilePath $StepLogFile -Force -Encoding ascii -ErrorAction Stop
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No data returned"
+                    Write-OSDCloudStatus -Status INFO -Message "$($ReportDefinition.Name) returned no data"
                 }
                 $SucceededReports++
             }
             catch {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Could not export $($ReportDefinition.Name): $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status FAIL -Message "Could not export $($ReportDefinition.Name): $($_.Exception.Message)"
             }
         }
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Reports exported: $SucceededReports of $($Reports.Count)"
+        $reportStatus = if ($SucceededReports -eq $Reports.Count) { 'PASS' } else { 'WARN' }
+        Write-OSDCloudStatus -Status $reportStatus -Message "Windows inventory reports exported: $SucceededReports of $($Reports.Count)"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Offline inventory export failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Offline inventory export failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

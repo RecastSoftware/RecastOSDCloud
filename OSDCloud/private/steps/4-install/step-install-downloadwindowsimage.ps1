@@ -9,8 +9,8 @@ function step-install-downloadwindowsimage {
     #=================================================
     # Is there an OperatingSystem Object?
     if (-not ($OperatingSystemCloudObject)) {
-        Write-Warning "[$(Get-Date -format s)] OperatingSystemCloudObject is not set."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'No operating system is selected'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -25,8 +25,8 @@ function step-install-downloadwindowsimage {
     #=================================================
     # Is there a FilePath?
     if ([string]::IsNullOrWhiteSpace($OperatingSystemFilePath)) {
-        Write-Warning "[$(Get-Date -format s)] OperatingSystemCloudObject does not have a FilePath or Url to validate."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'The selected operating system has no download URL'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -48,8 +48,7 @@ function step-install-downloadwindowsimage {
             $global:OSDCloudWorkflowInvoke.WindowsImagePath = $global:OSDCloudWorkflowInvoke.FileInfoWindowsImage.FullName
             Set-OSDCloudAcquisitionResult -Content OS -Bytes $global:OSDCloudWorkflowInvoke.FileInfoWindowsImage.Length
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Using cached Windows image: $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image:"
-            Write-Host -ForegroundColor DarkGray "  $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
+            Write-OSDCloudStatus -Status PASS -Message 'Using the Windows image from the local cache' -Detail "$($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
             return
         }
     }
@@ -61,12 +60,12 @@ function step-install-downloadwindowsimage {
         $WebRequest = Invoke-WebRequest -Uri $OperatingSystemFilePath -UseBasicParsing -Method Head
         if ($WebRequest.StatusCode -eq 200) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] OperatingSystem download URL is reachable online."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is available online"
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image is available online'
             $IsOnline = $true
         }
     }
     catch {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not available online"
+        Write-OSDCloudStatus -Status INFO -Message 'Windows image is not available online'
     }
     #=================================================
     # Does the file exist on a Drive?
@@ -84,18 +83,18 @@ function step-install-downloadwindowsimage {
 
     if ($MatchingFiles) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Offline OperatingSystem matches found: $(@($MatchingFiles).Count)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is in local cache"
+        Write-OSDCloudStatus -Status PASS -Message 'Windows image is in the local cache'
         $FileInfo = $MatchingFiles | Select-Object -First 1
         $IsOffline = $true
     }
     else {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image is not in local cache"
+        Write-OSDCloudStatus -Status INFO -Message 'Windows image is not in the local cache'
     }
     #=================================================
     # Nothing to do if it is unavailable online and offline
     if ($IsOnline -eq $false -and $IsOffline -eq $false) {
-        Write-Warning "[$(Get-Date -format s)] OperatingSystemCloudObject is not available online or offline."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'Windows image is not available online or in the local cache'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -104,8 +103,7 @@ function step-install-downloadwindowsimage {
         $global:OSDCloudWorkflowInvoke.WindowsImagePath = $global:OSDCloudWorkflowInvoke.FileInfoWindowsImage.FullName
         Set-OSDCloudAcquisitionResult -Content OS -Bytes $FileInfo.Length
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Using offline Windows image: $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image:"
-        Write-Host -ForegroundColor DarkGray "  $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
+        Write-OSDCloudStatus -Status PASS -Message 'Using the Windows image from the local cache' -Detail "$($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
         return
     }
     #=================================================
@@ -126,8 +124,7 @@ function step-install-downloadwindowsimage {
     $USBDrive = Get-DeviceUSBVolume | Where-Object { ($_.FileSystemLabel -match "OSDCloud|USB-DATA") } | `
                 Where-Object { $_.SizeGB -ge 16 } | Where-Object { $_.SizeRemainingGB -ge 10 } | Select-Object -First 1
 
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Source:"
-    Write-Host -ForegroundColor DarkGray "  $OperatingSystemFilePath"
+    Write-OSDCloudStatus -Status INFO -Message 'Windows image source' -LogOnly -Detail $OperatingSystemFilePath
 
     # Returns nothing when Connected Cache is not configured or cannot be used
     $connectedCacheDownload = {
@@ -143,8 +140,7 @@ function step-install-downloadwindowsimage {
     if ($USBDrive) {
         $USBDownloadPath = "$($USBDrive.DriveLetter):\OSDCloud\OS\$($OperatingSystemCloudObject.OperatingSystem)"
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] USB cache drive selected: $($USBDrive.DriveLetter); USBDownloadPath: $USBDownloadPath"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-        Write-Host -ForegroundColor DarkGray "  $USBDownloadPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Downloading the Windows image to the USB drive' -Detail $USBDownloadPath
 
         if (-not (Test-Path $USBDownloadPath)) {
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Creating USB download path: $USBDownloadPath"
@@ -155,7 +151,7 @@ function step-install-downloadwindowsimage {
             try { $cachedDownload = & $connectedCacheDownload $USBDownloadPath }
             catch {
                 # The download helper below has no stall timeout, so a failed cache download ends here
-                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status WARN -Message "$($_.Exception.Message)"
                 return
             }
             if ($cachedDownload) { return $cachedDownload }
@@ -165,8 +161,7 @@ function step-install-downloadwindowsimage {
         if ($SaveWebFile) {
             Set-OSDCloudAcquisitionResult -Content OS -Bytes $SaveWebFile.Length
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Copying cached Windows image from $($SaveWebFile.FullName) to $DownloadPath."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Copying Windows image to:"
-            Write-Host -ForegroundColor DarkGray "  $DownloadPath"
+            Write-OSDCloudStatus -Status INFO -Message 'Copying the Windows image to the local disk' -Detail $DownloadPath
             $null = Invoke-OSDCloudTimedOperation -Name stepOSCopy -Action {
                 Copy-Item -Path $SaveWebFile.FullName -Destination $DownloadPath -Force
             }
@@ -175,13 +170,12 @@ function step-install-downloadwindowsimage {
     }
     else {
         # $SaveWebFile is a FileInfo Object, not a path
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-        Write-Host -ForegroundColor DarkGray "  $DownloadPath"
+        Write-OSDCloudStatus -Status INFO -Message 'Downloading the Windows image' -Detail $DownloadPath
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloading Windows image directly to $DownloadPath."
         $SaveWebFile = Invoke-OSDCloudTimedOperation -Name stepOSDownload -CachedFilePath (Join-Path $DownloadPath $FileName) -Action {
             try { $cachedDownload = & $connectedCacheDownload $DownloadPath }
             catch {
-                Write-Host -ForegroundColor Green "[$(Get-Date -format s)] [WARN] $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status WARN -Message "$($_.Exception.Message)"
                 return
             }
             if ($cachedDownload) { return $cachedDownload }
@@ -192,8 +186,8 @@ function step-install-downloadwindowsimage {
     #=================================================
     # Do we have FileInfo for the downloaded file?
     if (-not ($FileInfo)) {
-        Write-Warning "[$(Get-Date -format s)] Unable to download the WindowsImage from the Internet."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'Windows image could not be downloaded'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -203,40 +197,41 @@ function step-install-downloadwindowsimage {
     $global:OSDCloudWorkflowInvoke.WindowsImagePath = $global:OSDCloudWorkflowInvoke.FileInfoWindowsImage.FullName
     Set-OSDCloudAcquisitionResult -Content OS -Bytes $FileInfo.Length
     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Downloaded Windows image path: $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Windows image:"
-    Write-Host -ForegroundColor DarkGray "  $($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
+    Write-OSDCloudStatus -Status PASS -Message 'Windows image downloaded' -Detail "$($global:OSDCloudWorkflowInvoke.WindowsImagePath)"
     #=================================================
     # Check the File Hash
     if ($OperatingSystemCloudObject.Sha1) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Validating SHA1 hash for $($FileInfo.FullName)."
+        Write-OSDCloudStatus -Status INFO -Message 'Verifying the Windows image SHA1'
         $FileHash = (Get-FileHash -Path $FileInfo.FullName -Algorithm SHA1).Hash
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expected SHA1: $($OperatingSystemCloudObject.Sha1)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Actual SHA1:   $FileHash"
+        Write-OSDCloudStatus -Status INFO -Message "Expected SHA1: $($OperatingSystemCloudObject.Sha1)" -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "Actual SHA1:   $FileHash" -LogOnly
 
         if ($OperatingSystemCloudObject.Sha1 -notmatch $FileHash) {
-            Write-Warning "[$(Get-Date -format s)] Unable to deploy this Operating System."
-            Write-Warning "[$(Get-Date -format s)] Downloaded ESD SHA1 does not match the verified Microsoft ESD SHA1."
-            Write-Warning 'Press Ctrl+C to exit OSDCloud'
+            Write-OSDCloudStatus -Status FAIL -Message 'This operating system cannot be deployed'
+            Write-OSDCloudStatus -Status FAIL -Message 'Downloaded Windows image does not match the SHA1 hash from Microsoft'
+            Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
             Start-Sleep -Seconds 86400
         }
         else {
-            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] SHA1 verified"
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image SHA1 verified'
         }
     }
     if ($OperatingSystemCloudObject.Sha256) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Validating SHA256 hash for $($FileInfo.FullName)."
+        Write-OSDCloudStatus -Status INFO -Message 'Verifying the Windows image SHA256'
         $FileHash = (Get-FileHash -Path $FileInfo.FullName -Algorithm SHA256).Hash
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expected SHA256: $($OperatingSystemCloudObject.Sha256)"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Actual SHA256:   $FileHash"
+        Write-OSDCloudStatus -Status INFO -Message "Expected SHA256: $($OperatingSystemCloudObject.Sha256)" -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "Actual SHA256:   $FileHash" -LogOnly
 
         if ($OperatingSystemCloudObject.Sha256 -notmatch $FileHash) {
-            Write-Warning "[$(Get-Date -format s)] Unable to deploy this Operating System."
-            Write-Warning "[$(Get-Date -format s)] Downloaded ESD SHA256 does not match the verified Microsoft ESD SHA256."
-            Write-Warning 'Press Ctrl+C to exit OSDCloud'
+            Write-OSDCloudStatus -Status FAIL -Message 'This operating system cannot be deployed'
+            Write-OSDCloudStatus -Status FAIL -Message 'Downloaded Windows image does not match the SHA256 hash from Microsoft'
+            Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
             Start-Sleep -Seconds 86400
         }
         else {
-            Write-Host -ForegroundColor Green "[$(Get-Date -format s)] SHA256 verified"
+            Write-OSDCloudStatus -Status PASS -Message 'Windows image SHA256 verified'
         }
     }
     #=================================================

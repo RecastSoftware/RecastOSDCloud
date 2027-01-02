@@ -158,7 +158,7 @@ Describe 'OSDCloud WinPE required profile selection' -Skip:([Threading.Thread]::
         } | Out-Null
 
         Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
-            $Status -eq 'PASS' -and $Stage -eq 'OSDCloud WinPE' -and $Message -like 'Selector ready (*s)'
+            $Status -eq 'PASS' -and $Stage -eq 'OSDCloud WinPE' -and $Message -like 'Profile selector ready (*s)'
         }
     }
 

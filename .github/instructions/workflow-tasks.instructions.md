@@ -145,7 +145,8 @@ function step-phase-action {
 ```
 
 - Do **not** add comment-based help to step functions (they are internal, not exported cmdlets).
-- Do **not** break execution with `throw` for non-fatal conditions; use `Write-Warning` and continue.
+- Do **not** break execution with `throw` for non-fatal conditions; use `Write-OSDCloudStatus -Status WARN` and continue.
+- Write console output with `Write-OSDCloudStatus`, not `Write-Host` or `Write-Warning`. The workflow loop already shows the step name as a heading. See "Console Output" in the `osdcloud-style` skill.
 - Read `$global:OSDCloudCurrentStep` at the top — it is set by `Invoke-OSDCloudWorkflowTask` before each step call.
 - Steps that are destructive (disk clear, reformat) should validate preconditions before proceeding.
 

@@ -43,17 +43,16 @@ function step-install-getwindowsimageindex {
 
     # Do we have a WindowsImage to test?
     if ($null -eq $ImagePath) {
-        Write-Warning "[$(Get-Date -format s)] WindowsImage does not have an ImagePath."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'There is no Windows image path'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
     #=================================================
     # Does the Path exist?
     if (-not (Test-Path $ImagePath)) {
-        Write-Warning "[$(Get-Date -format s)] WindowsImage does not exist at the ImagePath."
-        Write-Warning $ImagePath
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message "Windows image was not found: $ImagePath"
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -64,9 +63,9 @@ function step-install-getwindowsimageindex {
         $WindowsImage = Get-WindowsImage -ImagePath $ImagePath -ErrorAction Stop
     }
     catch {
-        Write-Warning "[$(Get-Date -format s)] Unable to verify the Windows Image using Get-WindowsImage."
-        Write-Warning "[$(Get-Date -format s)] $_"
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'Windows image could not be read'
+        Write-OSDCloudStatus -Status FAIL -Message $_
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }
@@ -78,6 +77,7 @@ function step-install-getwindowsimageindex {
     if ($WindowsImageCount -eq 1) {
         # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDCloud only found a single ImageIndex to expand"
         $global:OSDCloudWorkflowInvoke.WindowsImageIndex = 1
+        Write-OSDCloudStatus -Status PASS -Message 'Image index selected: 1 (only image)'
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Single image found; WindowsImageIndex set to 1."
         return
     }
@@ -101,13 +101,13 @@ function step-install-getwindowsimageindex {
             $global:OSDCloudWorkflowInvoke.WindowsImage = $MatchingWindowsImage
             $global:OSDCloudWorkflowInvoke.WindowsImageIndex = $MatchingWindowsImage.ImageIndex
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] EditionId match set WindowsImageIndex to $($global:OSDCloudWorkflowInvoke.WindowsImageIndex)."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] EditionId $EditionId is ImageIndex $($global:OSDCloudWorkflowInvoke.WindowsImageIndex)"
+            Write-OSDCloudStatus -Status PASS -Message "Image index selected: $($global:OSDCloudWorkflowInvoke.WindowsImageIndex) ($EditionId)"
             return
         }
     }
     #=================================================
     # Unable to determine which ImageIndex to apply, so prompt the user to select the ImageIndex
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Select the Windows image to expand"
+    Write-OSDCloudStatus -Status INFO -Message 'Select the Windows image to apply'
     $SelectWindowsImage = $WindowsImage | Where-Object { $_.ImageSize -gt 3000000000 }
 
     if ($SelectWindowsImage) {
@@ -125,8 +125,8 @@ function step-install-getwindowsimageindex {
     }
     #=================================================
     # Everything we tried failed, so exit OSDCloud
-    Write-Warning "[$(Get-Date -format s)] Unable to determine the ImageIndex to apply."
-    Write-Warning 'Press Ctrl+C to exit OSDCloud'
+    Write-OSDCloudStatus -Status FAIL -Message 'The image index to apply could not be determined'
+    Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
     Start-Sleep -Seconds 86400
     exit
     #=================================================

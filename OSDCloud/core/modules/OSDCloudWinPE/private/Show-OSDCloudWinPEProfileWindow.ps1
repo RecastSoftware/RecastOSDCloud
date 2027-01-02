@@ -1260,7 +1260,7 @@ foreach ($interfaceName in $InterfaceNames) {
 
     $window.Add_ContentRendered({
             if ($StartupStopwatch) {
-                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'OSDCloud WinPE' -Message ('Selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
+                Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'OSDCloud WinPE' -Message ('Profile selector ready ({0:N1}s)' -f $StartupStopwatch.Elapsed.TotalSeconds)
             }
             if ($wifiPage.Visibility -eq 'Visible') {
                 [void]$wifiNetworkList.Focus()

@@ -76,6 +76,7 @@ Describe 'Disk confirmation duration' {
             $null = $powershell.AddScript({
                 param ($Root, $Mode)
                 . "$Root\..\..\Invoke-OSDCloudTimedOperation.ps1"
+                . "$Root\..\..\core\Write-OSDCloudStatus.ps1"
                 . "$Root\step-preinstall-cleartargetdisk.ps1"
                 $env:SystemDrive = 'X:'
                 $global:OSDCloudWorkflowInvoke = [ordered]@{ Force = $Mode -in @('Force', 'ForceConfirm'); DeploymentDiskNumber = 0; Durations = @{} }
@@ -117,6 +118,7 @@ Describe 'Disk confirmation duration' {
 
 Describe 'Storage-free target disk clearing' {
     BeforeAll {
+        . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
         . "$PSScriptRoot\..\..\disk\OSDCloudPreinstallDisk.ps1"
         . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
         . "$PSScriptRoot\step-preinstall-cleartargetdisk.ps1"
@@ -148,8 +150,9 @@ Describe 'Storage-free target disk clearing' {
 
     It 'does not clear disks in full Windows even when force is enabled' {
         $env:SystemDrive = 'C:'
-        step-preinstall-cleartargetdisk -Confirm:$false -WarningVariable warnings -WarningAction SilentlyContinue
-        $warnings | Should -Match 'only supported in WinPE'
+        Mock Write-OSDCloudStatus {}
+        step-preinstall-cleartargetdisk -Confirm:$false
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*only supported in WinPE*' }
         Should -Invoke Get-OSDCloudPreinstallDiskInventory -Times 0 -Exactly
         Should -Invoke Invoke-OSDCloudPreinstallDiskPart -Times 0 -Exactly
     }

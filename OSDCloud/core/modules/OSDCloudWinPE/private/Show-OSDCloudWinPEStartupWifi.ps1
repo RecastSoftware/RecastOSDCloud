@@ -29,11 +29,9 @@ function Show-OSDCloudWinPEStartupWifi {
     #=================================================
     # Test-OSDCloudWinPEInternetConnection
     if (Test-OSDCloudWinPEInternetConnection -Uri 'google.com') {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com success. Device is already connected to the Internet"
         $StartOSDCloudWifi = $false
     }
     else {
-        # Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Ping google.com failed. Will attempt to connect to a Wireless Network"
         $StartOSDCloudWifi = $true
     }
     #=================================================
@@ -59,10 +57,7 @@ function Show-OSDCloudWinPEStartupWifi {
         }
 
         if (!$StartOSDCloudWifi) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Wi-Fi cannot be enabled due to missing components"
-            if ($MissingDlls.Count -gt 0) {
-                Write-Host -ForegroundColor Yellow "[$(Get-Date -format s)] [WARN] Missing DLL files: $($MissingDlls -join ', ')"
-            }
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wi-Fi is not available: WinPE has no wireless components' -Detail "Missing: $($MissingDlls -join ', ')"
         }
     }
     #=================================================
@@ -70,14 +65,14 @@ function Show-OSDCloudWinPEStartupWifi {
     if ($StartOSDCloudWifi) {
         if ($WirelessConnect) {
             #TODO - Enable functionality for WirelessConnect.exe
-            Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting WirelessConnect.exe"
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Starting WirelessConnect.exe'
             $childCommand = New-OSDCloudWinPEChildCommand -Command 'Invoke-OSDCloudWinPEWifi -WirelessConnect' -Private
             $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($childCommand))
             Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-EncodedCommand', $encodedCommand) -Wait
         }
         elseif ($WifiProfile) {
             #TODO - Enable functionality for Wi-Fi profile connection
-            Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Starting Wi-Fi profile"
+            Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message 'Starting Wi-Fi profile'
             $Global:WifiProfile = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -ne 'C' } | ForEach-Object {
                 Get-ChildItem "$($_.Root)OSDCloud\Config\Scripts" -Include "WiFiProfile.xml" -File -Recurse -Force -ErrorAction Ignore
             }
@@ -95,7 +90,7 @@ function Show-OSDCloudWinPEStartupWifi {
     }
     #=================================================
     # Initialize Network Connections
-    Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] Initialize network connections"
+    Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Network' -Message 'Checking the network connection'
     $timeout = 0
     while ($timeout -lt 20) {
         Start-Sleep -Seconds $timeout
@@ -103,17 +98,17 @@ function Show-OSDCloudWinPEStartupWifi {
 
         $IP = Test-Connection -ComputerName $(HOSTNAME) -Count 1 | Select-Object -ExpandProperty IPV4Address
         if ($null -eq $IP) {
-            Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] [WARN] Network adapter error"
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Network' -Message 'No network address found'
             Start-Sleep -Seconds 2
         }
         elseif ($IP.IPAddressToString.StartsWith('169.254') -or $IP.IPAddressToString.Equals('127.0.0.1')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No IP address from DHCP. Renewing lease."
+            Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Network' -Message 'No IP address from DHCP; renewing the lease'
             ipconfig /release | Out-Null
             ipconfig /renew | Out-Null
             Start-Sleep -Seconds 2
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Network renewed with IP: $($IP.IPAddressToString)"
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Network' -Message "Network connected: $($IP.IPAddressToString)"
             Start-Sleep -Seconds 2
             break
         }

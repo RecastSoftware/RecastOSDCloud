@@ -1,6 +1,6 @@
 ---
 name: osdcloud-style
-description: 'Apply the Deploy-OSDCloud WPF visual style. Use whenever adding, editing, or reviewing the deployment settings GUI, workflow MainWindow.xaml or MainWindow.ps1, Device and Identity tabs, OS and driver-pack selectors, menus, logo, Start button, typography, colors, spacing, resizing, keyboard focus, or accessibility. Preserve workflow-specific UI overrides and distinguish the default light deployment UX from the dark OSDCloud WinPE and OSDCloud Boot builder.'
+description: 'Apply the Deploy-OSDCloud WPF visual style. Use whenever adding, editing, or reviewing the deployment settings GUI, workflow MainWindow.xaml or MainWindow.ps1, Device and Identity tabs, OS and driver-pack selectors, menus, logo, Start button, typography, colors, spacing, resizing, keyboard focus, or accessibility, and for the Deploy-OSDCloud console output, check lines, workflow step messages, and osdcloud-deploy.log. Preserve workflow-specific UI overrides and distinguish the default light deployment UX from the dark OSDCloud WinPE and OSDCloud Boot builder.'
 ---
 
 # OSDCloud Deployment Style
@@ -147,6 +147,45 @@ Preserve these named controls and their existing event/data contracts:
   time stays excluded from deployment execution timing.
 - Never run disk preparation, workflow tasks, downloads, shell launches, or
   real deployment to verify a control's appearance.
+
+## Console Output
+
+The PowerShell window behind the settings window follows the same check-line
+design as OSDCloud Boot and OSDCloud WinPE.
+
+- Write every line with
+  [Write-OSDCloudStatus](../../../OSDCloud/private/core/Write-OSDCloudStatus.ps1),
+  not `Write-Host`. The workflow loop writes each step name as a heading, so a
+  step does not repeat its own name.
+
+  | Status | Mark | Use for |
+  |---|---|---|
+  | `HEADING` | none, DarkCyan | A phase or a workflow step |
+  | `PASS` | green `√` | Something that succeeded or was verified |
+  | `INFO` | gray `…` | Work under way, a fact, or a skipped option |
+  | `WARN` | yellow `!` | Deployment continues without the expected result |
+  | `FAIL` | red `×` | A failure |
+
+- Write `PASS` only after the work succeeded. Check `$LASTEXITCODE` first when
+  a native tool did the work.
+- Keep a line short and in plain words: "Windows image is in the local cache",
+  not a variable or object name. Do not add a time, a function name, or a final
+  period to a single sentence.
+- Put paths, URLs, hashes, hardware IDs and tool output in `-Detail`, or use
+  `-LogOnly` for a whole line. They go to
+  `$env:TEMP\osdcloud-logs\osdcloud-deploy.log`. Never log passwords or keys.
+- When a step stops the deployment, write what is wrong as `FAIL`, then
+  `Press Ctrl+C to exit OSDCloud` as `INFO`.
+- Workflow steps use `WARN`. Shared data functions (device, disk inventory,
+  cache, catalog and license functions) and a failed workflow in
+  Deploy-OSDCloud keep `Write-Warning`, because callers read the warning stream.
+- Keep tables that the user chooses from, prompts, curl progress, and the final
+  results list on the console.
+- Keep PowerShell files ASCII: marks come from character codes in the helper.
+  WinPE console fonts have no check mark, so do not replace `√` with `✓`.
+- Tests that load a converted function must also load the helper.
+  `Write-OSDCloudStatus.Tests.ps1` fails when a workflow step uses `Write-Host`
+  or `Write-Warning`.
 
 ## Implementation Workflow
 

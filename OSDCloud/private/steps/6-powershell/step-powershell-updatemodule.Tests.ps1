@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-powershell-updatemodule.ps1"
 }
 
@@ -9,7 +10,7 @@ Describe 'step-powershell-updatemodule repository selection' {
         $script:lookupFailure = $null
         $script:saveFailure = $null
         Mock Write-Host {}
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         Mock Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200 } }
         Mock Test-Path { $true }
         Mock Get-ChildItem { [pscustomobject]@{ Name = 'PackageManagement' } }
@@ -107,7 +108,7 @@ Describe 'step-powershell-updatemodule repository selection' {
         step-powershell-updatemodule
 
         Should -Invoke Save-Module -Times 0 -Exactly
-        Should -Invoke Write-Warning -Times 0 -Exactly
+        Should -Invoke Write-OSDCloudStatus -Times 0 -Exactly -ParameterFilter { $Status -in 'WARN', 'FAIL' }
     }
 
     It 'reports repository failures instead of selecting an unverified version' {
@@ -117,8 +118,8 @@ Describe 'step-powershell-updatemodule repository selection' {
         step-powershell-updatemodule
 
         Should -Invoke Save-Module -Times 0 -Exactly
-        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter {
-            $Message -like '*PSGalleryPE is unavailable*'
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Message -like '*PSGalleryPE is unavailable*'
         }
     }
 
@@ -129,8 +130,8 @@ Describe 'step-powershell-updatemodule repository selection' {
 
         step-powershell-updatemodule
 
-        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter {
-            $Message -like '*Download failed*'
+        Should -Invoke Write-OSDCloudStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Message -like '*Download failed*'
         }
     }
 }

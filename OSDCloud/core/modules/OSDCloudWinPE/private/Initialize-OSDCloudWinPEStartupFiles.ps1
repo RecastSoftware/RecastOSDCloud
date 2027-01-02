@@ -69,10 +69,18 @@ function Initialize-OSDCloudWinPEStartupFiles {
             if (Test-Path -Path $contentFolder -PathType Container) {
                 Write-Verbose "[$($MyInvocation.MyCommand.Name)] Found content folder: $contentFolder"
 
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Files:"
-                Write-Host -ForegroundColor DarkGray "  $contentFolder"
+                Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Files' -Message "Copying startup files from ${letter}:" -Detail $contentFolder
                 # Write-Verbose "[$($MyInvocation.MyCommand.Name)] Copying content from $contentFolder to $destination"
+                $global:LASTEXITCODE = 0
                 Invoke-OSDCloudWinPERobocopy -Source $contentFolder -Destination $destination
+                # Robocopy reports success with exit codes 0 through 7.
+                $copyExitCode = $global:LASTEXITCODE
+                if ($copyExitCode -ge 8) {
+                    Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Files' -Message "Some startup files were not copied from ${letter}:" -Detail "robocopy.exe exit code $copyExitCode"
+                }
+                else {
+                    Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Files' -Message "Startup files copied from ${letter}:" -Detail "robocopy.exe exit code $copyExitCode"
+                }
             }
         }
     }

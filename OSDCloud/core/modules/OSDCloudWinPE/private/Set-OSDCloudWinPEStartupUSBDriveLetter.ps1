@@ -74,6 +74,7 @@ function Set-OSDCloudWinPEStartupUSBDriveLetter {
     $candidateLetters = [char[]](72..90)
     $resultCount = 0
     $failureCount = 0
+    $changedLetters = [System.Collections.Generic.List[string]]::new()
 
     foreach ($usbPartition in $usbPartitions) {
         $newLetter = $null
@@ -102,14 +103,18 @@ function Set-OSDCloudWinPEStartupUSBDriveLetter {
         }
 
         try {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] USB drive letter: $oldLetter -> $newLetter"
             Set-Partition -DiskNumber $usbPartition.DiskNumber -PartitionNumber $usbPartition.PartitionNumber -NewDriveLetter $newLetter -ErrorAction Stop
+            $changedLetters.Add("$oldLetter to $newLetter")
             $resultCount += 1
         }
         catch {
             Write-Warning "Set-OSDCloudWinPEStartupUSBDriveLetter: Failed to reassign Disk $($usbPartition.DiskNumber) Partition $($usbPartition.PartitionNumber) from $oldLetter to $newLetter. $($_.Exception.Message)"
             $failureCount += 1
         }
+    }
+
+    if ($changedLetters.Count) {
+        Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'USB' -Message "USB drive letters changed: $($changedLetters -join ', ')"
     }
 
     Write-Verbose "[$($MyInvocation.MyCommand.Name)] Complete (Success=$resultCount, Failed=$failureCount)"

@@ -143,16 +143,16 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     catch {
         throw "Cannot identify the WinPE boot source drive: $($_.Exception.Message)"
     }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE boot source: PEBootType=$($bootInfo.PEBootType); PEBootRamdiskSourceDrive=$($bootInfo.PEBootRamdiskSourceDrive); SystemDrive=$env:SystemDrive; IgnoreSavedUsb=$IgnoreSavedUsb"
+    Write-OSDCloudStatus -Status INFO -Message "WinPE boot source: PEBootType=$($bootInfo.PEBootType); PEBootRamdiskSourceDrive=$($bootInfo.PEBootRamdiskSourceDrive); SystemDrive=$env:SystemDrive; IgnoreSavedUsb=$IgnoreSavedUsb" -LogOnly
     if (-not $bootInfo.PSObject.Properties['PEBootRamdiskSourceDrive'] -or
         [string]::IsNullOrWhiteSpace([string]$bootInfo.PEBootRamdiskSourceDrive)) {
         if ($bootInfo.PEBootType -eq 'Ramdisk:OpticalDrive') {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports optical boot; no physical source disk is protected."
+            Write-OSDCloudStatus -Status INFO -Message 'WinPE reports optical boot; no physical source disk is protected' -LogOnly
             return
         }
         # wpeutil UpdateBootInfo records these types only when a PXE server reply is present.
         if ($bootInfo.PEBootType -in @('Remote', 'RemoteV6')) {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE reports network boot; no physical source disk is protected."
+            Write-OSDCloudStatus -Status INFO -Message 'WinPE reports network boot; no physical source disk is protected' -LogOnly
             return
         }
         throw "Cannot identify the WinPE boot source drive: the source drive is not recorded (PEBootType=$($bootInfo.PEBootType))."
@@ -179,7 +179,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
             [uint64]$matches[0].Size -ne [uint64]$saved.Size) {
             throw "WinPE boot source drive $sourceLetter no longer matches its saved USB disk identity."
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter maps to disk $($matches[0].Index) using saved USB identity; Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing."
+        Write-OSDCloudStatus -Status INFO -Message "WinPE source $sourceLetter maps to disk $($matches[0].Index) using saved USB identity; Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing." -LogOnly
         return [int]$matches[0].Index
     }
 
@@ -203,7 +203,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
         if ($volumeIds.Count -ne 1 -or $volumeIds[0] -ne $move.VolumeId) {
             throw "WinPE boot source drive $sourceLetter no longer matches its reassigned volume identity."
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter was reassigned to $($move.DriveLetter)."
+        Write-OSDCloudStatus -Status INFO -Message "WinPE source $sourceLetter was reassigned to $($move.DriveLetter)" -LogOnly
         $sourceLetter = $move.DriveLetter
     }
 
@@ -212,7 +212,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     if ($logicalDisks.Count -ne 1) {
         throw "WinPE boot source drive $sourceLetter is unavailable or ambiguous."
     }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source drive $sourceLetter : DriveType=$($logicalDisks[0].DriveType); Label=$($logicalDisks[0].VolumeName); FileSystem=$($logicalDisks[0].FileSystem)"
+    Write-OSDCloudStatus -Status INFO -Message "WinPE source drive $sourceLetter : DriveType=$($logicalDisks[0].DriveType); Label=$($logicalDisks[0].VolumeName); FileSystem=$($logicalDisks[0].FileSystem)" -LogOnly
     if ($logicalDisks[0].DriveType -eq 5) {
         if ($bootInfo.PEBootType -ne 'Ramdisk:OpticalDrive') {
             throw "WinPE boot source drive $sourceLetter is optical, but its boot type is not verified."
@@ -228,7 +228,7 @@ function Get-OSDCloudPreinstallBootSourceDiskNumber {
     if ($matches.Count -ne 1) {
         throw "WinPE boot source drive $sourceLetter cannot be mapped to one physical disk."
     }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] WinPE source $sourceLetter maps to disk $($matches[0].Index), partition $($partitions[0].DeviceID); Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing."
+    Write-OSDCloudStatus -Status INFO -Message "WinPE source $sourceLetter maps to disk $($matches[0].Index), partition $($partitions[0].DeviceID); Model=$($matches[0].Model); PNPDeviceID=$($matches[0].PNPDeviceID). This disk is protected from clearing." -LogOnly
     return [int]$matches[0].Index
 }
 
@@ -478,11 +478,7 @@ function Invoke-OSDCloudPreinstallDiskPart {
         $file.Dispose()
     }
     $outputPath = [System.IO.Path]::ChangeExtension($scriptPath, '.log')
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart script: $scriptPath"
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart output log: $outputPath"
-    foreach ($command in $Commands) {
-        Write-Host -ForegroundColor DarkGray "  DiskPart> $command"
-    }
+    Write-OSDCloudStatus -Status INFO -Message 'Running DiskPart' -LogOnly -Detail (@("Script: $scriptPath", "Output log: $outputPath") + @($Commands | ForEach-Object { "DiskPart> $_" }))
     $global:LASTEXITCODE = -1
     $nativeError = $null
     $output = @()
@@ -494,10 +490,7 @@ function Invoke-OSDCloudPreinstallDiskPart {
         $output += $_.Exception.Message
     }
     $exitCode = $LASTEXITCODE
-    foreach ($line in $output) {
-        Write-Host -ForegroundColor DarkGray ([string]$line)
-    }
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart exit code: $exitCode"
+    Write-OSDCloudStatus -Status INFO -Message "DiskPart exit code: $exitCode" -LogOnly -Detail @($output | ForEach-Object { [string]$_ })
     try {
         $logText = @("Script: $scriptPath", 'Commands:') + $Commands + @('Output:') +
             @($output | ForEach-Object { [string]$_ }) + @("Exit code: $exitCode")

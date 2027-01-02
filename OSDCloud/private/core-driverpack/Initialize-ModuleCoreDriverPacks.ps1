@@ -44,7 +44,7 @@ function Initialize-ModuleCoreDriverPacks {
         [System.String]$OSDProduct = $global:OSDCoreDevice.OSDProduct
     )
     #=================================================
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DriverPack catalog: $OSDManufacturer $ProcessorArchitecture"
+    Write-OSDCloudStatus -Status INFO -Message "Loading the driver pack catalog: $OSDManufacturer $ProcessorArchitecture" -LogOnly
     #=================================================
     [System.String]$GenericDriverPackJson = Join-Path $($MyInvocation.MyCommand.Module.ModuleBase) 'core\driverpacks\generic.json'
 

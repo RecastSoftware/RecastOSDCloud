@@ -86,7 +86,7 @@ OSDCloud gathers device information locally through WMI/CIM and related Windows 
 - Operating system, time zone, keyboard, and system environment details
 - Deployment selections, workflow settings, downloaded file paths, and step results
 
-Diagnostic files are written under `$env:TEMP\osdcloud-logs`. When an `OSDCloudLogs` folder is available on a writable drive, logs may also be copied to `OSDCloudLogs\<device serial number>`. These local logs can contain device identifiers and environment details. They are not sent to PostHog by OSDCloud, but they may be visible to anyone with access to the deployment media, local disk, network share, or copied log package.
+Diagnostic files are written under `$env:TEMP\osdcloud-logs`. When an `OSDCloudLogs` folder is available on a writable drive, logs may also be copied to `OSDCloudLogs\<device serial number>`. These local logs can contain device identifiers and environment details. `osdcloud-deploy.log` records deployment detail such as disk serial numbers, file paths, download URLs and the output of deployment tools. They are not sent to PostHog by OSDCloud, but they may be visible to anyone with access to the deployment media, local disk, network share, or copied log package.
 
 Device inventory snapshots (`OSDCoreDevice.xml` and `OSDCoreDevice.json`) are saved with the diagnostic logs and can contain the raw UUID, local network details, and the license GUID copied from the WinPE environment. Autopilot inventory artifacts may also be copied to the log folder when hardware-hash collection is available.
 
@@ -102,7 +102,7 @@ log directory and are accessible to anyone with access to those locations.
 
 Some graphical workflow screens display the device serial number, UUID, and hardware hash when available and provide copy-to-clipboard actions for operator convenience. Displaying or copying these values is local to the deployment session.
 
-The bundled OSDCloud WinPE runtime can import WLAN profiles from the boot image and use profiles configured for automatic connection. Those profiles may contain Wi-Fi passwords. The bundled OSDCloud Post runtime can run Windows Update or operator-provided applications and scripts after deployment when configured. Its diagnostic logs remain under the deployed system's `Windows\Temp\osdcloud-logs`. Operator-provided code can make its own network requests; the analytics limits above do not govern that code.
+The bundled OSDCloud WinPE runtime can import WLAN profiles from the boot image and use profiles configured for automatic connection. Those profiles may contain Wi-Fi passwords. Its startup log, `X:\Windows\Temp\osdcloudwinpe-startup.log`, can contain Wi-Fi network names, network adapter details, IP addresses, and file paths, but not Wi-Fi passwords. The log is in the WinPE RAM disk and is lost at restart. The bundled OSDCloud Post runtime can run Windows Update or operator-provided applications and scripts after deployment when configured. Its diagnostic logs remain under the deployed system's `Windows\Temp\osdcloud-logs`. Operator-provided code can make its own network requests; the analytics limits above do not govern that code.
 
 When `OSDCLOUD_DOCACHEHOST` is set, OSDCloud requests Microsoft content from that
 operator-provided Connected Cache over HTTP, and writes the cache host name to the

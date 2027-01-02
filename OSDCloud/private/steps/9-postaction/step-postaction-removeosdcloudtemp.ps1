@@ -9,23 +9,22 @@ function step-postaction-removeosdcloudtemp {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Start"
         $Step = $global:OSDCloudCurrentStep
         $Path = 'C:\Windows\Temp\osdcloud'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Checking for temporary files:"
-        Write-Host -ForegroundColor DarkGray "  $Path"
+        Write-OSDCloudStatus -Status INFO -Message 'Checking for temporary files' -LogOnly -Detail $Path
 
         if (Test-Path -LiteralPath $Path -PathType Container -ErrorAction Stop) {
             $FileCount = @(Get-ChildItem -LiteralPath $Path -File -Recurse -Force -ErrorAction SilentlyContinue).Count
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing $FileCount temporary file(s)"
+            Write-OSDCloudStatus -Status INFO -Message "Removing $FileCount temporary file(s)" -LogOnly
             $ProgressPhase = 'Removing the OSDCloud temporary directory'
             Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Temporary files removed"
+            Write-OSDCloudStatus -Status PASS -Message "Temporary files removed: $FileCount files"
         }
         else {
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] No temporary files to remove"
+            Write-OSDCloudStatus -Status INFO -Message 'No temporary files to remove'
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Temporary file cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "Temporary file cleanup failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     #=================================================
 }

@@ -2,6 +2,7 @@ BeforeAll {
     $moduleRoot = Join-Path $PSScriptRoot '..\..'
     $testModule = New-Module -Name DiskParameterDeploymentTests -ArgumentList $moduleRoot -ScriptBlock {
         param ($ModuleRoot)
+        . "$ModuleRoot\private\core\Write-OSDCloudStatus.ps1"
         . "$ModuleRoot\public\WinOS\Deploy-OSDCloud.ps1"
         . "$ModuleRoot\private\Initialize-OSDCloudResults.ps1"
         . "$ModuleRoot\private\Update-OSDCloudResults.ps1"
@@ -67,7 +68,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Mock Export-OSDCloudResults {} -ModuleName DiskParameterDeploymentTests
         Mock Send-OSDCloudResults {} -ModuleName DiskParameterDeploymentTests
         Mock Export-Clixml {} -ModuleName DiskParameterDeploymentTests
-        Mock Out-File {} -ModuleName DiskParameterDeploymentTests
+        Mock Out-File {} -ModuleName DiskParameterDeploymentTests -RemoveParameterType Encoding
         Mock Test-Path { $true } -ModuleName DiskParameterDeploymentTests
         Mock Remove-Item {} -ModuleName DiskParameterDeploymentTests
         Mock Write-Host {} -ModuleName DiskParameterDeploymentTests
@@ -153,6 +154,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         param ($CLI)
         Mock Invoke-OSDCloudWorkflowUI { $global:OSDCloudDeploy.TimeStart = Get-Date } -ModuleName DiskParameterDeploymentTests
         Mock Invoke-OSDCloudWorkflowTask { throw 'Synthetic workflow failure' } -ModuleName DiskParameterDeploymentTests
+        Mock Write-OSDCloudStatus {} -ModuleName DiskParameterDeploymentTests
         if ($CLI) {
             { Deploy-OSDCloud -CLI } | Should -Throw '*Synthetic workflow failure*'
         }
@@ -164,6 +166,9 @@ Describe 'Deploy-OSDCloud disk parameters' {
         $global:OSDCloudResults.IsComplete | Should -BeFalse
         $global:OSDCloudResults.EndTimeUtc | Should -Not -BeNullOrEmpty
         Should -Invoke Format-List -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
+        Should -Invoke Write-OSDCloudStatus -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'FAIL' -and $LogOnly -and $Message -like '*Synthetic workflow failure*'
+        }
         $global:OSDCloudResults.totalDurationRAW | Should -BeOfType ([long])
         Should -Invoke Send-OSDCloudResults -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly
     }
@@ -344,7 +349,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Should -Invoke Get-Volume -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Get-ChildItem -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*updating the OS catalog*' -or $Object -like '*OS catalog saved to*'
+            $Object -like '*operating system catalog*'
         }
     }
 
@@ -373,7 +378,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         }
         Should -Invoke Initialize-DeployOSDCloud -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter { $OSLanguageCode -eq 'fr-FR' }
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter {
-            $Object -like '*has set the OSLanguageCode to fr-FR*'
+            $Object -like 'Recast: Windows language set to fr-FR*'
         }
     }
 
@@ -404,7 +409,7 @@ Describe 'Deploy-OSDCloud disk parameters' {
         Should -Invoke Convert-KeyboardLayoutToLanguageCode -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly
         Should -Invoke Initialize-DeployOSDCloud -ModuleName DiskParameterDeploymentTests -Times 1 -Exactly -ParameterFilter { $OSLanguageCode -eq 'en-US' }
         Should -Invoke Write-Host -ModuleName DiskParameterDeploymentTests -Times 0 -Exactly -ParameterFilter {
-            $Object -like '*has set the OSLanguageCode*'
+            $Object -like '*Windows language set to*'
         }
     }
 

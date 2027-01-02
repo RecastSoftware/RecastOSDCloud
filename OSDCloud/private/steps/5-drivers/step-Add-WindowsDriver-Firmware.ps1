@@ -8,7 +8,7 @@ function step-Add-WindowsDriver-Firmware {
     $Step = $global:OSDCloudCurrentStep
     if ($global:OSDCloudWorkflowInvoke.SkipFirmwareUpdate -eq $true) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] SkipFirmwareUpdate is true."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Skipping firmware updates (-SkipFirmwareUpdate)"
+        Write-OSDCloudStatus -Status INFO -Message 'Firmware updates skipped (-SkipFirmwareUpdate)'
         return
     }
 
@@ -23,7 +23,7 @@ function step-Add-WindowsDriver-Firmware {
             New-Item -ItemType Directory -Path $LogPath -Force | Out-Null
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver from firmware driver path."
-        Add-WindowsDriver -Path "C:\" -Driver "$DriverPath" -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-firmware.log" -ErrorAction SilentlyContinue
+        Add-WindowsDriver -Path "C:\" -Driver "$DriverPath" -Recurse -ForceUnsigned -LogPath "$LogPath\dism-add-windowsdriver-firmware.log" -ErrorAction SilentlyContinue | Out-Null
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DriverPath was not found. Skipping firmware driver injection."

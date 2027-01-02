@@ -139,7 +139,7 @@ function step-Add-WindowsDriver-DriverFolder {
         }
 
         if ([string]::IsNullOrWhiteSpace($relativePath)) {
-            Write-Warning "[$(Get-Date -format s)] Unable to determine a relative driver folder path for $originalPath"
+            Write-OSDCloudStatus -Status WARN -Message "Unable to determine a relative driver folder path for $originalPath"
             return $null
         }
 
@@ -154,7 +154,7 @@ function step-Add-WindowsDriver-DriverFolder {
 
         if (-not $candidatePaths -or $candidatePaths.Count -eq 0) {
             Write-Verbose "[$(Get-Date -format s)] No current drives contain relative driver folder path $relativePath"
-            Write-Warning "[$(Get-Date -format s)] DriverFolderPath was not found: $originalPath"
+            Write-OSDCloudStatus -Status WARN -Message "DriverFolderPath was not found: $originalPath"
             return $null
         }
 
@@ -183,7 +183,7 @@ function step-Add-WindowsDriver-DriverFolder {
             return $preferredPaths[0]
         }
 
-        Write-Warning "[$(Get-Date -format s)] Multiple matching driver folders were found for $originalPath. Skipping this folder to avoid selecting the wrong drive."
+        Write-OSDCloudStatus -Status WARN -Message "Multiple matching driver folders were found for $originalPath. Skipping this folder to avoid selecting the wrong drive."
         return $null
     }
 
@@ -248,7 +248,7 @@ function step-Add-WindowsDriver-DriverFolder {
                 -ErrorAction Stop | Out-Null
         }
         catch {
-            Write-Warning "[$(Get-Date -format s)] Add-WindowsDriver failed for $driverPath. $($_.Exception.Message)"
+            Write-OSDCloudStatus -Status WARN -Message "Add-WindowsDriver failed for $driverPath. $($_.Exception.Message)"
         }
     }
     #=================================================

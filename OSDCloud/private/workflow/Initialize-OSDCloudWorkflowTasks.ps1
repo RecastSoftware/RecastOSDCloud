@@ -70,8 +70,7 @@ function Initialize-OSDCloudWorkflowTasks {
     }
     #=================================================
     # Path that is going to be used
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Workflow tasks:"
-    Write-Host -ForegroundColor DarkGray "  $($WorkflowTasksPath.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
+    Write-OSDCloudStatus -Status INFO -Message 'Reading the workflow tasks' -LogOnly -Detail "$($WorkflowTasksPath.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
 
     $OSDCloudWorkflowTasks = foreach ($item in $WorkflowTasksFiles) {
         Get-Content $item.FullName -Raw | ConvertFrom-Json

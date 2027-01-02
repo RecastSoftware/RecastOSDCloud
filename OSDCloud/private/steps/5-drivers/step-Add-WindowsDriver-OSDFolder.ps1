@@ -35,8 +35,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedDirs = Get-ChildItem -Path $parentPath -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like "$osdManufacturer*" }
                 foreach ($dir in $matchedDirs) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDManufacturer folder match:"
-                    Write-Host -ForegroundColor DarkGray "  $($dir.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDManufacturer folder' -Detail "$($dir.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for OSDManufacturer folder match."
                     Add-WindowsDriver -Path $OfflinePath -Driver $dir.FullName -Recurse -ForceUnsigned `
                         -LogPath "$LogPath\dism-add-windowsdriver-osdfolder.log" `
@@ -47,8 +46,7 @@ function step-Add-WindowsDriver-OSDFolder {
                     Where-Object { $_.BaseName -like "$osdManufacturer*" }
                 foreach ($zip in $matchedZips) {
                     $expandPath = Join-Path -Path $expandRoot -ChildPath $zip.BaseName
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDManufacturer zip match:"
-                    Write-Host -ForegroundColor DarkGray "  $($zip.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDManufacturer ZIP file' -Detail "$($zip.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding OSDManufacturer zip to $expandPath"
                     Expand-Archive -Path $zip.FullName -DestinationPath $expandPath -Force
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for expanded OSDManufacturer zip."
@@ -63,8 +61,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedScripts = Get-ChildItem -Path $parentPath -File -Filter "*.ps1" -ErrorAction SilentlyContinue |
                     Where-Object { $_.BaseName -like "$osdManufacturer*" }
                 foreach ($script in $matchedScripts) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDManufacturer ps1 match:"
-                    Write-Host -ForegroundColor DarkGray "  $($script.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Running the OSDManufacturer script' -Detail "$($script.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Invoking OSDManufacturer script match: $($script.FullName)"
                     & $script.FullName
                 }
@@ -81,8 +78,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedDirs = Get-ChildItem -Path $parentPath -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like "*$osdModel*" }
                 foreach ($dir in $matchedDirs) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDModel folder match:"
-                    Write-Host -ForegroundColor DarkGray "  $($dir.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDModel folder' -Detail "$($dir.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for OSDModel folder match."
                     Add-WindowsDriver -Path $OfflinePath -Driver $dir.FullName -Recurse -ForceUnsigned `
                         -LogPath "$LogPath\dism-add-windowsdriver-osdfolder.log" `
@@ -93,8 +89,7 @@ function step-Add-WindowsDriver-OSDFolder {
                     Where-Object { $_.BaseName -like "*$osdModel*" }
                 foreach ($zip in $matchedZips) {
                     $expandPath = Join-Path -Path $expandRoot -ChildPath $zip.BaseName
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDModel zip match:"
-                    Write-Host -ForegroundColor DarkGray "  $($zip.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDModel ZIP file' -Detail "$($zip.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding OSDModel zip to $expandPath"
                     Expand-Archive -Path $zip.FullName -DestinationPath $expandPath -Force
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for expanded OSDModel zip."
@@ -109,8 +104,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedScripts = Get-ChildItem -Path $parentPath -File -Filter "*.ps1" -ErrorAction SilentlyContinue |
                     Where-Object { $_.BaseName -like "*$osdModel*" }
                 foreach ($script in $matchedScripts) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDModel ps1 match:"
-                    Write-Host -ForegroundColor DarkGray "  $($script.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Running the OSDModel script' -Detail "$($script.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Invoking OSDModel script match: $($script.FullName)"
                     & $script.FullName
                 }
@@ -127,8 +121,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedDirs = Get-ChildItem -Path $parentPath -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like "*$osdProduct*" }
                 foreach ($dir in $matchedDirs) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDProduct folder match:"
-                    Write-Host -ForegroundColor DarkGray "  $($dir.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDProduct folder' -Detail "$($dir.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for OSDProduct folder match."
                     Add-WindowsDriver -Path $OfflinePath -Driver $dir.FullName -Recurse -ForceUnsigned `
                         -LogPath "$LogPath\dism-add-windowsdriver-osdfolder.log" `
@@ -139,8 +132,7 @@ function step-Add-WindowsDriver-OSDFolder {
                     Where-Object { $_.BaseName -like "*$osdProduct*" }
                 foreach ($zip in $matchedZips) {
                     $expandPath = Join-Path -Path $expandRoot -ChildPath $zip.BaseName
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDProduct zip match:"
-                    Write-Host -ForegroundColor DarkGray "  $($zip.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Adding drivers from the OSDProduct ZIP file' -Detail "$($zip.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Expanding OSDProduct zip to $expandPath"
                     Expand-Archive -Path $zip.FullName -DestinationPath $expandPath -Force
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Running Add-WindowsDriver for expanded OSDProduct zip."
@@ -155,8 +147,7 @@ function step-Add-WindowsDriver-OSDFolder {
                 $matchedScripts = Get-ChildItem -Path $parentPath -File -Filter "*.ps1" -ErrorAction SilentlyContinue |
                     Where-Object { $_.BaseName -like "*$osdProduct*" }
                 foreach ($script in $matchedScripts) {
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] OSDProduct ps1 match:"
-                    Write-Host -ForegroundColor DarkGray "  $($script.FullName)"
+                    Write-OSDCloudStatus -Status INFO -Message 'Running the OSDProduct script' -Detail "$($script.FullName)"
                     Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Invoking OSDProduct script match: $($script.FullName)"
                     & $script.FullName
                 }

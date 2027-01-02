@@ -3,6 +3,7 @@ BeforeAll {
     $null = New-Item $fixtureRoot -ItemType Directory
     $modulePath = Join-Path $fixtureRoot 'CatalogIndexFixture.psm1'
     @"
+. '$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1'
 . '$PSScriptRoot\Initialize-ModuleCoreOperatingSystems.ps1'
 . '$PSScriptRoot\..\core-license\Get-OSDCoreLicense.ps1'
 "@ | Set-Content $modulePath

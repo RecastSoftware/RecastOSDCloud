@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-install-expandwindowsimage.ps1"
     . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
     function Expand-WindowsImage {}

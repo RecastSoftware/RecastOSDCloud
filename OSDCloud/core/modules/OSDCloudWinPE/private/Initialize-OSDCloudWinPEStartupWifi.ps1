@@ -39,7 +39,7 @@ function Initialize-OSDCloudWinPEStartupWifi {
 
     $profileFiles = @(Get-ChildItem -Path 'X:\WinpeStartup\core\*\wlan-profiles\*.xml' -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })
     if ($profileFiles.Count -eq 0) {
-        Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No saved profiles'
+        Write-OSDCloudWinPEStartupStatus -Status SKIP -Stage 'Wi-Fi' -Message 'No saved Wi-Fi profiles' -LogOnly
         Write-Verbose '[Initialize-OSDCloudWinPEStartupWifi] No Wi-Fi profiles in the boot image.'
         return
     }
@@ -50,27 +50,26 @@ function Initialize-OSDCloudWinPEStartupWifi {
     $wifiTimer = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         if (Test-OSDCloudWinPEStartupNetworkConnected) {
-            Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Wi-Fi' -Message 'Adding profiles to connected network'
+            Write-OSDCloudWinPEStartupStatus -Status START -Stage 'Wi-Fi' -Message 'Adding saved Wi-Fi profiles' -LogOnly
             $null = Import-OSDCloudWinPEStartupWifiProfiles
-            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Wi-Fi' -Message 'Saved profiles added'
             return
         }
 
-        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Waiting for internet (30s each; Esc cancels)'
+        Write-OSDCloudWinPEStartupStatus -Status WAIT -Stage 'Wi-Fi' -Message 'Connecting with saved Wi-Fi profiles (30s each; Esc cancels)'
         $wifi = Import-OSDCloudWinPEStartupWifiProfiles -Connect -TimeoutSeconds 30
         if (-not $wifi.Connected -and $wifi.Imported.Count -gt 0) {
-            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No internet via saved profiles; check Wi-Fi or CLI'
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No internet with the saved Wi-Fi profiles; connect manually'
         }
         elseif (-not $wifi.Connected) {
-            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No saved profile was added'
+            Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'No saved Wi-Fi profile was added'
         }
     }
     catch {
         Write-Warning "Initialize-OSDCloudWinPEStartupWifi: $($_.Exception.Message)"
-        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Profile setup failed; continuing'
+        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Wi-Fi' -Message 'Wi-Fi profile setup failed; continuing'
     }
     finally {
         $wifiTimer.Stop()
-        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message ('Setup elapsed {0:N1}s' -f $wifiTimer.Elapsed.TotalSeconds)
+        Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Wi-Fi' -Message ('Wi-Fi setup took {0:N1}s' -f $wifiTimer.Elapsed.TotalSeconds) -LogOnly
     }
 }

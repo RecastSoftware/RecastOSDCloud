@@ -13,8 +13,8 @@ function step-update-setupdisplayedeula {
         $HiveMount = 'HKLM\TempSOFTWARE'
         $OobeKey = 'HKLM\TempSOFTWARE\Microsoft\Windows\CurrentVersion\Setup\OOBE'
 
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Setting OOBE SetupDisplayedEula"
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Loading offline SOFTWARE hive: $SoftwareHivePath"
+        Write-OSDCloudStatus -Status INFO -Message 'Setting OOBE SetupDisplayedEula' -LogOnly
+        Write-OSDCloudStatus -Status INFO -Message "Loading offline SOFTWARE hive: $SoftwareHivePath" -LogOnly
 
         $ProgressPhase = 'Loading the offline SOFTWARE registry hive'
         & reg.exe load $HiveMount $SoftwareHivePath | Out-Null
@@ -24,28 +24,27 @@ function step-update-setupdisplayedeula {
         $HiveLoaded = $true
 
         $ProgressPhase = 'Setting SetupDisplayedEula in the offline registry'
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Setting SetupDisplayedEula to 1: $OobeKey"
+        Write-OSDCloudStatus -Status INFO -Message "Setting SetupDisplayedEula to 1: $OobeKey" -LogOnly
         & reg.exe add $OobeKey /v SetupDisplayedEula /t REG_DWORD /d 0x00000001 /f | Out-Null
         if ($LASTEXITCODE -ne 0) {
             throw "reg.exe add returned exit code $LASTEXITCODE."
         }
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] SetupDisplayedEula updated"
+        Write-OSDCloudStatus -Status PASS -Message 'SetupDisplayedEula set in the Windows registry'
     }
     catch {
-        Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] SetupDisplayedEula update failed during '$ProgressPhase': $($_.Exception.Message)"
+        Write-OSDCloudStatus -Status FAIL -Message "SetupDisplayedEula update failed during '$ProgressPhase': $($_.Exception.Message)"
     }
     finally {
         if ($HiveLoaded) {
             try {
-                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Unloading offline SOFTWARE hive"
+                Write-OSDCloudStatus -Status INFO -Message 'Unloading offline SOFTWARE hive' -LogOnly
                 & reg.exe unload $HiveMount | Out-Null
                 if ($LASTEXITCODE -ne 0) {
-                    Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] reg.exe unload failed (exit code $LASTEXITCODE):"
-                    Write-Host -ForegroundColor DarkRed "  $HiveMount"
+                    Write-OSDCloudStatus -Status FAIL -Message "reg.exe unload failed (exit code $LASTEXITCODE)" -Detail $HiveMount
                 }
             }
             catch {
-                Write-Host -ForegroundColor DarkRed "[$(Get-Date -format s)] [ERROR] Could not unload offline SOFTWARE hive: $($_.Exception.Message)"
+                Write-OSDCloudStatus -Status FAIL -Message "Could not unload offline SOFTWARE hive: $($_.Exception.Message)"
             }
         }
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] End"

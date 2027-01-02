@@ -13,7 +13,7 @@ function step-preinstall-cleartargetdisk {
 
     if ($global:OSDCloudWorkflowInvoke.Force -eq $true) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Force is enabled; disk-clearing confirmation will be disabled."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] -Force: Disk clearing will not prompt for confirmation"
+        Write-OSDCloudStatus -Status INFO -Message 'Disk clearing does not ask for confirmation (-Force)'
         if (-not $PSBoundParameters.ContainsKey('Confirm')) {
             $ConfirmPreference = 'None'
         }
@@ -21,13 +21,13 @@ function step-preinstall-cleartargetdisk {
 
     $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk = $null
     if ($env:SystemDrive -ne 'X:') {
-        Write-Warning "[$($MyInvocation.MyCommand.Name)] Disk clearing is only supported in WinPE; no disks were cleared."
+        Write-OSDCloudStatus -Status WARN -Message 'Disk clearing is only supported in WinPE; no disks were cleared'
         return
     }
 
     $inventory = @(Get-OSDCloudPreinstallDiskInventory)
     foreach ($item in $inventory) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Disk $($item.Number): Model=$($item.FriendlyName); Bus=$($item.BusType); Size=$($item.Size); Eligible=$($item.Eligible); Partitions=$(@($item.Partitions).Count); Reason=$($item.Reason)"
+        Write-OSDCloudStatus -Status INFO -Message "Disk $($item.Number): Model=$($item.FriendlyName); Bus=$($item.BusType); Size=$($item.Size); Eligible=$($item.Eligible); Partitions=$(@($item.Partitions).Count); Reason=$($item.Reason)" -LogOnly
     }
     $LocalDisks = @($inventory | Where-Object { $_.Eligible } | Sort-Object -Property Number)
 
@@ -72,9 +72,9 @@ function step-preinstall-cleartargetdisk {
                 throw "Disk $($Disk.Number) changed or became ineligible before clearing; no disk was cleared."
             }
             Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] Cleaning Disk $($Disk.Number) with DiskPart."
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Cleaning disk $($Disk.Number): PNPDeviceID=$($Disk.PNPDeviceID); SerialNumber=$($Disk.SerialNumber); Size=$($Disk.Size)"
+            Write-OSDCloudStatus -Status INFO -Message "Clearing disk $($Disk.Number)" -Detail "$TargetDescription; PNPDeviceID=$($Disk.PNPDeviceID); SerialNumber=$($Disk.SerialNumber); Size=$($Disk.Size)"
             Invoke-OSDCloudPreinstallDiskPart -Commands @("select disk $($Disk.Number)", 'clean', 'exit')
-            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] DiskPart clean returned without a native error; the partition step will verify that disk $($Disk.Number) is empty."
+            Write-OSDCloudStatus -Status PASS -Message "Disk $($Disk.Number) cleared" -Detail "DiskPart clean returned without a native error; the partition step will verify that disk $($Disk.Number) is empty."
             $global:OSDCloudWorkflowInvoke.PreinstallClearedDisk = [pscustomobject]@{
                 Number       = $Disk.Number
                 PNPDeviceID  = $Disk.PNPDeviceID

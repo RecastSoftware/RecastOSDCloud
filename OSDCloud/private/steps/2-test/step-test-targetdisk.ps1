@@ -31,13 +31,13 @@ function step-test-targetdisk {
 
     if ($global:OSDCloudWorkflowInvoke.DeploymentDisk) {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DeploymentDisk was detected. Continuing."
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Fixed disk is valid"
+        Write-OSDCloudStatus -Status PASS -Message 'A local disk was detected'
     }
     else {
         Write-Verbose -Message "[$(Get-Date -format s)] [$($MyInvocation.MyCommand.Name)] DeploymentDisk was not detected. Stopping workflow for user intervention."
-        Write-Warning "[$(Get-Date -format s)] Unable to detect a Fixed Disk."
-        Write-Warning "[$(Get-Date -format s)] WinPE may need additional Disk, SCSI or Raid Drivers."
-        Write-Warning 'Press Ctrl+C to exit OSDCloud'
+        Write-OSDCloudStatus -Status FAIL -Message 'No local disk was detected'
+        Write-OSDCloudStatus -Status INFO -Message 'WinPE may need additional disk, SCSI or RAID drivers'
+        Write-OSDCloudStatus -Status INFO -Message 'Press Ctrl+C to exit OSDCloud'
         Start-Sleep -Seconds 86400
         exit
     }

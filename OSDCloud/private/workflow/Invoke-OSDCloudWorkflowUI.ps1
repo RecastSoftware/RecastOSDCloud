@@ -57,8 +57,7 @@ function Invoke-OSDCloudWorkflowUI {
         throw
     }
 
-    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] UI:"
-    Write-Host -ForegroundColor DarkGray "  $($currentUiPath.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
+    Write-OSDCloudStatus -Status INFO -Message 'Opening the deployment settings window' -Detail "$($currentUiPath.Replace((Split-Path $ModuleBase -Parent) + '\', ''))"
     . $currentUiPath
     #=================================================
 }

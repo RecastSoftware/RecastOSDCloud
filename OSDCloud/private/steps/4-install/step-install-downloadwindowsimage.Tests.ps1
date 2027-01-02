@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-install-downloadwindowsimage.ps1"
     . "$PSScriptRoot\..\..\Invoke-OSDCloudTimedOperation.ps1"
     function Set-OSDCloudAcquisitionResult { [CmdletBinding()] param ($Content, $Bytes) }

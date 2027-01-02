@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\Update-RecastOSDCloudUSBCache.ps1"
     . "$PSScriptRoot\..\core-license\Get-OSDCoreLicense.ps1"
     . "$PSScriptRoot\..\core-license\Test-OSDCoreLicense.ps1"

@@ -12,7 +12,7 @@ function Save-MicrosoftUpdateCatalogDriver {
     )
     #=================================================
     if (!($DestinationDirectory)) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Specify -DestinationDirectory to download drivers"
+        Write-OSDCloudStatus -Status INFO -Message 'No download folder was given; drivers are only listed (-DestinationDirectory)'
     }
     else {
         if (!(Test-Path $DestinationDirectory)){
@@ -34,7 +34,7 @@ function Save-MicrosoftUpdateCatalogDriver {
     $SurfaceIDPattern = 'mshw0[0-1]([0-9]){2}'
 
     if (-not (Test-MicrosoftUpdateCatalog)) {
-        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Microsoft Update Catalog is not reachable"
+        Write-OSDCloudStatus -Status WARN -Message 'Microsoft Update Catalog is not reachable'
         return
     }
 
@@ -127,42 +127,43 @@ function Save-MicrosoftUpdateCatalogDriver {
                         }
     
                         if ($WindowsUpdateDriver.Guid) {
-                            Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] $($WindowsUpdateDriver.Title)"
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] UpdateID: $($WindowsUpdateDriver.Guid)"
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updated: $($WindowsUpdateDriver.LastUpdated) | Version: $($WindowsUpdateDriver.Version) | Size: $($WindowsUpdateDriver.Size)"
+                            Write-OSDCloudStatus -Status INFO -Message "Found: $($WindowsUpdateDriver.Title)"
+                            Write-OSDCloudStatus -Status INFO -Message "UpdateID: $($WindowsUpdateDriver.Guid)" -LogOnly
+                            Write-OSDCloudStatus -Status INFO -Message "Updated: $($WindowsUpdateDriver.LastUpdated) | Version: $($WindowsUpdateDriver.Version) | Size: $($WindowsUpdateDriver.Size)" -LogOnly
 
                             if ($Item.Name -and $Item.PNPClass) {
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($Item.PNPClass) $($Item.Name)"
+                                Write-OSDCloudStatus -Status INFO -Message "$($Item.PNPClass) $($Item.Name)" -LogOnly
                             }
                             elseif ($Item.Name) {
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($Item.Name)"
+                                Write-OSDCloudStatus -Status INFO -Message "$($Item.Name)" -LogOnly
                             }
                             else {
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] $($Item.DeviceID)"
+                                Write-OSDCloudStatus -Status INFO -Message "$($Item.DeviceID)" -LogOnly
                             }
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] HardwareID: $FindHardwareID"
+                            Write-OSDCloudStatus -Status INFO -Message "HardwareID: $FindHardwareID" -LogOnly
                             Write-Verbose "[$(Get-Date -format s)] SearchString: $SearchString"
 
                             if ($DestinationDirectory) {
                                 $ExpandedLocalFolder = Join-Path $DestinationDirectory "$($WindowsUpdateDriver.Guid)"
                                 if (Test-Path $ExpandedLocalFolder) {
-                                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Driver already expanded:"
-                                    Write-Host -ForegroundColor DarkGray "  $ExpandedLocalFolder"
+                                    Write-OSDCloudStatus -Status PASS -Message 'Driver is already downloaded and expanded' -Detail $ExpandedLocalFolder
                                 }
                                 else {
-                                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-                                    Write-Host -ForegroundColor DarkGray "  $DestinationDirectory"
+                                    Write-OSDCloudStatus -Status INFO -Message 'Downloading the driver' -LogOnly -Detail $DestinationDirectory
                                     $WindowsUpdateDriverFile = Save-MicrosoftUpdateCatalogUpdate -Guid $WindowsUpdateDriver.Guid -DestinationDirectory $DestinationDirectory
                                     if ($WindowsUpdateDriverFile) {
                                         if (-not (Test-Path $ExpandedLocalFolder)) {
                                             # Destination folder must exist before expanding the cab file
                                             New-Item -Path $ExpandedLocalFolder -ItemType Directory -Force | Out-Null
                                         }
-                                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding to:"
-                                        Write-Host -ForegroundColor DarkGray "  $ExpandedLocalFolder"
                                         expand.exe "$($WindowsUpdateDriverFile.FullName)" -F:* "$ExpandedLocalFolder" | Out-Null
-                                        Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing:"
-                                        Write-Host -ForegroundColor DarkGray "  $($WindowsUpdateDriverFile.FullName)"
+                                        if ($LASTEXITCODE -eq 0) {
+                                            Write-OSDCloudStatus -Status PASS -Message 'Driver downloaded and expanded' -Detail $ExpandedLocalFolder
+                                        }
+                                        else {
+                                            Write-OSDCloudStatus -Status WARN -Message "Driver could not be expanded (exit code $LASTEXITCODE)" -Detail $ExpandedLocalFolder
+                                        }
+                                        Write-OSDCloudStatus -Status INFO -Message 'Removing the downloaded file' -LogOnly -Detail "$($WindowsUpdateDriverFile.FullName)"
                                         if (Test-Path -LiteralPath $WindowsUpdateDriverFile.FullName) {
                                             Remove-Item -LiteralPath $WindowsUpdateDriverFile.FullName -Force -ErrorAction SilentlyContinue | Out-Null
                                         }
@@ -239,32 +240,33 @@ function Save-MicrosoftUpdateCatalogDriver {
                 }
 
                 if ($WindowsUpdateDriver.Guid) {
-                    Write-Host -ForegroundColor DarkGreen "[$(Get-Date -format s)] $($WindowsUpdateDriver.Title)"
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] UpdateID: $($WindowsUpdateDriver.Guid)"
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Updated: $($WindowsUpdateDriver.LastUpdated) | Version: $($WindowsUpdateDriver.Version) | Size: $($WindowsUpdateDriver.Size)"
-                    Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] HardwareID: $FindHardwareID"
+                    Write-OSDCloudStatus -Status INFO -Message "Found: $($WindowsUpdateDriver.Title)"
+                    Write-OSDCloudStatus -Status INFO -Message "UpdateID: $($WindowsUpdateDriver.Guid)" -LogOnly
+                    Write-OSDCloudStatus -Status INFO -Message "Updated: $($WindowsUpdateDriver.LastUpdated) | Version: $($WindowsUpdateDriver.Version) | Size: $($WindowsUpdateDriver.Size)" -LogOnly
+                    Write-OSDCloudStatus -Status INFO -Message "HardwareID: $FindHardwareID" -LogOnly
                     Write-Verbose "[$(Get-Date -format s)] SearchString: $SearchString"
 
                     if ($DestinationDirectory) {
                         $ExpandedLocalFolder = Join-Path $DestinationDirectory "$($WindowsUpdateDriver.Guid)"
                         if (Test-Path $ExpandedLocalFolder) {
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Driver already expanded:"
-                            Write-Host -ForegroundColor DarkGray "  $ExpandedLocalFolder"
+                            Write-OSDCloudStatus -Status PASS -Message 'Driver is already downloaded and expanded' -Detail $ExpandedLocalFolder
                         }
                         else {
-                            Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Downloading to:"
-                            Write-Host -ForegroundColor DarkGray "  $DestinationDirectory"
+                            Write-OSDCloudStatus -Status INFO -Message 'Downloading the driver' -LogOnly -Detail $DestinationDirectory
                             $WindowsUpdateDriverFile = Save-MicrosoftUpdateCatalogUpdate -Guid $WindowsUpdateDriver.Guid -DestinationDirectory $DestinationDirectory
                             if ($WindowsUpdateDriverFile) {
                                 if (-not (Test-Path $ExpandedLocalFolder)) {
                                     # Destination folder must exist before expanding the cab file
                                     New-Item -Path $ExpandedLocalFolder -ItemType Directory -Force | Out-Null
                                 }
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Expanding to:"
-                                Write-Host -ForegroundColor DarkGray "  $ExpandedLocalFolder"
                                 expand.exe "$($WindowsUpdateDriverFile.FullName)" -F:* "$ExpandedLocalFolder" | Out-Null
-                                Write-Host -ForegroundColor DarkGray "[$(Get-Date -format s)] Removing:"
-                                Write-Host -ForegroundColor DarkGray "  $($WindowsUpdateDriverFile.FullName)"
+                                if ($LASTEXITCODE -eq 0) {
+                                    Write-OSDCloudStatus -Status PASS -Message 'Driver downloaded and expanded' -Detail $ExpandedLocalFolder
+                                }
+                                else {
+                                    Write-OSDCloudStatus -Status WARN -Message "Driver could not be expanded (exit code $LASTEXITCODE)" -Detail $ExpandedLocalFolder
+                                }
+                                Write-OSDCloudStatus -Status INFO -Message 'Removing the downloaded file' -LogOnly -Detail "$($WindowsUpdateDriverFile.FullName)"
                                 if (Test-Path -LiteralPath $WindowsUpdateDriverFile.FullName) {
                                     Remove-Item -LiteralPath $WindowsUpdateDriverFile.FullName -Force -ErrorAction SilentlyContinue | Out-Null
                                 }

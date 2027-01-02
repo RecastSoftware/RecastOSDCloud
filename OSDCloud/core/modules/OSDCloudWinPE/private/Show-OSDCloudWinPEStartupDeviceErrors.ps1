@@ -29,8 +29,8 @@ function Show-OSDCloudWinPEStartupDeviceErrors {
     $Results = Get-CimInstance -ClassName Win32_PnPEntity | Select-Object Status, PNPClass, DeviceID, Name, Manufacturer | Where-Object Status -ne 'OK' | Sort-Object PNPClass, DeviceID
 
     if ($Results) {
-        Write-Host -ForegroundColor DarkCyan "[$(Get-Date -format s)] WinPE Device Hardware Errors"
-        Write-Host -ForegroundColor DarkYellow "[$(Get-Date -format s)] This window will close in 5 seconds"
+        Write-OSDCloudWinPEStartupStatus -Status HEADING -Stage 'Devices' -Message 'WinPE device hardware errors'
+        Write-OSDCloudWinPEStartupStatus -Status WARN -Stage 'Devices' -Message "Devices with a problem: $(@($Results).Count); this window closes in 5 seconds"
         Write-Output $Results | Format-Table
 
         <#

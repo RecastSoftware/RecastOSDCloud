@@ -303,6 +303,10 @@ Describe 'OSDCloud WinPE runtime' {
                 -InvokeMainCommandEA Stop -InvokeMainCommandNoExit:$false
         } | Should -Throw '*InvokeMainCommand*failed commands*'
         Test-Path -LiteralPath $marker | Should -BeFalse
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'FAIL' -and $Stage -eq 'Commands' -and $Message -eq 'Main commands failed' -and
+            "$Detail" -like '*InvokeMainCommand reported one or more failed commands*'
+        }
     }
 
     It 'does not treat a native exit code left by a PowerShell command as a phase failure' {
@@ -342,7 +346,24 @@ Describe 'OSDCloud WinPE runtime' {
         Invoke-OSDCloudWinPE -InvokeMainCommand @("throw 'Synthetic failure'", "Set-Content -LiteralPath '$marker' -Value continued") `
             -InvokeMainCommandEA Continue -InvokeMainCommandNoExit:$false
         Get-Content -LiteralPath $marker | Should -BeExactly 'continued'
-        Should -Invoke Write-Warning -Times 1 -Exactly
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Message -like 'Main commands did not finish*' -and "$Detail" -like '*InvokeMainCommand reported*'
+        }
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 0 -Exactly -ParameterFilter { $Message -eq 'Main commands finished' }
+    }
+
+    It 'explains a closed command window and keeps the exit code in the log' {
+        Mock Start-Process { [pscustomobject]@{ ExitCode = -1073741510 } }
+        Invoke-OSDCloudWinPE
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter {
+            $Status -eq 'WARN' -and $Message -like 'Main commands stopped: the window was closed*' -and "$Detail" -like '*-1073741510*'
+        }
+    }
+
+    It 'reports commands as finished only after they succeed' {
+        Invoke-OSDCloudWinPE
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter { $Status -eq 'PASS' -and $Message -eq 'Main commands finished' }
+        Should -Invoke Write-OSDCloudWinPEStartupStatus -Times 1 -Exactly -ParameterFilter { $Status -eq 'HEADING' -and $Message -eq 'Running commands' }
     }
 
     It 'requires profile authentication before env unlock or selected-profile side effects' -ForEach @(

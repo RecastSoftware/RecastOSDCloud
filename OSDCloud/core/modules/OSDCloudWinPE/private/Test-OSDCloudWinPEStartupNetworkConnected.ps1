@@ -37,7 +37,7 @@ function Test-OSDCloudWinPEStartupNetworkConnected {
     )
 
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
-    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Network' -Message 'Checking internet'
+    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Network' -Message 'Checking internet' -LogOnly
     $tcpClient = $null
     $asyncResult = $null
     try {
@@ -47,7 +47,7 @@ function Test-OSDCloudWinPEStartupNetworkConnected {
         if ($asyncResult.AsyncWaitHandle.WaitOne($waitMilliseconds, $false)) {
             $tcpClient.EndConnect($asyncResult)
             $timer.Stop()
-            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Network' -Message ('Internet reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Network' -Message ('Internet is reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
             return $true
         }
         Write-Verbose '[Test-OSDCloudWinPEStartupNetworkConnected] TCP probe timed out.'
@@ -66,12 +66,12 @@ function Test-OSDCloudWinPEStartupNetworkConnected {
         $probeTimeout = [Math]::Min(2, $remainingSeconds)
         if (Test-OSDCloudWinPEInternetConnection -Uri $uri -TimeoutSec $probeTimeout) {
             $timer.Stop()
-            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Network' -Message ('Internet reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+            Write-OSDCloudWinPEStartupStatus -Status PASS -Stage 'Network' -Message ('Internet is reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
             return $true
         }
     }
 
     $timer.Stop()
-    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Network' -Message ('Internet unavailable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
+    Write-OSDCloudWinPEStartupStatus -Status INFO -Stage 'Network' -Message ('Internet is not reachable ({0:N1}s)' -f $timer.Elapsed.TotalSeconds)
     return $false
 }

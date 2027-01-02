@@ -1,4 +1,5 @@
 BeforeAll {
+    . "$PSScriptRoot\..\..\core\Write-OSDCloudStatus.ps1"
     . "$PSScriptRoot\step-update-osdcloudpost.ps1"
     $originalDevice = $global:OSDCoreDevice
     $originalDrive = $env:SystemDrive
@@ -60,26 +61,26 @@ Describe 'step-update-osdcloudpost' {
 
     It 'reports missing assets without writing to the Windows image' {
         Mock Test-Path { $false } -ParameterFilter { $LiteralPath -like '*\core\modules\OSDCloudPost' }
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         step-update-osdcloudpost
-        Should -Invoke Write-Warning -Times 1 -ParameterFilter { $Message -like '*source is missing*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*source is missing*' }
         Should -Invoke Save-OSDCloudPostModule -Times 0 -Exactly
         Should -Invoke Write-OSDCloudSetupMenuScript -Times 0 -Exactly
     }
 
     It 'reports a missing applied Windows image before writing' {
         Mock Test-Path { $false } -ParameterFilter { $LiteralPath -eq 'C:\Windows\System32\Config\SYSTEM' }
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         step-update-osdcloudpost
-        Should -Invoke Write-Warning -Times 1 -ParameterFilter { $Message -like '*applied Windows image is missing*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*applied Windows image is missing*' }
         Should -Invoke Save-OSDCloudPostModule -Times 0 -Exactly
     }
 
     It 'reports copy errors without writing a success-shaped invocation' {
         Mock Save-OSDCloudPostModule { throw 'Disk write failed' }
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         step-update-osdcloudpost
-        Should -Invoke Write-Warning -Times 1 -ParameterFilter { $Message -like '*Disk write failed*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*Disk write failed*' }
         Should -Invoke Write-OSDCloudSetupMenuScript -Times 0 -Exactly
         Should -Invoke Write-OSDCloudSetupCompleteScript -Times 0 -Exactly
         Should -Invoke Write-OSDCloudPostSetting -Times 0 -Exactly
@@ -333,12 +334,12 @@ Export-ModuleMember -Function Invoke-OSDCloudPreOOBE -Alias OSDCloudPreOOBE
     }
 
     It 'warns about early exit without changing the original control flow' {
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         $path = Join-Path $TestDrive 'OOBE.cmd'
         [IO.File]::WriteAllText($path, "echo original`r`nexit /b 0`r`n")
         Write-OSDCloudSetupMenuScript -Path $path -Phase OOBE
         [IO.File]::ReadAllText($path) | Should -Match "^echo original`r`nexit /b 0`r`n:: RecastOSDCloud"
-        Should -Invoke Write-Warning -Times 1 -ParameterFilter { $Message -like '*early exit*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*early exit*' }
     }
 
     It 'logs missing executable failures after running the original OOBE commands' {
@@ -413,13 +414,13 @@ Describe 'SetupComplete batch hook preservation and coexistence' {
     }
 
     It 'warns about early exits without changing original control flow' {
-        Mock Write-Warning {}
+        Mock Write-OSDCloudStatus {}
         $path = Join-Path $TestDrive 'EarlyExit.cmd'
         $body = "echo original`r`nexit /b 0`r`n"
         [IO.File]::WriteAllText($path, $body)
         Write-OSDCloudSetupCompleteScript -Path $path
         [IO.File]::ReadAllText($path).StartsWith($body) | Should -BeTrue
-        Should -Invoke Write-Warning -Times 1 -ParameterFilter { $Message -like '*early exit*' }
+        Should -Invoke Write-OSDCloudStatus -Times 1 -ParameterFilter { $Status -eq 'WARN' -and $Message -like '*early exit*' }
     }
 
     It 'logs an invocation failure after preserving and running original commands' {
